@@ -321,8 +321,8 @@ function renderProfile() {
     </div>
 
     <button class="ghost-btn" disabled>${ico("wallet")}Connect wallet (coming soon)</button>
-    <button class="ghost-btn danger" onclick="resetDemo()">${ico("reset")}Reset demo data</button>
-    <p class="muted note">Demo mode: all TON here is fake.</p>
+    ${ONLINE ? "" : `<button class="ghost-btn danger" onclick="resetDemo()">${ico("reset")}Reset demo data</button>`}
+    <p class="muted note">${ONLINE ? "Test mode: TON here is fake." : "Demo mode: all TON here is fake."}</p>
   `;
 }
 
