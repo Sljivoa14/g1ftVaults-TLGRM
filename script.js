@@ -65,7 +65,8 @@ const ICON = {
   reset:     '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
   paw:  '<circle cx="6" cy="11" r="2"/><circle cx="10" cy="6.5" r="2"/><circle cx="14" cy="6.5" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2.5 3 2.5 1 0 1.3-.4 2-.4s1 .4 2 .4c1.6 0 3-.9 3-2.5C17 15 15 12 12 12Z"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>'
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>'
 };
 const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + '</svg>';
 
@@ -140,6 +141,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
 ));
 const round1 = n => Math.round(n * 10) / 10;
+const tierOf = g => g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common");
+
 
 function haptic(kind) {
   try {
@@ -207,9 +210,8 @@ document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.da
 
 // ---------- CARD HTML ----------
 function cardHTML(g, actions, i = 0, animate = false) {
-  const tag = g.rarity
-    ? `<div class="rarity" style="--r:${RARITY[g.rarity].color}">${g.rarity}</div>`
-    : "";
+  const tier = g.rarity || tierOf(g);
+  const tag = `<div class="rarity" style="--r:${RARITY[tier].color}">${tier}</div>`;
   // --fd: each character floats out of sync with the others
   return `
       <div data-id="${g.id}" class="card${animate ? " pop" : ""}${g.rarity ? " r-" + g.rarity.toLowerCase() : ""}${g.category === "special" ? " special" : ""}" style="--c:${g.color};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
@@ -231,6 +233,7 @@ function renderMarket(animate = false) {
   if (sort === "low")  list.sort((a, b) => a.price - b.price);
   if (sort === "high") list.sort((a, b) => b.price - a.price);
   if (tab === "all")     list = list.filter(g => g.category === "animals");
+  if (tab === "scarves") list = list.filter(g => g.category === "scarves");
   if (tab === "special") list = list.filter(g => g.category === "special");
 
   if (list.length === 0) {
@@ -246,7 +249,9 @@ function renderMarket(animate = false) {
 
 // loading placeholders (shimmer)
 function showSkeleton() {
-  grid.innerHTML = Array(6).fill('<div class="sk"></div>').join("");
+  const msg = tab === "scarves" ? "Scarves are dropping soon" : tab === "fav" ? "No favorites yet" : "Nothing here yet";
+  grid.innerHTML = `<div class="empty">${msg}</div>`;
+  return;
 }
 
 // ---------- RENDER: INVENTORY ----------
@@ -603,6 +608,7 @@ function openDetail(id) {
     <div class="panel">
       <div class="odd"><span>Price</span><span style="color:#fff">${ico("gem")} ${g.price} TON</span></div>
       <div class="odd"><span>Status</span><span style="color:#fff">${owned ? "You own this" : "On the market"}</span></div>
+      <div class="odd"><span>Rarity</span><span style="color:${RARITY[tierOf(g)].color}">● ${tierOf(g)}</span></div>
     </div>
     <button class="big-btn" onclick="detailAction(${g.id}, ${owned})">${owned ? "Sell for " + g.price : "Buy for " + g.price}</button>
     <button class="ghost-btn" onclick="closeDetail()">Close</button>
@@ -646,10 +652,14 @@ document.getElementById("search").addEventListener("input", e => {
   renderMarket();
 });
 
-document.querySelectorAll(".chip:not(.locked)").forEach(btn => {
-  document.querySelectorAll(".chip.locked").forEach(btn => {
-    btn.addEventListener("click", () => { haptic("light"); ask("Coming soon", "New collections are on the way.", [{ type: "close" }]); });
+document.querySelectorAll(".chip.locked").forEach(btn => {
+  btn.addEventListener("click", () => {
+    haptic("light");
+    ask("Coming soon", "New collections are on the way.", [{ type: "close" }]);
   });
+});
+
+document.querySelectorAll(".chip:not(.locked)").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
