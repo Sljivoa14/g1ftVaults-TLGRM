@@ -1071,3 +1071,20 @@ body::after {
   background-size: 160px 160px, 80px 80px;
   opacity: 0.55;
 }
+
+/* ===== SPECIAL GIFTS (gold) ===== */
+.card.special:not(.r-common):not(.r-rare):not(.r-epic):not(.r-legendary) {
+  border-color: rgba(255, 210, 63, 0.75);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.5), 0 0 22px rgba(255,210,63,.4), 0 10px 24px rgba(0,0,0,.35);
+}
+.card.special .serial {
+  color: #2a1700;
+  border-color: transparent;
+  background: linear-gradient(135deg, #ffe27a, #ff9f1c);
+  font-weight: 700;
+}
+.chip[data-tab="special"].active {
+  background: linear-gradient(135deg, #ffd23f, #ff9f1c);
+  color: #2a1700;
+  box-shadow: 0 4px 16px rgba(255, 190, 40, 0.5);
+}

@@ -15,10 +15,10 @@ const UPGRADE_FEE = 25;
 const SELL_FEE = 0.05;        // 5% marketplace fee
 
 const RARITY = {
-  Common:    { chance: 0.50, mult: 1.1, color: "#9aa4b2" },
-  Rare:      { chance: 0.30, mult: 1.5, color: "#3dc7ff" },
-  Epic:      { chance: 0.15, mult: 2.5, color: "#b266ff" },
-  Legendary: { chance: 0.05, mult: 5,   color: "#ffc233" }
+  Common:    { chance: 0.50, mult: 1.1, color: "#b9bcc0" },
+  Rare:      { chance: 0.30, mult: 1.5, color: "#56cfff" },
+  Epic:      { chance: 0.15, mult: 2.5, color: "#a34dfa" },
+  Legendary: { chance: 0.05, mult: 5,   color: "#fcb91d" }
 };
 
 // ---------- SERVER ----------
@@ -64,7 +64,8 @@ const ICON = {
   wallet:    '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7l12-3v3"/><path d="M17 14h2"/>',
   reset:     '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
   paw:  '<circle cx="6" cy="11" r="2"/><circle cx="10" cy="6.5" r="2"/><circle cx="14" cy="6.5" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2.5 3 2.5 1 0 1.3-.4 2-.4s1 .4 2 .4c1.6 0 3-.9 3-2.5C17 15 15 12 12 12Z"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>'
 };
 const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + '</svg>';
 
@@ -120,7 +121,14 @@ const CATALOG = [
   { id: 29, img: "hedgehog", name: "Hedgehog", price: 52, serial: "#8820", color: "#b08a6a", category: "animals" },
   { id: 30, img: "otter", name: "Otter", price: 76, serial: "#3944", color: "#9a6b45", category: "animals" },
   { id: 31, img: "camel", name: "Camel", price: 85, serial: "#7261", color: "#e0b070", category: "animals" },
-  { id: 32, img: "pig", name: "Pig", price: 45, serial: "#5088", color: "#ff9fbd", category: "animals" }
+  { id: 32, img: "pig", name: "Pig", price: 45, serial: "#5088", color: "#ff9fbd", category: "animals" },
+  { id: 33, img: "moneybag",  name: "Money Bag",    price: 300, serial: "#0001", color: "#ffd23f", category: "special" },
+  { id: 34, img: "starcat",   name: "Star Cat",     price: 450, serial: "#0002", color: "#ffb02e", category: "special" },
+  { id: 35, img: "gator",     name: "Gator",        price: 380, serial: "#0003", color: "#5fd86a", category: "special" },
+  { id: 36, img: "pixelpup",  name: "Pixel Pup",    price: 350, serial: "#0004", color: "#7fc8ff", category: "special" },
+  { id: 37, img: "rosecup",   name: "Rose Cup",     price: 280, serial: "#0005", color: "#ff6fae", category: "special" },
+  { id: 38, img: "purplecup", name: "Purple Cup",   price: 290, serial: "#0006", color: "#8b3dff", category: "special" },
+  { id: 39, img: "sneaker",   name: "Drip Sneaker", price: 260, serial: "#0007", color: "#ff4fa3", category: "special" }
 ];
 
 const START_OWNED = [1, 7];   // panda + monkey start in your inventory
@@ -156,7 +164,7 @@ function ask(title, message, buttons, cb) {
 }
 
 // ---------- STATE (saved on this device for now) ----------
-const SAVE_KEY = "gv_state_v4";
+const SAVE_KEY = "gv_state_v5"; // bump this to reset old saves
 
 function defaultState() {
   let favs = [];
@@ -204,7 +212,7 @@ function cardHTML(g, actions, i = 0, animate = false) {
     : "";
   // --fd: each character floats out of sync with the others
   return `
-      <div data-id="${g.id}" class="card${animate ? " pop" : ""}${g.rarity ? " r-" + g.rarity.toLowerCase() : ""}" style="--c:${g.color};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
+      <div data-id="${g.id}" class="card${animate ? " pop" : ""}${g.rarity ? " r-" + g.rarity.toLowerCase() : ""}${g.category === "special" ? " special" : ""}" style="--c:${g.color};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
       <div class="serial">${g.serial}</div>
       ${tag}
       <div class="art"><div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div><div class="shadow"></div>${art(g)}</div>
@@ -222,6 +230,8 @@ function renderMarket(animate = false) {
   if (tab === "fav") list = list.filter(g => state.favorites.includes(g.id));
   if (sort === "low")  list.sort((a, b) => a.price - b.price);
   if (sort === "high") list.sort((a, b) => b.price - a.price);
+  if (tab === "all")     list = list.filter(g => g.category === "animals");
+  if (tab === "special") list = list.filter(g => g.category === "special");
 
   if (list.length === 0) {
     grid.innerHTML = `<div class="empty">Nothing here yet</div>`;
