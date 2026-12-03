@@ -25,11 +25,11 @@ const RARITY = {
 const API = "https://mnzlraaesdhisrbmplbd.supabase.co/functions/v1/smart-action";
 const ONLINE = !!tg.initData;   // true inside Telegram, false in a normal browser (then demo mode)
 
-async function call(action, giftId) {
+async function call(action, giftId, extra = {}) {
   const r = await fetch(API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ initData: tg.initData, action, giftId })
+    body: JSON.stringify({ initData: tg.initData, action, giftId, ...extra })
   });
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || "Something went wrong");
@@ -42,6 +42,7 @@ function applyState(s) {
   state.balance = Number(s.balance);
   state.market = s.market.map(norm);
   state.inventory = s.inventory.map(norm);
+  state.mine = s.mine || [];
   save();
   renderAll();
 }
@@ -55,18 +56,20 @@ const fail = e => {
 const ICON = {
   market:    '<path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   inventory: '<path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/>',
-  upgrade:   '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
-  profile:   '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
-  heart:     '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
-  gem:       '<path d="M6 4h12l4 6-10 11L2 10l4-6Z"/><path d="M2 10h20"/><path d="M9 4l-2 6 5 11 5-11-2-6"/>',
-  filter:    '<path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/>',
-  gift:      '<rect x="4" y="10" width="16" height="10" rx="1"/><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M12 7v13"/><path d="M12 7C9 7 7 6 7 4.5S9.5 2.5 11 4l1 3Z"/><path d="M12 7c3 0 5-1 5-2.5S14.5 2.5 13 4l-1 3Z"/>',
-  wallet:    '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7l12-3v3"/><path d="M17 14h2"/>',
-  reset:     '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
-  paw:  '<circle cx="6" cy="11" r="2"/><circle cx="10" cy="6.5" r="2"/><circle cx="14" cy="6.5" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2.5 3 2.5 1 0 1.3-.4 2-.4s1 .4 2 .4c1.6 0 3-.9 3-2.5C17 15 15 12 12 12Z"/>',
+  upgrade: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+  gem:'<path d="M6 4h12l4 6-10 11L2 10l4-6Z"/><path d="M2 10h20"/><path d="M9 4l-2 6 5 11 5-11-2-6"/>',
+  filter: '<path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/>',
+  gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M12 7v13"/><path d="M12 7C9 7 7 6 7 4.5S9.5 2.5 11 4l1 3Z"/><path d="M12 7c3 0 5-1 5-2.5S14.5 2.5 13 4l-1 3Z"/>',
+  wallet: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7l12-3v3"/><path d="M17 14h2"/>',
+  reset:  '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
+  paw: '<circle cx="6" cy="11" r="2"/><circle cx="10" cy="6.5" r="2"/><circle cx="14" cy="6.5" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2.5 3 2.5 1 0 1.3-.4 2-.4s1 .4 2 .4c1.6 0 3-.9 3-2.5C17 15 15 12 12 12Z"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
-  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>'
+  flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+  plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
 };
 const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + '</svg>';
 
@@ -87,7 +90,7 @@ function fallbackArt() {
 }
 
 const art = g =>
-  `<img class="gift-img" src="gifts/${g.img}.webp" alt="" draggable="false" onerror="this.outerHTML=fallbackArt()">`;
+  `<img class="gift-img" src="${g.img_url ? esc(g.img_url) : "gifts/" + g.img + ".webp"}" alt="" draggable="false" onerror="this.outerHTML=fallbackArt()">`;
 
 // ---------- FAKE DATABASE ----------
 const CATALOG = [
@@ -235,6 +238,7 @@ function renderMarket(animate = false) {
   if (tab === "all")     list = list.filter(g => g.category === "animals");
   if (tab === "scarves") list = list.filter(g => g.category === "scarves");
   if (tab === "special") list = list.filter(g => g.category === "special");
+  if (tab === "community") list = list.filter(g => g.category === "community");
 
   if (list.length === 0) {
     grid.innerHTML = `<div class="empty">Nothing here yet</div>`;
@@ -381,6 +385,7 @@ function renderAll() {
   renderProfile();
   updateBalance();
   renderFeatured();
+  renderCreate();
 }
 
 // ---------- TABS ----------
@@ -399,6 +404,7 @@ function showView(name) {
   if (name === "inventory") renderInventory(true);
   if (name === "upgrade") renderUpgrade();
   if (name === "profile") renderProfile();
+  if (name === "create") renderCreate();
 }
 
 // ---------- ACTIONS ----------
@@ -645,6 +651,117 @@ function confetti() {
   document.body.appendChild(wrap);
   setTimeout(() => wrap.remove(), 1500);
 }
+
+
+// ---------- CREATE (submit your own gift) ----------
+let createImage = null;   // base64 image, ready to send
+
+function renderCreate() {
+  const box = document.getElementById("createBox");
+
+  // build the form only once, so typing isn't wiped on every redraw
+  if (!box.dataset.ready) {
+    box.dataset.ready = "1";
+    box.innerHTML = `
+      <div class="panel">
+        <h4>Create a gift</h4>
+        <p class="muted">Upload your own artwork (PNG or WebP with a transparent background). It goes live after review.</p>
+        <label class="upload">
+          <input type="file" id="cFile" accept="image/png,image/webp" hidden>
+          <img id="cPreview" alt="" hidden>
+          <span id="cHint">${ico("plus")}<br>Tap to choose an image</span>
+        </label>
+        <input class="search" id="cName" maxlength="24" placeholder="Name (2-24 characters)">
+        <input class="search" id="cPrice" type="number" min="1" max="1000" placeholder="Price in TON (1-1000)">
+        <label class="rules"><input type="checkbox" id="cRules"> I made this myself and have the right to sell it. No brands, real people, adult content, weapons or drugs.</label>
+        <button class="big-btn" id="cSubmit">${ico("upgrade")}Submit for review</button>
+      </div>
+      <div class="panel"><h4>My creations</h4><div id="myList"></div></div>`;
+    document.getElementById("cFile").addEventListener("change", onPickFile);
+    document.getElementById("cSubmit").addEventListener("click", submitCreation);
+  }
+
+  const colors = { approved: "#5dffb8", pending: "#ffc233", rejected: "#ff8aa0" };
+  const mine = state.mine || [];
+  document.getElementById("myList").innerHTML = mine.length
+    ? mine.map(m => `
+        <div class="odd">
+          <span>${esc(m.name)}</span>
+          <span>${m.price} TON</span>
+          <span style="color:${colors[m.status] || "#fff"}">${esc(m.status)}</span>
+        </div>`).join("")
+    : `<p class="muted">Nothing yet.</p>`;
+}
+
+function onPickFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { fail(new Error("Pick an image under 8 MB")); return; }
+
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onerror = () => { URL.revokeObjectURL(url); fail(new Error("That file isn't a usable image")); };
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    let size = 512;   // shrink step by step until it's small enough
+    const encode = () => {
+      const s = Math.min(1, size / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * s));
+      c.height = Math.max(1, Math.round(im.height * s));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      c.toBlob(blob => {
+        if (!blob) { fail(new Error("Couldn't read that image")); return; }
+        if (blob.size > 480 * 1024) {
+          if (size <= 160) { fail(new Error("Image is too detailed, try a simpler one")); return; }
+          size = Math.round(size * 0.75);
+          encode();
+          return;
+        }
+        const r = new FileReader();
+        r.onload = () => {
+          createImage = String(r.result).split(",")[1];
+          const pv = document.getElementById("cPreview");
+          pv.src = r.result;
+          pv.hidden = false;
+          document.getElementById("cHint").hidden = true;
+        };
+        r.readAsDataURL(blob);
+      }, "image/webp", 0.9);   // iPhones fall back to PNG, the server accepts both
+    };
+    encode();
+  };
+  im.src = url;
+}
+
+function submitCreation() {
+  if (!ONLINE) { ask("Open in Telegram", "Creating gifts works inside the Telegram app.", [{ type: "close" }]); return; }
+
+  const name = document.getElementById("cName").value.trim();
+  const price = Number(document.getElementById("cPrice").value);
+  if (!createImage) return fail(new Error("Choose an image first"));
+  if (name.length < 2) return fail(new Error("Give it a name (2-24 characters)"));
+  if (!(price >= 1 && price <= 1000)) return fail(new Error("Price must be between 1 and 1000"));
+  if (!document.getElementById("cRules").checked) return fail(new Error("Please confirm the rules"));
+
+  const btn = document.getElementById("cSubmit");
+  btn.disabled = true;
+  call("submit", null, { name, price, image: createImage })
+    .then(d => {
+      applyState(d.state);
+      createImage = null;
+      document.getElementById("cName").value = "";
+      document.getElementById("cPrice").value = "";
+      document.getElementById("cRules").checked = false;
+      document.getElementById("cPreview").hidden = true;
+      document.getElementById("cHint").hidden = false;
+      haptic("success");
+      ask("Submitted", "Your gift is waiting for review. You can follow it in My creations.", [{ type: "close" }]);
+    })
+    .catch(fail)
+    .finally(() => { btn.disabled = false; });
+}
+
 
 // ---------- EVENTS ----------
 document.getElementById("search").addEventListener("input", e => {
