@@ -4,6 +4,8 @@ gifts_raw/
 __pycache__/
 *.pyc
 
+gifts/
+
 # prompts / helper scripts (not needed on the site)
 animal-prompts*.md
 make_prompts.py
