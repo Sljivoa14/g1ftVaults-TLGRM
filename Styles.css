@@ -1112,3 +1112,13 @@ body::after {
 #cPreview[hidden], #cHint[hidden] { display: none; }
 .rules { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 10px 0 14px; }
 .rules input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+
+
+/* creator attribution + creator page */
+.card .by { font-size: 11px; font-weight: 700; color: #3df2ff; text-align: center; margin: -2px 0 6px; cursor: pointer; }
+.by-link { color: #3df2ff !important; cursor: pointer; font-weight: 700; }
+.creator { position: fixed; inset: 0; z-index: 70; background: #07060f; overflow-y: auto; display: none; }
+.creator.show { display: block; }
+.cr-inner { max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+.cr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+.price.sold { opacity: .55; }

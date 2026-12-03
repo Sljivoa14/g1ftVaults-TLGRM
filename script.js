@@ -222,6 +222,7 @@ function cardHTML(g, actions, i = 0, animate = false) {
       ${tag}
       <div class="art"><div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div><div class="shadow"></div>${art(g)}</div>
       <h3>${esc(g.name)}</h3>
+      ${g.creator_id ? `<div class="by" data-creator="${g.creator_id}">by ${esc(g.creator_name)}</div>` : ""}
       <div class="row">${actions}</div>
     </div>`;
 }
@@ -611,6 +612,7 @@ function openDetail(id) {
     <h2>${esc(g.name)}</h2>
     <p class="muted">${g.serial} · ${esc(g.category)}</p>
     ${tag}
+    ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${g.creator_id}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
       <div class="odd"><span>Price</span><span style="color:#fff">${ico("gem")} ${g.price} TON</span></div>
       <div class="odd"><span>Status</span><span style="color:#fff">${owned ? "You own this" : "On the market"}</span></div>
@@ -630,6 +632,58 @@ function closeDetail() {
 function detailAction(id, owned) {
   closeDetail();
   if (owned) sell(id); else buy(id);
+}
+
+// ---------- CREATOR PAGE ----------
+function openCreator(id) {
+  let ov = document.getElementById("creator");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "creator";
+    ov.className = "creator";
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div class="cr-inner"><button class="ghost-btn" onclick="closeCreator()">‹ Back</button><p class="muted" style="text-align:center">Loading...</p></div>`;
+  ov.classList.add("show");
+  ov.scrollTop = 0;
+  haptic("light");
+  call("creator", null, { creatorId: id })
+    .then(d => renderCreator(d.creator))
+    .catch(e => { closeCreator(); fail(e); });
+}
+
+function renderCreator(c) {
+  const ov = document.getElementById("creator");
+  if (!ov) return;
+  if (!c) {
+    ov.innerHTML = `<div class="cr-inner"><button class="ghost-btn" onclick="closeCreator()">‹ Back</button><div class="empty">Creator not found</div></div>`;
+    return;
+  }
+  const sold = c.items.filter(x => x.sold).length;
+  const cards = c.items.map((g, i) => cardHTML(
+    norm(g),
+    `<span class="price${g.sold ? " sold" : ""}">${g.sold ? "Sold" : ico("gem") + g.price}</span>`,
+    i, true
+  )).join("");
+  ov.innerHTML = `
+    <div class="cr-inner">
+      <button class="ghost-btn" onclick="closeCreator()">‹ Back</button>
+      <div class="profile-head">
+        <div class="avatar avatar-fallback">${esc(String(c.name).charAt(0).toUpperCase())}</div>
+        <h2>${esc(c.name)}</h2>
+        <p class="muted">${c.username ? "@" + esc(c.username) : ""}</p>
+      </div>
+      <div class="stats">
+        <div class="panel stat"><b>${c.items.length}</b><span>Items</span></div>
+        <div class="panel stat"><b>${sold}</b><span>Sold</span></div>
+      </div>
+      ${c.items.length ? `<div class="cr-grid">${cards}</div>` : `<div class="empty">Nothing here yet</div>`}
+    </div>`;
+}
+
+function closeCreator() {
+  const ov = document.getElementById("creator");
+  if (ov) ov.classList.remove("show");
 }
 
 //CONFETTI 
@@ -673,7 +727,7 @@ function renderCreate() {
         </label>
         <input class="search" id="cName" maxlength="24" placeholder="Name (2-24 characters)">
         <input class="search" id="cPrice" type="number" min="1" max="1000" placeholder="Price in TON (1-1000)">
-        <label class="rules"><input type="checkbox" id="cRules"> I made this myself and have the right to sell it. No brands, real people, adult content, weapons or drugs.</label>
+        <label class="rules"><input type="checkbox" id="cRules"> I made this myself and have the right to sell it. No brands, real people, adult content, weapons or drugs. My Telegram name and @username will be shown on items I publish.</label>
         <button class="big-btn" id="cSubmit">${ico("upgrade")}Submit for review</button>
       </div>
       <div class="panel"><h4>My creations</h4><div id="myList"></div></div>`;
@@ -804,11 +858,21 @@ document.querySelectorAll("nav .tab").forEach(t => {
   t.addEventListener("click", () => showView(t.dataset.view));
 });
 
-//card tap to open detail popup
+// tap a creator name -> creator page; tap a card -> detail popup
 document.addEventListener("click", e => {
+  const who = e.target.closest("[data-creator]");
+  if (who) {
+    closeDetail();
+    openCreator(Number(who.dataset.creator));
+    return;
+  }
   const card = e.target.closest(".card");
-  if(!card || e.target.closest("button")) return;
-    openDetail(Number(card.dataset.id));
+  if (!card || e.target.closest("button")) return;
+  const id = Number(card.dataset.id);
+  const found = state.market.some(x => x.id === id) || state.inventory.some(x => x.id === id);
+  if (!found) return;               // sold items on a creator page have no popup
+  if (card.closest("#creator")) closeCreator();
+  openDetail(id);
 });
 
 document.getElementById("detail").addEventListener("click", e => {
@@ -819,6 +883,8 @@ document.getElementById("revClose").addEventListener("click", () => {
   document.getElementById("reveal").className = "reveal";
   renderAll();
 });
+
+
 
 // ---------- START ----------
 renderAll();     // fills the other tabs
