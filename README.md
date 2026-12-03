@@ -1,14 +1,14 @@
 # GiftVault
 
-A gift marketplace Telegram Mini App. Collect 1-of-1 cartoon animal gifts, buy and sell them, favorite them, and upgrade them for a random rarity.
+A marketplace Telegram Mini App for digital gifts. Collect 1-of-1 cartoon characters, buy and sell them, favorite them, upgrade them for a random rarity, and create and sell your own.
 
 Bot: [t.me/giftVaultTG_bot](https://t.me/giftVaultTG_bot)
 
 ## Status
 
-Working test version. Balances, purchases, sales and upgrades are stored on a real backend (Supabase), tied to your Telegram account. All TON in the app is **fake** (test money). No real payments or wallet yet.
+Working test version. Balances, purchases, sales, upgrades and user submissions are stored on a real backend (Supabase), tied to your Telegram account. All TON in the app is **fake** (test money). No real payments or wallet yet.
 
-Opened in a normal browser (outside Telegram), the app falls back to a local demo mode so the design can be tested quickly.
+Opened in a normal browser (outside Telegram), the app falls back to a local demo mode so the design can be tested quickly. Creating gifts only works inside Telegram.
 
 ## How it works
 
@@ -17,7 +17,7 @@ Telegram app
   -> loads the site from Netlify (HTML, CSS, JS, images)
   -> script.js calls the Supabase Edge Function "smart-action"
   -> the function verifies Telegram's signed login (initData) with the bot token
-  -> it calls database functions (get_state, buy_gift, sell_gift, upgrade_gift)
+  -> it calls database functions (get_state, buy_gift, sell_gift, upgrade_gift, submit_gift)
   -> the database updates balance and ownership and returns the new state
   -> script.js redraws the screen
 ```
@@ -27,22 +27,25 @@ Money and ownership can only be changed by the server, never by the browser.
 ## Features
 
 - Market with search, favorites, price sort and a daily "Featured drop"
-- Tap a card for a detail popup (buy or sell from there)
-- Inventory, Upgrade (25 TON, random rarity) and Profile tabs
-- Rarities: Common, Rare, Epic, Legendary, with glowing card looks and a reveal animation
-- 32 animal characters (transparent cutouts) floating in their cards
-- Locked "Fruits" and "Cali Chill" collections (coming soon)
+- Categories: Animals, Special, Community (more coming: Scarves, Fruits, Cali Chill)
+- Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
+- Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
+- Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs
+- **Create tab:** upload your own artwork (PNG or WebP, transparent background), set a name and price, and submit it for review
+- **Review before going live:** submitted items are `pending` until approved; creators see the status in "My creations"
+- When a community gift sells, the creator is paid the price minus the 5% fee (fake TON)
+- Transparent characters floating in their cards, sparkles, gold glow for Special gifts
 - Confetti on buy and sell, haptic feedback, Telegram popups
 - Lean / Miami drip style with a custom graffiti logo
 
 ## Files
 
-- `index.html` - page structure (header, 4 tabs, popups, bottom nav)
+- `index.html` - page structure (header, tabs, popups, bottom nav)
 - `styles.css` - all styling and animations
-- `script.js` - rendering, tab logic, server calls, demo mode, Telegram SDK
+- `script.js` - rendering, tab logic, create flow, server calls, demo mode, Telegram SDK
 - `logo.svg` - the GiftVault logo
-- `gifts/` - transparent WebP cutouts of the animals (`<name>.webp`)
-- `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg` and `pillow`)
+- `gifts/` - transparent WebP cutouts of the official gifts (`<name>.webp`)
+- `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`)
 
 Not in the repo (kept local): `gifts_raw/` (original images), `.venv/`, prompt files.
 
@@ -51,25 +54,38 @@ Not in the repo (kept local): `gifts_raw/` (original images), `.venv/`, prompt f
 Tables:
 
 - `profiles` - one row per player (`telegram_id`, `username`, `first_name`, `balance`)
-- `gifts` - the catalog of all gifts (public read)
+- `gifts` - every gift: official ones and user submissions (`status`: `pending`, `approved`, `rejected`; `creator_id`; `img_url`; `tier`; `category`)
 - `user_gifts` - who owns what; each gift can have only one owner
 
-Row Level Security is on for every table. Only `gifts` is readable from the browser. Everything else is changed through the Edge Function using the service role.
+Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else is changed through the Edge Function using the service role.
 
-Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift`, `upgrade_gift`.
+Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift`, `upgrade_gift`, `submit_gift`.
 
-Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead).
+Storage: public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
+
+Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `upgrade`, `submit`.
+
+Submission rules enforced by the server: name 2-24 characters, price 1-1000, at most 3 submissions per day and 5 pending items per creator.
 
 Secrets (set in Supabase, never in this repo):
 
 - `BOT_TOKEN` - the Telegram bot token
 
-## Add a new gift
+## Review a submission
+
+1. Open Supabase, then Table Editor, then `gifts`.
+2. Find the row with `status = pending` (ids from 1000 up) and check the image and name.
+3. Set `status` to `approved` (or `rejected`). Approved items appear in the Community tab right away.
+
+Check each item for stolen art, real brands, real people and adult content before approving. To take something down later, set its `status` to `rejected`.
+
+## Add an official gift
 
 1. Generate the image and save it in `gifts_raw/` with a lowercase name (`lion.jpg`).
 2. Run `prepare_gifts.py` to create `gifts/lion.webp`.
-3. Add a row to the `gifts` table (id, img, name, price, serial, color, category).
-4. Commit and sync.
+3. Add a row to the `gifts` table (id, img, name, price, serial, color, category, tier).
+4. Add the matching line to `CATALOG` in `script.js` (used by demo mode) and bump `SAVE_KEY`.
+5. Commit and sync.
 
 The `img` value must match the file name exactly (case-sensitive on Netlify).
 
@@ -85,14 +101,20 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 
 - [x] Card grid, search, favorites, filter sheet
 - [x] Hosted and connected to the bot
-- [x] Tabs: Market, Inventory, Upgrade, Profile
+- [x] Tabs: Market, Inventory, Upgrade, Create, Profile
 - [x] Telegram SDK (user name, haptics, popups)
 - [x] Animal collection with floating characters
+- [x] Special gifts collection (original designs)
 - [x] Style passes (glass cards, graffiti logo, lean/Miami background)
 - [x] Backend and database (Supabase)
 - [x] Verify Telegram `initData` server-side
-- [ ] Special gifts collection (original designs)
-- [ ] Fruits and Cali Chill collections
+- [x] Base rarity on every gift
+- [x] User submissions with review, and creator payouts (fake TON)
+- [ ] "Added by" creator on every gift, and creator pages showing all their items
+- [ ] Move official gift images out of the repo into storage
+- [ ] Report button, rules screen and an in-app admin screen
+- [ ] Better bot: welcome message with picture and Open button, profile picture, description
+- [ ] Scarves (country flags), Fruits and Cali Chill collections
 - [ ] Save favorites on the server
 - [ ] Final style pass and remove demo mode
 - [ ] Wallet (TON Connect) and real payments
@@ -101,4 +123,5 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 
 - Never commit the bot token, the Supabase `service_role` key, or any other secret to this repo.
 - Only the public project URL is used in `script.js`. No Supabase keys are needed in the client.
+- Uploads are re-checked on the server (size, file signature) and never trusted from the client.
 - If a token is ever exposed, revoke it in @BotFather (`/revoke`) and update the `BOT_TOKEN` secret in Supabase.
