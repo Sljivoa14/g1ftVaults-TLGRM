@@ -1088,3 +1088,27 @@ body::after {
   color: #2a1700;
   box-shadow: 0 4px 16px rgba(255, 190, 40, 0.5);
 }
+
+/* ===== CREATE TAB ===== */
+#createBox { padding: 0 14px; }
+.panel .search { width: 100%; margin: 8px 0; }
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 180px;
+  margin: 12px 0;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 22px;
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+.upload .ico { width: 28px; height: 28px; }
+#cPreview { max-width: 100%; max-height: 100%; object-fit: contain; }
+#cPreview[hidden], #cHint[hidden] { display: none; }
+.rules { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 10px 0 14px; }
+.rules input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
