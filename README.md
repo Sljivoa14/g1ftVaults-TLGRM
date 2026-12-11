@@ -45,12 +45,11 @@ Money and ownership can only be changed by the server, never by the browser.
 - `styles.css` - all styling and animations
 - `script.js` - rendering, tab logic, create flow, server calls, demo mode, Telegram SDK
 - `logo.svg` - the GiftVault logo
-- `supabase/migrations/` - SQL changes made to the database, in order (keep a copy of every change here)
 - `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`); upload the result to the `gift-art` storage bucket
 
 Official gift images live in the Supabase storage bucket `gift-art` (`<name>.webp`), not in the repo.
 
-Not in the repo (kept local): `gifts_raw/` (original images), `gifts/` (prepared images, uploaded to storage), `.venv/`, prompt files.
+Not in the repo (kept local): `gifts_raw/` (original images), `gifts/` (prepared images, uploaded to storage), `supabase/` (database SQL changes, in order; keep a copy of every change there), `.venv/`, prompt files.
 
 ## Backend (Supabase)
 
