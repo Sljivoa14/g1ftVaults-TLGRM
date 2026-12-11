@@ -11,18 +11,33 @@ const user = tg.initDataUnsafe && tg.initDataUnsafe.user; // undefined in a norm
 
 // ---------- SETTINGS (demo economy) ----------
 const START_BALANCE = 1000;   // fake TON, no real money
-const UPGRADE_FEE = 25;
+let UPGRADE_FEE = 25;         // the server sends the real value
 const SELL_FEE = 0.05;        // 5% marketplace fee
 
+// Demo-mode copy of the server's upgrade_odds(). Online, the server's values replace
+// these (see applyOdds), so the odds shown are always the odds rolled.
+// Average multiplier is 1.051; times the 5% sell fee it stays under 1, so
+// buy -> upgrade -> sell can never make money on average.
 const RARITY = {
-  Common:    { chance: 0.50, mult: 1.1, color: "#b9bcc0" },
-  Rare:      { chance: 0.30, mult: 1.5, color: "#56cfff" },
-  Epic:      { chance: 0.15, mult: 2.5, color: "#a34dfa" },
-  Legendary: { chance: 0.05, mult: 5,   color: "#fcb91d" }
+  Common:    { chance: 0.50, mult: 1.0,  color: "#b9bcc0" },
+  Rare:      { chance: 0.30, mult: 1.02, color: "#56cfff" },
+  Epic:      { chance: 0.15, mult: 1.1,  color: "#a34dfa" },
+  Legendary: { chance: 0.05, mult: 1.6,  color: "#fcb91d" }
 };
+
+function applyOdds(odds) {
+  if (!Array.isArray(odds)) return;
+  for (const o of odds) {
+    if (RARITY[o.name]) {
+      RARITY[o.name].chance = Number(o.chance);
+      RARITY[o.name].mult = Number(o.mult);
+    }
+  }
+}
 
 // ---------- SERVER ----------
 const API = "https://mnzlraaesdhisrbmplbd.supabase.co/functions/v1/smart-action";
+const STORAGE = "https://mnzlraaesdhisrbmplbd.supabase.co/storage/v1/object/public/gift-art/";
 const ONLINE = !!tg.initData;   // true inside Telegram, false in a normal browser (then demo mode)
 
 async function call(action, giftId, extra = {}) {
@@ -31,8 +46,9 @@ async function call(action, giftId, extra = {}) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ initData: tg.initData, action, giftId, ...extra })
   });
-  const d = await r.json();
-  if (!r.ok) throw new Error(d.error || "Something went wrong");
+  let d = null;
+  try { d = await r.json(); } catch (e) {}   // an error page may not be JSON
+  if (!r.ok || !d) throw new Error((d && d.error) || "Server error (" + r.status + "), try again");
   return d;
 }
 
@@ -43,8 +59,17 @@ function applyState(s) {
   state.market = s.market.map(norm);
   state.inventory = s.inventory.map(norm);
   state.mine = s.mine || [];
-  save();
+  applyOdds(s.odds);
+  if (s.upgrade_fee) UPGRADE_FEE = Number(s.upgrade_fee);
   renderAll();
+}
+
+// one server action at a time, so a double tap can't buy twice
+let busy = false;
+function run(action, giftId, extra) {
+  if (busy) return Promise.reject(new Error("Hold on, still working on the last tap"));
+  busy = true;
+  return call(action, giftId, extra).finally(() => { busy = false; });
 }
 
 const fail = e => {
@@ -89,8 +114,9 @@ function fallbackArt() {
   return '<svg class="gift-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + ART_GENERIC + '</svg>';
 }
 
+// server gifts carry img_url; demo gifts load the same file from storage by name
 const art = g =>
-  `<img class="gift-img" src="${g.img_url ? esc(g.img_url) : "gifts/" + g.img + ".webp"}" alt="" draggable="false" onerror="this.outerHTML=fallbackArt()">`;
+  `<img class="gift-img" src="${esc(g.img_url || STORAGE + g.img + ".webp")}" alt="" draggable="false" onerror="this.outerHTML=fallbackArt()">`;
 
 // ---------- FAKE DATABASE ----------
 const CATALOG = [
@@ -144,7 +170,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
 ));
 const round1 = n => Math.round(n * 10) / 10;
-const tierOf = g => g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common");
+// a rarity name we know, so an unexpected value can't break the whole grid
+const rar = t => (RARITY[t] ? t : "Common");
+const tierOf = g => rar(g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common"));
+// only plain hex colors go into style attributes
+const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#8b5cff");
+// community gifts can't be sold back to the house (listings are coming)
+const sellable = g => g.category !== "community";
 
 
 function haptic(kind) {
@@ -169,31 +201,51 @@ function ask(title, message, buttons, cb) {
   }
 }
 
-// ---------- STATE (saved on this device for now) ----------
-const SAVE_KEY = "gv_state_v5"; // bump this to reset old saves
+// ---------- STATE ----------
+// Online, balance and gifts come only from the server and are never stored on the
+// device, so stale or demo numbers can't show up as real ones.
+// Demo mode keeps its own save. Favorites have their own key in both modes.
+const SAVE_KEY = "gv_demo_v6"; // demo save; bump this to reset old demo saves
+const FAV_KEY = "gv_favs";
 
-function defaultState() {
-  let favs = [];
-  try { favs = JSON.parse(localStorage.getItem("favs") || "[]"); } catch (e) {}
+function loadFavs() {
+  try {
+    const f = JSON.parse(localStorage.getItem(FAV_KEY));
+    if (Array.isArray(f)) return f;
+    // carry favorites over from the old save formats once
+    const old = JSON.parse(localStorage.getItem("gv_state_v5") || "null");
+    return (old && old.favorites) || JSON.parse(localStorage.getItem("favs") || "[]");
+  } catch (e) { return []; }
+}
+
+function saveFavs() {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch (e) {}
+}
+
+function demoState() {
   return {
     balance: START_BALANCE,
     market: fresh(CATALOG.filter(g => !START_OWNED.includes(g.id))),
-    inventory: fresh(CATALOG.filter(g => START_OWNED.includes(g.id))),
-    favorites: favs
+    inventory: fresh(CATALOG.filter(g => START_OWNED.includes(g.id)))
   };
 }
 
 function load() {
-  try { localStorage.removeItem("gv_state"); } catch (e) {} // old demo data
+  const favorites = loadFavs();
+  try { ["gv_state", "gv_state_v5", "favs"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  if (ONLINE) return { balance: 0, market: [], inventory: [], mine: [], favorites };   // filled by the server
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (s && Array.isArray(s.market) && Array.isArray(s.inventory)) return s;
+    if (s && Array.isArray(s.market) && Array.isArray(s.inventory)) return { ...s, favorites };
   } catch (e) {}
-  return defaultState();
+  return { ...demoState(), favorites };
 }
 
 function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  saveFavs();
+  if (ONLINE) return;   // the server is the only record online
+  const { favorites, ...demo } = state;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(demo)); } catch (e) {}
 }
 
 let state = load();
@@ -202,6 +254,7 @@ let sort = "default";
 let query = "";
 let upgradeId = null;
 let loading = true;
+let loadError = null;   // set if the first server load fails
 
 // ---------- ELEMENTS ----------
 const grid = document.getElementById("grid");
@@ -212,17 +265,19 @@ const sheet = document.getElementById("sheet");
 document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.dataset.ico); });
 
 // ---------- CARD HTML ----------
+// Every value from the server goes through esc(), Number() or safeColor() before it
+// reaches the HTML, so a gift name or serial can never inject code into the page.
 function cardHTML(g, actions, i = 0, animate = false) {
-  const tier = g.rarity || tierOf(g);
+  const tier = g.rarity ? rar(g.rarity) : tierOf(g);
   const tag = `<div class="rarity" style="--r:${RARITY[tier].color}">${tier}</div>`;
   // --fd: each character floats out of sync with the others
   return `
-      <div data-id="${g.id}" class="card${animate ? " pop" : ""}${g.rarity ? " r-" + g.rarity.toLowerCase() : ""}${g.category === "special" ? " special" : ""}" style="--c:${g.color};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
-      <div class="serial">${g.serial}</div>
+      <div data-id="${Number(g.id)}" class="card${animate ? " pop" : ""}${g.rarity ? " r-" + tier.toLowerCase() : ""}${g.category === "special" ? " special" : ""}" style="--c:${safeColor(g.color)};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
+      <div class="serial">${esc(g.serial)}</div>
       ${tag}
       <div class="art"><div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div><div class="shadow"></div>${art(g)}</div>
       <h3>${esc(g.name)}</h3>
-      ${g.creator_id ? `<div class="by" data-creator="${g.creator_id}">by ${esc(g.creator_name)}</div>` : ""}
+      ${g.creator_id ? `<div class="by" data-creator="${Number(g.creator_id)}">by ${esc(g.creator_name)}</div>` : ""}
       <div class="row">${actions}</div>
     </div>`;
 }
@@ -230,6 +285,10 @@ function cardHTML(g, actions, i = 0, animate = false) {
 // ---------- RENDER: MARKET ----------
 function renderMarket(animate = false) {
   if (loading) return;
+  if (loadError) {
+    grid.innerHTML = `<div class="empty">Couldn't reach the server.<br>${esc(loadError)}<br><br><button class="ghost-btn" onclick="start()">${ico("reset")}Try again</button></div>`;
+    return;
+  }
 
   let list = state.market.filter(g => g.name.toLowerCase().includes(query.toLowerCase()));
 
@@ -247,20 +306,18 @@ function renderMarket(animate = false) {
   }
 
   grid.innerHTML = list.map((g, i) => cardHTML(g, `
-    <button class="price" onclick="buy(${g.id})">${ico("gem")}${g.price}</button>
-    <button class="heart ${state.favorites.includes(g.id) ? "on" : ""}" onclick="toggleFav(${g.id})">${ico("heart")}</button>
+    <button class="price" onclick="buy(${Number(g.id)})">${ico("gem")}${g.price}</button>
+    <button class="heart ${state.favorites.includes(g.id) ? "on" : ""}" onclick="toggleFav(${Number(g.id)})">${ico("heart")}</button>
   `, i, animate)).join("");
-}
-
-// loading placeholders (shimmer)
-function showSkeleton() {
-  const msg = tab === "scarves" ? "Scarves are dropping soon" : tab === "fav" ? "No favorites yet" : "Nothing here yet";
-  grid.innerHTML = `<div class="empty">${msg}</div>`;
-  return;
 }
 
 // ---------- RENDER: INVENTORY ----------
 function renderInventory(animate = false) {
+  if (loading || loadError) {
+    document.getElementById("invStats").innerHTML = "";
+    invGrid.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your inventory."}</div>`;
+    return;
+  }
   const total = state.inventory.reduce((sum, g) => sum + g.price, 0);
   document.getElementById("invStats").innerHTML =
     `<span>${ico("inventory")}${state.inventory.length} gifts</span><span>Value ${ico("gem")}${total.toFixed(1)}</span>`;
@@ -271,14 +328,17 @@ function renderInventory(animate = false) {
   }
 
   invGrid.innerHTML = state.inventory.map((g, i) => cardHTML(g, `
-    <button class="price sell" onclick="sell(${g.id})">Sell ${g.price}</button>
-    ${g.upgraded ? "" : `<button class="heart" onclick="goUpgrade(${g.id})">${ico("upgrade")}</button>`}
+    ${sellable(g)
+      ? `<button class="price sell" onclick="sell(${Number(g.id)})">Sell ${g.price}</button>`
+      : `<span class="price sold">Kept</span>`}
+    ${g.upgraded ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
   `, i, animate)).join("");
 }
 
 // ---------- RENDER: UPGRADE ----------
 function renderUpgrade() {
   const box = document.getElementById("upgradeBox");
+  if (loading || loadError) { box.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your gifts."}</div>`; return; }
   const eligible = state.inventory.filter(g => !g.upgraded);
 
   if (eligible.length === 0) {
@@ -290,15 +350,15 @@ function renderUpgrade() {
   upgradeId = sel.id;
 
   box.innerHTML = `
-    <div class="up-hero" style="--c:${sel.color}">
+    <div class="up-hero" style="--c:${safeColor(sel.color)}">
       <div class="up-art">${art(sel)}</div>
       <h2>${esc(sel.name)}</h2>
-      <p class="muted">${sel.serial} · worth ${sel.price} TON</p>
+      <p class="muted">${esc(sel.serial)} · worth ${sel.price} TON</p>
     </div>
 
     <div class="picker">
       ${eligible.map(g => `
-        <button class="pick ${g.id === sel.id ? "on" : ""}" style="--c:${g.color}" onclick="pickUpgrade(${g.id})">${art(g)}</button>
+        <button class="pick ${g.id === sel.id ? "on" : ""}" style="--c:${safeColor(g.color)}" onclick="pickUpgrade(${Number(g.id)})">${art(g)}</button>
       `).join("")}
     </div>
 
@@ -325,6 +385,8 @@ function renderProfile() {
     : `<div class="avatar avatar-fallback">${esc(rawName.charAt(0).toUpperCase())}</div>`;
 
   const total = state.inventory.reduce((sum, g) => sum + g.price, 0);
+  const ready = !loading && !loadError;
+  const num = v => (ready ? v : "...");
 
   document.getElementById("profileBox").innerHTML = `
     <div class="profile-head">
@@ -334,10 +396,10 @@ function renderProfile() {
     </div>
 
     <div class="stats">
-      <div class="panel stat"><b>${ico("gem")}${state.balance.toFixed(1)}</b><span>Balance</span></div>
-      <div class="panel stat"><b>${state.inventory.length}</b><span>Gifts owned</span></div>
+      <div class="panel stat"><b>${ico("gem")}${num(state.balance.toFixed(1))}</b><span>Balance</span></div>
+      <div class="panel stat"><b>${num(state.inventory.length)}</b><span>Gifts owned</span></div>
       <div class="panel stat"><b>${state.favorites.length}</b><span>Favorites</span></div>
-      <div class="panel stat"><b>${ico("gem")}${total.toFixed(1)}</b><span>Portfolio value</span></div>
+      <div class="panel stat"><b>${ico("gem")}${num(total.toFixed(1))}</b><span>Portfolio value</span></div>
     </div>
 
     <button class="ghost-btn" disabled>${ico("wallet")}Connect wallet (coming soon)</button>
@@ -353,12 +415,12 @@ function renderFeatured() {
   if (!pool.length) { el.innerHTML = ""; return; }
   const g = pool[Math.floor(Date.now() / 86400000) % pool.length];
   el.innerHTML = `
-    <div class="feat-card" style="--c:${g.color}" onclick="openDetail(${g.id})">
+    <div class="feat-card" style="--c:${safeColor(g.color)}" onclick="openDetail(${Number(g.id)})">
       <div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="feat-text">
         <span class="feat-tag">${ico("upgrade")}Featured drop</span>
         <h3>${esc(g.name)}</h3>
-        <p class="muted">${g.serial}</p>
+        <p class="muted">${esc(g.serial)}</p>
         <span class="feat-price">${ico("gem")}${g.price}</span>
       </div>
       <div class="feat-art">${art(g)}</div>
@@ -367,7 +429,7 @@ function renderFeatured() {
 
 function updateBalance() {
   const el = document.getElementById("balanceVal");
-  const next = state.balance.toFixed(1);
+  const next = loading || loadError ? "..." : state.balance.toFixed(1);
   if (el.textContent !== next) {
     el.textContent = next;
     const pill = document.querySelector(".balance");
@@ -435,7 +497,7 @@ function buy(id) {
       if (btn !== "buy") return;
 
       if (ONLINE) {
-        call("buy", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
+        run("buy", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
         return;
       }
 
@@ -452,6 +514,10 @@ function buy(id) {
 function sell(id) {
   const g = state.inventory.find(x => x.id === id);
   if (!g) return;
+  if (!sellable(g)) {
+    ask("Can't sell yet", "Community gifts stay in your collection for now. Player-to-player listings are coming soon.", [{ type: "close" }]);
+    return;
+  }
 
   const fee = round1(g.price * SELL_FEE);
   const get = round1(g.price - fee);
@@ -463,7 +529,7 @@ function sell(id) {
       if (btn !== "sell") return;
 
       if (ONLINE) {
-        call("sell", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
+        run("sell", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
         return;
       }
 
@@ -514,7 +580,7 @@ function upgrade() {
       if (btn !== "go") return;
 
       if (ONLINE) {
-        call("upgrade", g.id).then(d => {
+        run("upgrade", g.id).then(d => {
           applyState(d.state);
           const up = state.inventory.find(x => x.id === g.id);
           setTimeout(() => showReveal(up, d.result.rarity), 350);
@@ -588,7 +654,7 @@ function resetDemo() {
       if (btn !== "reset") return;
       try {
         localStorage.removeItem(SAVE_KEY);
-        localStorage.removeItem("favs");
+        localStorage.removeItem(FAV_KEY);
       } catch (e) {}
       state = load();
       upgradeId = null;
@@ -601,24 +667,28 @@ function openDetail(id) {
   const g = state.market.find(x => x.id === id) || state.inventory.find(x => x.id === id);
   if (!g) return;
   const owned = state.inventory.some(x => x.id === id);
-  const tag = g.rarity
-    ? `<div class="rarity-big" style="--r:${RARITY[g.rarity].color}">${g.rarity}</div>`
+  const up = g.rarity ? rar(g.rarity) : null;
+  const tag = up
+    ? `<div class="rarity-big" style="--r:${RARITY[up].color}">${up}</div>`
     : "";
+  const action = owned && !sellable(g)
+    ? `<button class="big-btn" disabled>Listings coming soon</button>`
+    : `<button class="big-btn" onclick="detailAction(${Number(g.id)}, ${owned})">${owned ? "Sell for " + g.price : "Buy for " + g.price}</button>`;
   document.getElementById("detailBody").innerHTML = `
-    <div class="dt-hero" style="--c:${g.color}">
+    <div class="dt-hero" style="--c:${safeColor(g.color)}">
       <div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="dt-art">${art(g)}</div>
     </div>
     <h2>${esc(g.name)}</h2>
-    <p class="muted">${g.serial} · ${esc(g.category)}</p>
+    <p class="muted">${esc(g.serial)} · ${esc(g.category)}</p>
     ${tag}
-    ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${g.creator_id}">${esc(g.creator_name)} ›</span></div>` : ""}
+    ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${Number(g.creator_id)}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
       <div class="odd"><span>Price</span><span style="color:#fff">${ico("gem")} ${g.price} TON</span></div>
       <div class="odd"><span>Status</span><span style="color:#fff">${owned ? "You own this" : "On the market"}</span></div>
       <div class="odd"><span>Rarity</span><span style="color:${RARITY[tierOf(g)].color}">● ${tierOf(g)}</span></div>
     </div>
-    <button class="big-btn" onclick="detailAction(${g.id}, ${owned})">${owned ? "Sell for " + g.price : "Buy for " + g.price}</button>
+    ${action}
     <button class="ghost-btn" onclick="closeDetail()">Close</button>
   `;
   document.getElementById("detail").classList.add("show");
@@ -741,7 +811,7 @@ function renderCreate() {
     ? mine.map(m => `
         <div class="odd">
           <span>${esc(m.name)}</span>
-          <span>${m.price} TON</span>
+          <span>${Number(m.price)} TON</span>
           <span style="color:${colors[m.status] || "#fff"}">${esc(m.status)}</span>
         </div>`).join("")
     : `<p class="muted">Nothing yet.</p>`;
@@ -887,14 +957,24 @@ document.getElementById("revClose").addEventListener("click", () => {
 
 
 // ---------- START ----------
-renderAll();     // fills the other tabs
-showSkeleton();  // market shows shimmer first
+function start() {
+  loading = true;
+  loadError = null;
+  renderAll();     // other tabs show "Loading..."
+  grid.innerHTML = `<div class="empty">Loading...</div>`;
 
-if (ONLINE) {
+  if (!ONLINE) {
+    setTimeout(() => { loading = false; renderAll(); renderMarket(true); }, 800);
+    return;
+  }
   call("load")
-    .then(d => applyState(d.state))
-    .catch(fail)
-    .finally(() => { loading = false; renderMarket(true); });
-} else {
-  setTimeout(() => { loading = false; renderMarket(true); }, 800);
+    .then(d => { loading = false; applyState(d.state); renderMarket(true); })
+    .catch(e => {
+      loading = false;
+      loadError = String(e.message || e);
+      haptic("error");
+      renderAll();   // every tab shows the error, never stale numbers
+    });
 }
+
+start();

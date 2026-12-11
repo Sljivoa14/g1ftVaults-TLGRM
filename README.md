@@ -30,10 +30,11 @@ Money and ownership can only be changed by the server, never by the browser.
 - Categories: Animals, Special, Community (more coming: Scarves, Fruits, Cali Chill)
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
-- Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs
+- Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs. The upgrade odds come from the server (`upgrade_odds()`), so the app always shows what the server rolls
 - **Create tab:** upload your own artwork (PNG or WebP, transparent background), set a name and price, and submit it for review
 - **Review before going live:** submitted items are `pending` until approved; creators see the status in "My creations"
-- When a community gift sells, the creator is paid the price minus the 5% fee (fake TON)
+- When a community gift sells, the creator is paid the price minus the 5% fee (fake TON). Community gifts can't be sold back to the house yet: they stay with the buyer until player-to-player listings exist
+- Official gifts can be sold back to the house for their price minus 5%
 - Transparent characters floating in their cards, sparkles, gold glow for Special gifts
 - Confetti on buy and sell, haptic feedback, Telegram popups
 - Lean / Miami drip style with a custom graffiti logo
@@ -44,10 +45,12 @@ Money and ownership can only be changed by the server, never by the browser.
 - `styles.css` - all styling and animations
 - `script.js` - rendering, tab logic, create flow, server calls, demo mode, Telegram SDK
 - `logo.svg` - the GiftVault logo
-- `gifts/` - transparent WebP cutouts of the official gifts (`<name>.webp`)
-- `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`)
+- `supabase/migrations/` - SQL changes made to the database, in order (keep a copy of every change here)
+- `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`); upload the result to the `gift-art` storage bucket
 
-Not in the repo (kept local): `gifts_raw/` (original images), `.venv/`, prompt files.
+Official gift images live in the Supabase storage bucket `gift-art` (`<name>.webp`), not in the repo.
+
+Not in the repo (kept local): `gifts_raw/` (original images), `gifts/` (prepared images, uploaded to storage), `.venv/`, prompt files.
 
 ## Backend (Supabase)
 
@@ -59,11 +62,11 @@ Tables:
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else is changed through the Edge Function using the service role.
 
-Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift`, `upgrade_gift`, `submit_gift`.
+Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`.
 
 Storage: public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
 
-Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `upgrade`, `submit`.
+Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `upgrade`, `submit`, `creator`.
 
 Submission rules enforced by the server: name 2-24 characters, price 1-1000, at most 3 submissions per day and 5 pending items per creator.
 
@@ -82,16 +85,16 @@ Check each item for stolen art, real brands, real people and adult content befor
 ## Add an official gift
 
 1. Generate the image and save it in `gifts_raw/` with a lowercase name (`lion.jpg`).
-2. Run `prepare_gifts.py` to create `gifts/lion.webp`.
-3. Add a row to the `gifts` table (id, img, name, price, serial, color, category, tier).
+2. Run `prepare_gifts.py` to create `gifts/lion.webp`, then upload it to the `gift-art` storage bucket.
+3. Add a row to the `gifts` table (id, img, img_url, name, price, serial, color, category, tier).
 4. Add the matching line to `CATALOG` in `script.js` (used by demo mode) and bump `SAVE_KEY`.
 5. Commit and sync.
 
-The `img` value must match the file name exactly (case-sensitive on Netlify).
+The `img` value must match the file name in storage exactly (case-sensitive). The same goes for every file the page loads from Netlify, such as `styles.css`.
 
 ## Run locally
 
-Open `index.html` in a browser. It runs in demo mode (local fake data). To test the real backend, open the bot inside Telegram.
+Open `index.html` in a browser. It runs in demo mode (local fake data, saved on the device). To test the real backend, open the bot inside Telegram. Inside Telegram nothing but favorites is stored on the device: balance and gifts always come from the server.
 
 ## Deploy
 
@@ -111,7 +114,9 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [x] Base rarity on every gift
 - [x] User submissions with review, and creator payouts (fake TON)
 - [ ] "Added by" creator on every gift, and creator pages showing all their items
-- [ ] Move official gift images out of the repo into storage
+- [x] Move official gift images out of the repo into storage
+- [x] Economy fixes: no TON from nothing via upgrades or creator payouts
+- [ ] Player-to-player listings (sellers set a price, buyers pay the seller)
 - [ ] Report button, rules screen and an in-app admin screen
 - [ ] Better bot: welcome message with picture and Open button, profile picture, description
 - [ ] Scarves (country flags), Fruits and Cali Chill collections
