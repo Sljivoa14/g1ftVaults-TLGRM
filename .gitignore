@@ -17,3 +17,5 @@ make_prompts.py
 # OS junk
 .DS_Store
 Thumbs.db
+# database SQL (kept local, not published)
+supabase/
