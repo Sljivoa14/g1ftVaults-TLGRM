@@ -1047,3 +1047,7 @@ function start() {
 }
 
 start();
+
+// open a tab straight away when the bot links to one, e.g. ?view=create
+const startView = new URLSearchParams(location.search).get("view");
+if (["market", "inventory", "upgrade", "create", "profile"].includes(startView)) showView(startView);
