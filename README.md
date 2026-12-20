@@ -77,6 +77,19 @@ Secrets (set in Supabase, never in this repo):
 
 - `BOT_TOKEN` - the Telegram bot token
 
+## Telegram bot
+
+The bot replies through the Supabase Edge Function `bot` (a webhook, set up once):
+
+- `/start` - welcome picture (`bot/welcome.png`), intro text and an **Open GiftVault** button, plus "How it works" and "Create your own" buttons
+- `/help` - how buying, selling, upgrading and creating work
+- `/create` - how to make a gift, with a button that opens the app on the Create tab (`?view=create`)
+- any other message - a short reply with the Open button
+
+The webhook only accepts updates carrying Telegram's secret header (derived from `BOT_TOKEN`), so nobody else can make the bot send messages. Opening the function's URL in a browser shows the webhook's health (connected, pending updates, last error).
+
+Description, short description, commands and the menu button ("Open GiftVault") are set through the Bot API. The profile picture can only be set in @BotFather (`/setuserpic`); use `bot/avatar.png`.
+
 ## Review a submission
 
 1. Open Supabase, then Table Editor, then `gifts`.
@@ -121,7 +134,7 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [x] Economy fixes: no TON from nothing via upgrades or creator payouts
 - [x] Player-to-player listings (sellers set a price, buyers pay the seller)
 - [ ] Report button, rules screen and an in-app admin screen
-- [ ] Better bot: welcome message with picture and Open button, profile picture, description
+- [x] Better bot: welcome message with picture and Open button, description, commands
 - [ ] Scarves (country flags), Fruits and Cali Chill collections
 - [ ] Save favorites on the server
 - [ ] Final style pass and remove demo mode
