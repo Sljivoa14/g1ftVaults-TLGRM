@@ -1,0 +1,24 @@
+{
+ "_about": "Sets. Collect every item that matches a set's rule to earn its profile badge. A rule matches item fields: kind (scarf or flag), league, region, confederation, tier, or ids (an exact list). Every listed field must match. Run tools/sync_collectibles.py after editing.",
+ "sets": [
+  {"id": "premier-league", "name": "Full Premier League", "badge": "🦁", "match": {"kind": "scarf", "league": "Premier League"}},
+  {"id": "la-liga", "name": "Full La Liga", "badge": "☀️", "match": {"kind": "scarf", "league": "La Liga"}},
+  {"id": "serie-a", "name": "Full Serie A", "badge": "🍕", "match": {"kind": "scarf", "league": "Serie A"}},
+  {"id": "bundesliga", "name": "Full Bundesliga", "badge": "🍺", "match": {"kind": "scarf", "league": "Bundesliga"}},
+  {"id": "ligue-1", "name": "Full Ligue 1", "badge": "🥐", "match": {"kind": "scarf", "league": "Ligue 1"}},
+  {"id": "bosnian-premier-league", "name": "Bosnian Premier League", "badge": "🏔️", "match": {"kind": "scarf", "league": "Bosnian Premier League"}},
+  {"id": "balkans", "name": "Balkan Giants", "badge": "🔥", "match": {"kind": "scarf", "region": "Balkans"}},
+  {"id": "south-america-clubs", "name": "South American Clubs", "badge": "🌶️", "match": {"kind": "scarf", "region": "South America"}},
+  {"id": "mls", "name": "Full MLS", "badge": "🗽", "match": {"kind": "scarf", "league": "MLS"}},
+  {"id": "saudi-pro-league", "name": "Saudi Pro League", "badge": "🐪", "match": {"kind": "scarf", "league": "Saudi Pro League"}},
+  {"id": "j-league", "name": "Full J-League", "badge": "🗾", "match": {"kind": "scarf", "league": "J-League"}},
+
+  {"id": "world-champions", "name": "World Champions", "badge": "🏆", "match": {"kind": "flag", "tier": "Legendary"}},
+  {"id": "flags-uefa", "name": "European Flags", "badge": "🇪🇺", "match": {"kind": "flag", "confederation": "UEFA"}},
+  {"id": "flags-conmebol", "name": "South American Flags", "badge": "🌎", "match": {"kind": "flag", "confederation": "CONMEBOL"}},
+  {"id": "flags-concacaf", "name": "North & Central American Flags", "badge": "🌵", "match": {"kind": "flag", "confederation": "CONCACAF"}},
+  {"id": "flags-caf", "name": "African Flags", "badge": "🌍", "match": {"kind": "flag", "confederation": "CAF"}},
+  {"id": "flags-afc", "name": "Asian Flags", "badge": "🌏", "match": {"kind": "flag", "confederation": "AFC"}},
+  {"id": "flags-ofc", "name": "Oceania Flags", "badge": "🌊", "match": {"kind": "flag", "confederation": "OFC"}}
+ ]
+}
