@@ -175,8 +175,12 @@ const rar = t => (RARITY[t] ? t : "Common");
 const tierOf = g => rar(g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common"));
 // only plain hex colors go into style attributes
 const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#8b5cff");
-// community gifts can't be sold back to the house (listings are coming)
-const sellable = g => g.category !== "community";
+// Two ways to sell:
+//  - List: other players buy it at your price, you get 95%. Any gift.
+//  - Quick sell: GiftVault buys it at its value minus 5%. Official gifts only.
+const quickSellable = g => g.category !== "community";
+const isListed = g => g.listed_price != null;
+const afterFee = p => round1(p * (1 - SELL_FEE));
 
 
 function haptic(kind) {
@@ -278,6 +282,8 @@ function cardHTML(g, actions, i = 0, animate = false) {
       <div class="art"><div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div><div class="shadow"></div>${art(g)}</div>
       <h3>${esc(g.name)}</h3>
       ${g.creator_id ? `<div class="by" data-creator="${Number(g.creator_id)}">by ${esc(g.creator_name)}</div>` : ""}
+      ${g.listed ? `<div class="sale-tag">Resale · ${esc(g.seller_name)}</div>` : ""}
+      ${isListed(g) ? `<div class="sale-tag">Listed for ${Number(g.listed_price)}</div>` : ""}
       <div class="row">${actions}</div>
     </div>`;
 }
@@ -319,8 +325,9 @@ function renderInventory(animate = false) {
     return;
   }
   const total = state.inventory.reduce((sum, g) => sum + g.price, 0);
+  const listedCount = state.inventory.filter(isListed).length;
   document.getElementById("invStats").innerHTML =
-    `<span>${ico("inventory")}${state.inventory.length} gifts</span><span>Value ${ico("gem")}${total.toFixed(1)}</span>`;
+    `<span>${ico("inventory")}${state.inventory.length} gifts${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total.toFixed(1)}</span>`;
 
   if (state.inventory.length === 0) {
     invGrid.innerHTML = `<div class="empty">Your inventory is empty.<br>Buy a gift on the Market.</div>`;
@@ -328,10 +335,8 @@ function renderInventory(animate = false) {
   }
 
   invGrid.innerHTML = state.inventory.map((g, i) => cardHTML(g, `
-    ${sellable(g)
-      ? `<button class="price sell" onclick="sell(${Number(g.id)})">Sell ${g.price}</button>`
-      : `<span class="price sold">Kept</span>`}
-    ${g.upgraded ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
+    <button class="price sell" onclick="openDetail(${Number(g.id)})">${isListed(g) ? "Edit listing" : "Sell"}</button>
+    ${g.upgraded || isListed(g) ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
   `, i, animate)).join("");
 }
 
@@ -339,7 +344,7 @@ function renderInventory(animate = false) {
 function renderUpgrade() {
   const box = document.getElementById("upgradeBox");
   if (loading || loadError) { box.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your gifts."}</div>`; return; }
-  const eligible = state.inventory.filter(g => !g.upgraded);
+  const eligible = state.inventory.filter(g => !g.upgraded && !isListed(g));   // listed gifts are locked
 
   if (eligible.length === 0) {
     box.innerHTML = `<div class="empty">Nothing to upgrade.<br>Buy a gift on the Market first.</div>`;
@@ -491,13 +496,15 @@ function buy(id) {
     return;
   }
 
-  ask("Buy " + g.name, "Price: " + g.price + " TON\n(demo money, no real payment)",
+  const from = g.listed ? "\nSold by " + g.seller_name : "";
+  ask("Buy " + g.name, "Price: " + g.price + " TON" + from + "\n(test money, no real payment)",
     [{ id: "buy", type: "default", text: "Buy" }, { type: "cancel" }],
     btn => {
       if (btn !== "buy") return;
 
       if (ONLINE) {
-        run("buy", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
+        // send the price we showed: if the seller changed it meanwhile, the server refuses
+        run("buy", id, { price: g.price }).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
         return;
       }
 
@@ -511,20 +518,21 @@ function buy(id) {
     });
 }
 
+// quick sell: GiftVault buys it right away at its value minus 5%
 function sell(id) {
   const g = state.inventory.find(x => x.id === id);
   if (!g) return;
-  if (!sellable(g)) {
-    ask("Can't sell yet", "Community gifts stay in your collection for now. Player-to-player listings are coming soon.", [{ type: "close" }]);
+  if (!quickSellable(g)) {
+    ask("List it instead", "Community gifts can only be sold to other players. Set a price and list it on the market.", [{ type: "close" }]);
     return;
   }
 
   const fee = round1(g.price * SELL_FEE);
   const get = round1(g.price - fee);
 
-  ask("Sell " + g.name,
-    "Price: " + g.price + " TON\nFee (5%): " + fee + " TON\nYou get: " + get + " TON",
-    [{ id: "sell", type: "default", text: "Sell" }, { type: "cancel" }],
+  ask("Quick sell " + g.name,
+    "GiftVault buys it now.\nValue: " + g.price + " TON\nFee (5%): " + fee + " TON\nYou get: " + get + " TON\n\nListing it can get you more.",
+    [{ id: "sell", type: "default", text: "Sell now" }, { type: "cancel" }],
     btn => {
       if (btn !== "sell") return;
 
@@ -541,6 +549,47 @@ function sell(id) {
       confetti();
       renderAll();
     });
+}
+
+// ---------- LISTINGS (sell to other players) ----------
+function readListPrice() {
+  const v = Number(document.getElementById("lPrice").value);
+  return Number.isFinite(v) ? v : 0;
+}
+
+// live "you get X" under the price box
+function updateListGet() {
+  const p = readListPrice();
+  document.getElementById("lGet").textContent = p >= 1
+    ? "You get " + afterFee(p) + " TON when it sells (5% fee)"
+    : "Enter a price from 1 to 10000 TON";
+}
+
+function listGift(id) {
+  const g = state.inventory.find(x => x.id === id);
+  if (!g) return;
+  if (!ONLINE) {
+    ask("Open in Telegram", "Selling to other players works inside the Telegram app.", [{ type: "close" }]);
+    return;
+  }
+  const price = readListPrice();
+  if (!(price >= 1 && price <= 10000)) return fail(new Error("Price must be between 1 and 10000 TON"));
+  if (round1(price) !== price) return fail(new Error("Use at most one decimal"));
+
+  run("list", id, { price })
+    .then(d => {
+      closeDetail();
+      applyState(d.state);
+      haptic("success");
+      ask("Listed", g.name + " is on the market for " + price + " TON.\nYou get " + afterFee(price) + " TON when someone buys it.", [{ type: "close" }]);
+    })
+    .catch(fail);
+}
+
+function unlistGift(id) {
+  run("unlist", id)
+    .then(d => { closeDetail(); applyState(d.state); haptic("success"); })
+    .catch(fail);
 }
 
 function goUpgrade(id) {
@@ -671,9 +720,28 @@ function openDetail(id) {
   const tag = up
     ? `<div class="rarity-big" style="--r:${RARITY[up].color}">${up}</div>`
     : "";
-  const action = owned && !sellable(g)
-    ? `<button class="big-btn" disabled>Listings coming soon</button>`
-    : `<button class="big-btn" onclick="detailAction(${Number(g.id)}, ${owned})">${owned ? "Sell for " + g.price : "Buy for " + g.price}</button>`;
+  const gid = Number(g.id);
+  const listed = owned && isListed(g);
+  const status = owned
+    ? (listed ? "Listed for " + Number(g.listed_price) + " TON" : "In your inventory")
+    : (g.listed ? "Resale by " + esc(g.seller_name) : "New, first owner");
+
+  // owned: sell panel (list / change price / cancel) and quick sell
+  // not owned: buy button
+  const action = owned ? `
+    <div class="panel">
+      <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
+      <input class="search list-price" id="lPrice" type="number" inputmode="decimal" min="1" max="10000" step="0.1"
+        value="${listed ? Number(g.listed_price) : g.price}" oninput="updateListGet()">
+      <p class="muted" id="lGet"></p>
+      <button class="big-btn" onclick="listGift(${gid})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
+      ${listed ? `<button class="ghost-btn" onclick="unlistGift(${gid})">Cancel listing</button>` : ""}
+    </div>
+    ${!listed && quickSellable(g)
+      ? `<button class="ghost-btn" onclick="detailAction(${gid}, true)">Quick sell to GiftVault for ${afterFee(g.price)}</button>`
+      : ""}`
+    : `<button class="big-btn" onclick="detailAction(${gid}, false)">Buy for ${g.price}</button>`;
+
   document.getElementById("detailBody").innerHTML = `
     <div class="dt-hero" style="--c:${safeColor(g.color)}">
       <div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div>
@@ -684,13 +752,14 @@ function openDetail(id) {
     ${tag}
     ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${Number(g.creator_id)}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
-      <div class="odd"><span>Price</span><span style="color:#fff">${ico("gem")} ${g.price} TON</span></div>
-      <div class="odd"><span>Status</span><span style="color:#fff">${owned ? "You own this" : "On the market"}</span></div>
+      <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:#fff">${ico("gem")} ${g.price} TON</span></div>
+      <div class="odd"><span>Status</span><span style="color:#fff">${status}</span></div>
       <div class="odd"><span>Rarity</span><span style="color:${RARITY[tierOf(g)].color}">● ${tierOf(g)}</span></div>
     </div>
     ${action}
     <button class="ghost-btn" onclick="closeDetail()">Close</button>
   `;
+  if (owned) updateListGet();
   document.getElementById("detail").classList.add("show");
   haptic("light");
 }

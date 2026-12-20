@@ -33,8 +33,11 @@ Money and ownership can only be changed by the server, never by the browser.
 - Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs. The upgrade odds come from the server (`upgrade_odds()`), so the app always shows what the server rolls
 - **Create tab:** upload your own artwork (PNG or WebP, transparent background), set a name and price, and submit it for review
 - **Review before going live:** submitted items are `pending` until approved; creators see the status in "My creations"
-- When a community gift sells, the creator is paid the price minus the 5% fee (fake TON). Community gifts can't be sold back to the house yet: they stay with the buyer until player-to-player listings exist
-- Official gifts can be sold back to the house for their price minus 5%
+- **Player-to-player market:** list any gift you own at your own price (1-10000 TON), change the price or cancel any time. Other players see it on the Market with a "Resale" tag. When it sells you get the price minus the 5% fee, and the gift moves to the buyer with its rarity and upgrade
+- A listed gift is locked: it can't be upgraded or quick-sold until the listing is cancelled
+- If a seller changes the price while a buyer is looking, the purchase stops with "the price changed"
+- **Quick sell:** official gifts can also be sold to GiftVault right away for their value minus 5%. Community gifts can only be sold to players
+- When a community gift sells for the first time, its creator is paid the price minus the 5% fee (fake TON)
 - Transparent characters floating in their cards, sparkles, gold glow for Special gifts
 - Confetti on buy and sell, haptic feedback, Telegram popups
 - Lean / Miami drip style with a custom graffiti logo
@@ -57,15 +60,16 @@ Tables:
 
 - `profiles` - one row per player (`telegram_id`, `username`, `first_name`, `balance`)
 - `gifts` - every gift: official ones and user submissions (`status`: `pending`, `approved`, `rejected`; `creator_id`; `img_url`; `tier`; `category`)
-- `user_gifts` - who owns what; each gift can have only one owner
+- `user_gifts` - who owns what; each gift can have only one owner. `price` is the gift's value for quick sell (never set from a listing price), `listed_price` is set while it's listed for sale
+- `sales` - every sale (first sales and resales), for price history and a "recently sold" feed later
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else is changed through the Edge Function using the service role.
 
-Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`.
+Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`.
 
 Storage: public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
 
-Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `upgrade`, `submit`, `creator`.
+Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`.
 
 Submission rules enforced by the server: name 2-24 characters, price 1-1000, at most 3 submissions per day and 5 pending items per creator.
 
@@ -115,7 +119,7 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [ ] "Added by" creator on every gift, and creator pages showing all their items
 - [x] Move official gift images out of the repo into storage
 - [x] Economy fixes: no TON from nothing via upgrades or creator payouts
-- [ ] Player-to-player listings (sellers set a price, buyers pay the seller)
+- [x] Player-to-player listings (sellers set a price, buyers pay the seller)
 - [ ] Report button, rules screen and an in-app admin screen
 - [ ] Better bot: welcome message with picture and Open button, profile picture, description
 - [ ] Scarves (country flags), Fruits and Cali Chill collections
