@@ -87,7 +87,6 @@ function startTradeByName() {
 }
 
 function openTradeBuilder({ username = null, copyId = null }) {
-  if (needTelegram()) return;
   run("partner", null, { username, copyId })
     .then(d => {
       builder = { partner: d.partner, give: new Set(), get: new Set(copyId ? [Number(copyId)] : []) };

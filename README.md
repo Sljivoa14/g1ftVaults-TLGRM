@@ -6,9 +6,9 @@ Bot: [t.me/giftVaultTG_bot](https://t.me/giftVaultTG_bot)
 
 ## Status
 
-Working test version. Balances, claims, trades, sales, upgrades and user submissions are stored on a real backend (Supabase), tied to your Telegram account. All TON in the app is **fake** (test money). No real payments or wallet yet.
+Working test version. Balances, claims, trades, sales, upgrades and user submissions are stored on a real backend (Supabase), tied to your Telegram account. Payments use **Telegram Stars** (see "Payments").
 
-Opened in a normal browser (outside Telegram), the app falls back to a local demo mode so the design can be tested quickly. Creating gifts only works inside Telegram.
+Opened in a normal browser (outside Telegram), the app only shows a link to the bot.
 
 ## How it works
 
@@ -30,14 +30,14 @@ Money and ownership can only be changed by the server, never by the browser.
 - Football look: pitch green, white and gold, with the FV Gifts football logo
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
-- Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs. The upgrade odds come from the server (`upgrade_odds()`), so the app always shows what the server rolls
+- Inventory, Upgrade and Profile tabs. An upgrade costs 25 Stars and always raises a gift by exactly one rarity (its value grows by 25), with no luck involved
 - **Create tab:** upload your own artwork (PNG or WebP, transparent background), set a name and price, and submit it for review
 - **Review before going live:** submitted items are `pending` until approved; creators see the status in "My creations"
-- **Player-to-player market:** list any gift you own at your own price (1-10000 TON), change the price or cancel any time. Other players see it on the Market with a "Resale" tag. When it sells you get the price minus the 5% fee, and the gift moves to the buyer with its rarity and upgrade
+- **Player-to-player market:** list any gift you own at your own price (2-10000 Stars, whole numbers), change the price or cancel any time. Other players see it on the Market with a "Resale" tag. When it sells you get the price minus the 5% fee, and the gift moves to the buyer with its rarity and upgrade
 - A listed gift is locked: it can't be upgraded or quick-sold until the listing is cancelled
 - If a seller changes the price while a buyer is looking, the purchase stops with "the price changed"
 - **Quick sell:** official gifts can also be sold to FV Gifts right away for their value minus 5%. Community gifts can only be sold to players
-- When a community gift sells for the first time, its creator is paid the price minus the 5% fee (fake TON)
+- When a community gift sells for the first time, its creator is paid the price minus the 5% fee (as in-app balance)
 - Confetti on buy and sell, haptic feedback, Telegram popups
 
 ### Collectibles: scarves, flags, trophies and World Cup balls
@@ -49,16 +49,24 @@ All four categories use the same system (one data file each, the same supply, se
 - **Trophies:** World Cup, Champions League, Europa League, Euro, Copa América, Copa Libertadores, Africa Cup of Nations, Asian Cup, Club World Cup and the top 5 league titles. World Cup (10 copies) and Champions League (25) are Legendary (`data/trophies.json`)
 - **World Cup balls** (in the Special tab): the 10 balls from 1970 Telstar to 2022 Al Rihla, each showing its year and host country. Older, iconic balls are rarer; Legendary balls slowly spin (`data/balls.json`)
 - **Limited supply:** every item has a maximum number of copies, and each copy gets a serial number (`#12 / 500`). The database hands out serials in a single step, so two people claiming at the same moment can never push it over the maximum (tested with 60 simultaneous claims on 50 copies: exactly 50 succeeded)
-- **Tiers and prices:** Common 20 TON (1000 copies), Rare 50 (500), Epic 120 (200), Legendary 300 (50). Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim and Legendary flags wave
+- **Tiers and prices:** Common 20 Stars (1000 copies), Rare 50 (500), Epic 120 (200), Legendary 300 (50). **Only flags have a price:** scarves, trophies and balls show other companies' brands, so they're free to claim and can only be swapped, never sold. Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim and Legendary flags wave
 - **One copy per person per item.** No quick sell for collectibles
 - **Sets:** a full league, a continent of flags, World Champions, all 10 World Cup balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles and the Full Trophy Cabinet. Completing one earns a profile badge (24 sets, see `data/sets.json`). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
 - **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Sarajevo Derby scarf, Boxing Day 2026 scarf, Bosnia and Herzegovina Independence Day flag (late Feb 2027), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
 - **Showcase:** pin up to 6 collectibles from any category to your profile
 - **Images are never drawn by the app.** Club crests go in `assets/crests/<club-id>.png`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp` (cut-outs of freely licensed Wikimedia Commons pictures; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
 
+### Payments (Telegram Stars)
+
+- Tap the balance and pick a pack (50 to 2500). `smart-action` (`topup`) asks Telegram for a payment page; when it's paid, Telegram tells the `bot` function, which adds the Stars to the player's balance (`credit_stars`). The app itself can never add Stars
+- Each Telegram receipt id counts once (`star_payments`), and if saving fails the bot returns an error so Telegram sends the payment again
+- 1 Star = 1 in the balance. Everything is paid from the balance, and sellers are paid into it. It can't be cashed out; only the bot's owner can withdraw the Stars, through Telegram
+- `/terms` and `/paysupport` (forwarded to the owner) work in the bot. The owner refunds with `/refund <receipt>`, if the player still has the Stars
+- The pack list is in three places that must match: `script.js`, `smart-action` and `bot`
+
 ### Trading
 
-- **Sell:** list a copy at your own price; other players buy it (5% fee, the seller gets the rest)
+- **Sell (flags only):** list a copy at your own price; other players buy it (5% fee, the seller gets the rest)
 - **Swap offers:** pick a player (type their @username on your Profile, or tap "Offer a trade" on one of their listings), choose up to 6 of your items and up to 6 of theirs, and send the offer. They accept or decline; you can cancel while it's open. Both players get a message from the bot
 - **All or nothing:** accepting runs as one database transaction. It re-checks that both players still own everything and that nobody would end up with two copies of the same item, then swaps everything at once. If anything fails, nothing changes, even if the server crashes halfway (Postgres undoes an unfinished transaction). Offers that can no longer happen are marked expired
 - **History:** every offer is kept (accepted, declined, cancelled, expired) and the last 30 show on your Profile
@@ -88,6 +96,7 @@ Tables:
 - `profiles` - one row per player (`telegram_id`, `username`, `first_name`, `balance`)
 - `gifts` - every gift: official ones and user submissions (`status`: `pending`, `approved`, `rejected`; `creator_id`; `img_url`; `tier`; `category`)
 - `user_gifts` - who owns what; each gift can have only one owner. `price` is the gift's value for quick sell (never set from a listing price), `listed_price` is set while it's listed for sale
+- `star_payments` - every Stars payment and refund
 - `sales` - every sale (first sales and resales), for price history and a "recently sold" feed later
 - `collectibles` - every scarf, flag, trophy and ball (`kind`): tier, price, `max_supply`, `minted` (copies handed out so far; a check makes sure it never goes over the maximum), optional drop window
 - `collectible_copies` - who owns which copy and its serial (one copy per person per item, checked at the end of each transaction so swaps work; each serial used once), plus `listed_price` while it's for sale
@@ -96,17 +105,18 @@ Tables:
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else is changed through the Edge Function using the service role.
 
-Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`, for collectibles `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`, and for trades `trade_partner`, `create_trade_offer`, `accept_trade_offer`, `decline_trade_offer`, `cancel_trade_offer`, `trade_problem`, `trade_offer_json`.
+Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `credit_stars`, `refund_stars`, for collectibles `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`, and for trades `trade_partner`, `create_trade_offer`, `accept_trade_offer`, `decline_trade_offer`, `cancel_trade_offer`, `trade_problem`, `trade_offer_json`.
 
 Storage: public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
 
-Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`, for collectibles `claim`, `clist`, `cunlist`, `cbuy`, `showcase`, and for trades `partner`, `offer`, `oaccept`, `odecline`, `ocancel`.
+Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `topup`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`, for collectibles `claim`, `clist`, `cunlist`, `cbuy`, `showcase`, and for trades `partner`, `offer`, `oaccept`, `odecline`, `ocancel`.
 
-Submission rules enforced by the server: name 2-24 characters, price 1-1000, at most 3 submissions per day and 5 pending items per creator.
+Submission rules enforced by the server: name 2-24 characters, price 2-1000 (whole Stars), at most 3 submissions per day and 5 pending items per creator.
 
 Secrets (set in Supabase, never in this repo):
 
 - `BOT_TOKEN` - the Telegram bot token
+- `APP_URL` - where the app is hosted (with a `/` at the end); used for the bot's buttons and pictures
 
 ## Telegram bot
 
@@ -135,8 +145,7 @@ Check each item for stolen art, real brands, real people and adult content befor
 1. Generate the image and save it in `gifts_raw/` with a lowercase name (`lion.jpg`).
 2. Run `prepare_gifts.py` to create `gifts/lion.webp`, then upload it to the `gift-art` storage bucket.
 3. Add a row to the `gifts` table (id, img, img_url, name, price, serial, color, category, tier).
-4. Add the matching line to `CATALOG` in `script.js` (used by demo mode) and bump `SAVE_KEY`.
-5. Commit and sync.
+4. Commit and sync.
 
 The `img` value must match the file name in storage exactly (case-sensitive). The same goes for every file the page loads from Netlify, such as `styles.css`.
 
@@ -155,7 +164,7 @@ Telegram doesn't let a bot change its @username through the API. Options: keep `
 
 ## Run locally
 
-Serve the folder with a local web server (for example `python -m http.server`) and open it in a browser; opening `index.html` directly can't load the `data/` files. It runs in demo mode (local fake data, saved on the device). To test the real backend, open the bot inside Telegram. Inside Telegram nothing but favorites is stored on the device: balance and gifts always come from the server.
+Serve the folder with a local web server (for example `python -m http.server`) and open it in a browser; opening `index.html` directly can't load the `data/` files. Outside Telegram it only shows a link to the bot, so test inside Telegram. Nothing but favorites is stored on the device: balance and gifts always come from the server.
 
 ## Deploy
 
@@ -186,8 +195,8 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [x] Real trophy and ball pictures
 - [ ] Club crest images in `assets/crests/`
 - [ ] Save favorites on the server
-- [ ] Final style pass and remove demo mode
-- [ ] Wallet (TON Connect) and real payments
+- [x] Real payments with Telegram Stars, demo mode removed
+- [ ] Final style pass
 
 ## Security notes
 

@@ -5,29 +5,20 @@
 // Two sources are joined by item id:
 //  - data/*.json   how an item looks: colours, crest, league, flag file  (you edit these)
 //  - the server    tier, price, supply left, drop dates, who owns which copy  (the truth)
-// Online only items the server knows are shown. In demo mode the JSON alone is shown.
+// Only items the server knows are shown.
 
-const COL_SUPPLY = { Common: 1000, Rare: 500, Epic: 200, Legendary: 50 };
-const COL_PRICE = { Common: 20, Rare: 50, Epic: 120, Legendary: 300 };
 const COL_ID = /^[a-z0-9-]{2,40}$/;   // ids are only ever put into the page after this check
 
-const COL = { files: {}, sets: [], loaded: false, error: null };
+const COL = { files: {}, loaded: false, error: null };
 
 async function loadCatalogFiles() {
   try {
     const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-    const [clubs, nations, trophies, balls, sets] = await Promise.all(
-      ["clubs", "nations", "trophies", "balls", "sets"].map(n => get(`data/${n}.json`)));
+    const [clubs, nations, trophies, balls] = await Promise.all(
+      ["clubs", "nations", "trophies", "balls"].map(n => get(`data/${n}.json`)));
     COL.files = {};
     const add = (list, kind) => { for (const x of list) if (COL_ID.test(x.id)) COL.files[x.id] = { ...x, kind }; };
     add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball");
-    // demo-mode sets: resolve each rule against the files (online the server sends them)
-    const all = Object.values(COL.files);
-    // (limited-drop items only join a set when listed by id, same as tools/sync_collectibles.py)
-    COL.sets = sets.sets.map(s => ({
-      ...s, items: all.filter(it => (!it.drop || (s.match.ids || []).includes(it.id)) &&
-        Object.entries(s.match || {}).every(([k, v]) => k === "ids" ? v.includes(it.id) : it[k] === v)).map(it => it.id)
-    }));
     COL.loaded = true;
   } catch (e) {
     COL.error = String(e.message || e);
@@ -40,15 +31,10 @@ function colItem(id) {
   const f = COL.files[id];
   if (!f) return null;
   const server = state.col && state.col.catalog.find(c => c.id === id);
-  if (ONLINE && !server) return null;   // not in the database (yet), or removed
-  const tier = rar(server ? server.tier : f.tier);
+  if (!server) return null;   // still loading, not in the database (yet), or removed
   return {
-    ...f, tier,
-    max: server ? server.max : (f.max_supply || COL_SUPPLY[tier]),
-    minted: server ? server.minted : null,
-    price: Number(server ? server.price : (f.price || COL_PRICE[tier])),
-    from: server ? server.from : f.drop && f.drop.from,
-    until: server ? server.until : f.drop && f.drop.until
+    ...f, tier: rar(server.tier), max: server.max, minted: server.minted, price: Number(server.price),
+    from: server.from, until: server.until
   };
 }
 
@@ -56,7 +42,7 @@ const colAll = kind => Object.keys(COL.files).map(colItem).filter(it => it && (!
 const myCopies = () => (state.col && state.col.copies) || [];
 const myCopyOf = id => myCopies().find(c => c.item === id);
 const colListings = () => (state.col && state.col.listings) || [];
-const colSets = () => (state.col ? state.col.sets : COL.sets);
+const colSets = () => (state.col ? state.col.sets : []);
 const colBadges = () => (state.col ? state.col.badges : []);
 const showcase = () => (state.col && state.col.showcase) || [];
 
@@ -171,7 +157,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
   let line, btn;
   if (copy) {
     line = `#${Number(copy.serial)} / ${Number(it.max)}`;
-    btn = `<button class="price sell" onclick="openColDetail('${it.id}', ${Number(copy.id)})">${copy.listed_price != null ? "Edit listing" : "Sell"}</button>`;
+    btn = `<button class="price sell" onclick="openColDetail('${it.id}', ${Number(copy.id)})">${!it.price ? "View" : copy.listed_price != null ? "Edit listing" : "Sell"}</button>`;
   } else if (listing) {
     line = `#${Number(listing.serial)} · ${esc(listing.seller_name)}`;
     btn = `<button class="price" onclick="colBuy(${Number(listing.id)})">${ico("gem")}${Number(listing.price)}</button>`;
@@ -180,7 +166,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
     btn = owned ? `<span class="price sold">Owned #${Number(owned.serial)}</span>`
       : left === 0 ? `<span class="price sold">Sold out</span>`
       : !ds.open ? `<span class="price sold">${it.from && Date.now() < Date.parse(it.from) ? "Soon" : "Ended"}</span>`
-      : `<button class="price" onclick="colClaim('${it.id}')">${ico("gem")}${it.price}</button>`;
+      : `<button class="price" onclick="colClaim('${it.id}')">${ico("gem")}${it.price || "Free"}</button>`;
   }
 
   return `
@@ -308,15 +294,15 @@ function openColDetail(id, copyId = null) {
 
   let actions;
   if (copy) {
-    actions = `
+    actions = (!it.price ? `<p class="muted">Free items can't be sold. You can swap them: send a trade offer from your Profile.</p>` : `
       <div class="panel">
         <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
-        <input class="search list-price" id="lPrice" type="number" inputmode="decimal" min="1" max="10000" step="0.1"
+        <input class="search list-price" id="lPrice" type="number" inputmode="numeric" min="2" max="10000" step="1"
           value="${listed ? Number(copy.listed_price) : it.price}" oninput="updateListGet()">
         <p class="muted" id="lGet"></p>
         <button class="big-btn" onclick="colList(${Number(copy.id)})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
         ${listed ? `<button class="ghost-btn" onclick="colUnlist(${Number(copy.id)})">Cancel listing</button>` : ""}
-      </div>
+      </div>`) + `
       <button class="ghost-btn" onclick="togglePin(${Number(copy.id)})">${pinned ? "Unpin from profile" : "📌 Pin to profile"}</button>`;
   } else if (listing) {
     actions = `<button class="big-btn" onclick="colBuy(${Number(listing.id)})">Buy #${Number(listing.serial)} for ${Number(listing.price)}</button>
@@ -328,7 +314,7 @@ function openColDetail(id, copyId = null) {
   } else if (!ds.open) {
     actions = `<button class="big-btn" disabled>${esc(ds.text)}</button>`;
   } else {
-    actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${ico("gem")}Claim for ${it.price}</button>`;
+    actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${ico("gem")}${it.price ? "Claim for " + it.price : "Claim for free"}</button>`;
   }
 
   const where = it.kind === "scarf" ? `${esc(it.league)} · ${esc(it.country)}`
@@ -343,38 +329,29 @@ function openColDetail(id, copyId = null) {
     <div class="panel">
       ${copy ? `<div class="odd"><span>Your copy</span><span style="color:#fff">#${Number(copy.serial)} / ${Number(it.max)}</span></div>` : ""}
       ${listing ? `<div class="odd"><span>Copy</span><span style="color:#fff">#${Number(listing.serial)} / ${Number(it.max)} · by ${esc(listing.seller_name)}</span></div>` : ""}
-      <div class="odd"><span>Claim price</span><span style="color:#fff">${ico("gem")} ${it.price} TON</span></div>
+      <div class="odd"><span>Claim price</span><span style="color:#fff">${it.price ? ico("gem") + " " + it.price + " Stars" : "Free"}</span></div>
       <div class="odd"><span>Supply</span><span style="color:#fff">${left == null ? it.max + " copies" : (it.minted + " claimed · " + left + " left")}</span></div>
       ${it.until ? `<div class="odd"><span>Limited drop</span><span style="color:#ffd23f">${esc(ds.text)}</span></div>` : ""}
     </div>
     ${actions}
     <button class="ghost-btn" onclick="closeDetail()">Close</button>`;
-  if (copy) updateListGet();
+  if (copy && it.price) updateListGet();
   document.getElementById("detail").classList.add("show");
   haptic("light");
 }
 
 // ---------- ACTIONS ----------
-function needTelegram() {
-  if (ONLINE) return false;
-  ask("Open in Telegram", "Claiming and trading collectibles works inside the Telegram app.", [{ type: "close" }]);
-  return true;
-}
-
 function badgeNote(badges) {
   return badges && badges.length ? "\n\n🏅 New badge: " + badges.map(b => b.badge + " " + b.name).join(", ") : "";
 }
 
 function colClaim(id) {
-  if (needTelegram()) return;
   const it = colItem(id);
   if (!it) return;
   if (state.balance < it.price) {
-    haptic("error");
-    ask("Not enough TON", "You need " + it.price + " TON but have " + state.balance.toFixed(1) + ".", [{ type: "close" }]);
-    return;
+    return needStars(it.price);
   }
-  ask("Claim " + it.name, "Price: " + it.price + " TON\nYou get copy #" + (it.minted + 1) + " of " + it.max + " (if nobody beats you to it)",
+  ask("Claim " + it.name, (it.price ? "Price: " + it.price + " Stars" : "Free") + "\nYou get copy #" + (it.minted + 1) + " of " + it.max + " (if nobody beats you to it)",
     [{ id: "go", type: "default", text: "Claim" }, { type: "cancel" }],
     btn => {
       if (btn !== "go") return;
@@ -391,14 +368,12 @@ function colClaim(id) {
 }
 
 function colList(copyId) {
-  if (needTelegram()) return;
   const price = readListPrice();
-  if (!(price >= 1 && price <= 10000)) return fail(new Error("Price must be between 1 and 10000 TON"));
-  if (round1(price) !== price) return fail(new Error("Use at most one decimal"));
+  if (!(price >= 2 && price <= 10000)) return fail(new Error("Price must be a whole number from 2 to 10000"));
   run("clist", null, { copyId, price })
     .then(d => {
       closeDetail(); applyState(d.state); haptic("success");
-      ask("Listed", "It's on the market for " + price + " TON.\nYou get " + afterFee(price) + " TON when someone buys it.", [{ type: "close" }]);
+      ask("Listed", "It's on the market for " + price + " Stars.\nYou get " + afterFee(price) + " Stars when someone buys it.", [{ type: "close" }]);
     })
     .catch(fail);
 }
@@ -410,12 +385,11 @@ function colUnlist(copyId) {
 }
 
 function colBuy(copyId) {
-  if (needTelegram()) return;
   const l = colListings().find(x => x.id === copyId);
   const it = l && colItem(l.item);
   if (!it) return;
   if (myCopyOf(it.id)) { ask("Already yours", "You already own a copy of " + it.name + ".", [{ type: "close" }]); return; }
-  ask("Buy " + it.name + " #" + l.serial, "Price: " + l.price + " TON\nSold by " + l.seller_name,
+  ask("Buy " + it.name + " #" + l.serial, "Price: " + l.price + " Stars\nSold by " + l.seller_name,
     [{ id: "go", type: "default", text: "Buy" }, { type: "cancel" }],
     btn => {
       if (btn !== "go") return;

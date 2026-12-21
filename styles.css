@@ -1341,3 +1341,9 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 @media (prefers-reduced-motion: reduce) {
   .trophy-wrap, .ball-wrap, .ball-wrap.spin img, .ball-wrap.spin .ph-ball { animation: none; }
 }
+
+/* ===== ADD STARS ===== */
+.balance { color: #fff; font-family: inherit; cursor: pointer; }
+.balance .ico { color: var(--gold); }
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+a.big-btn { text-decoration: none; }

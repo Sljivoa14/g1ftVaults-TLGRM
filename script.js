@@ -9,36 +9,21 @@ try {
 
 const user = tg.initDataUnsafe && tg.initDataUnsafe.user; // undefined in a normal browser
 
-// ---------- SETTINGS (demo economy) ----------
-const START_BALANCE = 1000;   // fake TON, no real money
+// ---------- SETTINGS ----------
 let UPGRADE_FEE = 25;         // the server sends the real value
-const SELL_FEE = 0.05;        // 5% marketplace fee
+const STAR_PACKS = [50, 100, 250, 500, 1000, 2500];   // same list in the Edge Functions
 
-// Demo-mode copy of the server's upgrade_odds(). Online, the server's values replace
-// these (see applyOdds), so the odds shown are always the odds rolled.
-// Average multiplier is 1.051; times the 5% sell fee it stays under 1, so
-// buy -> upgrade -> sell can never make money on average.
 const RARITY = {
-  Common:    { chance: 0.50, mult: 1.0,  color: "#b9bcc0" },
-  Rare:      { chance: 0.30, mult: 1.02, color: "#56cfff" },
-  Epic:      { chance: 0.15, mult: 1.1,  color: "#a34dfa" },
-  Legendary: { chance: 0.05, mult: 1.6,  color: "#fcb91d" }
+  Common:    { color: "#b9bcc0" },
+  Rare:      { color: "#56cfff" },
+  Epic:      { color: "#a34dfa" },
+  Legendary: { color: "#fcb91d" }
 };
-
-function applyOdds(odds) {
-  if (!Array.isArray(odds)) return;
-  for (const o of odds) {
-    if (RARITY[o.name]) {
-      RARITY[o.name].chance = Number(o.chance);
-      RARITY[o.name].mult = Number(o.mult);
-    }
-  }
-}
 
 // ---------- SERVER ----------
 const API = "https://mnzlraaesdhisrbmplbd.supabase.co/functions/v1/smart-action";
 const STORAGE = "https://mnzlraaesdhisrbmplbd.supabase.co/storage/v1/object/public/gift-art/";
-const ONLINE = !!tg.initData;   // true inside Telegram, false in a normal browser (then demo mode)
+const ONLINE = !!tg.initData;   // true inside Telegram; a normal browser only gets a link to the bot
 
 async function call(action, giftId, extra = {}) {
   const r = await fetch(API, {
@@ -59,7 +44,6 @@ function applyState(s) {
   state.market = s.market.map(norm);
   state.inventory = s.inventory.map(norm);
   state.mine = s.mine || [];
-  applyOdds(s.odds);
   if (s.upgrade_fee) UPGRADE_FEE = Number(s.upgrade_fee);
   state.col = s.col || null;   // scarves and flags (collectibles.js)
   renderAll();
@@ -85,7 +69,7 @@ const ICON = {
   upgrade: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
-  gem:'<path d="M6 4h12l4 6-10 11L2 10l4-6Z"/><path d="M2 10h20"/><path d="M9 4l-2 6 5 11 5-11-2-6"/>',
+  gem: '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   filter: '<path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/>',
   gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M12 7v13"/><path d="M12 7C9 7 7 6 7 4.5S9.5 2.5 11 4l1 3Z"/><path d="M12 7c3 0 5-1 5-2.5S14.5 2.5 13 4l-1 3Z"/>',
   wallet: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7l12-3v3"/><path d="M17 14h2"/>',
@@ -116,30 +100,13 @@ function fallbackArt() {
   return '<svg class="gift-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + ART_GENERIC + '</svg>';
 }
 
-// server gifts carry img_url; demo gifts load the same file from storage by name
 const art = g =>
   `<img class="gift-img" src="${esc(g.img_url || STORAGE + g.img + ".webp")}" alt="" draggable="false" onerror="this.outerHTML=fallbackArt()">`;
-
-// ---------- FAKE DATABASE ----------
-const CATALOG = [
-  { id: 33, img: "moneybag",  name: "Money Bag",    price: 300, serial: "#0001", color: "#ffd23f", category: "special" },
-  { id: 34, img: "starcat",   name: "Star Cat",     price: 450, serial: "#0002", color: "#ffb02e", category: "special" },
-  { id: 35, img: "gator",     name: "Gator",        price: 380, serial: "#0003", color: "#5fd86a", category: "special" },
-  { id: 36, img: "pixelpup",  name: "Pixel Pup",    price: 350, serial: "#0004", color: "#7fc8ff", category: "special" },
-  { id: 37, img: "rosecup",   name: "Rose Cup",     price: 280, serial: "#0005", color: "#ff6fae", category: "special" },
-  { id: 38, img: "purplecup", name: "Purple Cup",   price: 290, serial: "#0006", color: "#8b3dff", category: "special" },
-  { id: 39, img: "sneaker",   name: "Drip Sneaker", price: 260, serial: "#0007", color: "#f2c14e", category: "special" }
-];
-
-const START_OWNED = [33, 37];   // Money Bag + Rose Cup start in your demo inventory
-
-const fresh = list => list.map(g => ({ ...g, upgraded: false, rarity: null }));
 
 // ---------- HELPERS ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
 ));
-const round1 = n => Math.round(n * 10) / 10;
 // a rarity name we know, so an unexpected value can't break the whole grid
 const rar = t => (RARITY[t] ? t : "Common");
 const tierOf = g => rar(g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common"));
@@ -150,7 +117,8 @@ const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#1f9d55");
 //  - Quick sell: FV Gifts buys it at its value minus 5%. Official gifts only.
 const quickSellable = g => g.category !== "community";
 const isListed = g => g.listed_price != null;
-const afterFee = p => round1(p * (1 - SELL_FEE));
+const afterFee = p => Math.floor(p * 95 / 100);   // whole Stars, same as the server
+const nextRarity = g => ({ Common: "Rare", Rare: "Epic", Epic: "Legendary" })[g.rarity ? rar(g.rarity) : tierOf(g)];
 
 
 function haptic(kind) {
@@ -176,10 +144,7 @@ function ask(title, message, buttons, cb) {
 }
 
 // ---------- STATE ----------
-// Online, balance and gifts come only from the server and are never stored on the
-// device, so stale or demo numbers can't show up as real ones.
-// Demo mode keeps its own save. Favorites have their own key in both modes.
-const SAVE_KEY = "gv_demo_v7"; // demo save; bump this to reset old demo saves
+// Balance and gifts come only from the server and are never stored on the device.
 const FAV_KEY = "gv_favs";
 
 function loadFavs() {
@@ -196,30 +161,10 @@ function saveFavs() {
   try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch (e) {}
 }
 
-function demoState() {
-  return {
-    balance: START_BALANCE,
-    market: fresh(CATALOG.filter(g => !START_OWNED.includes(g.id))),
-    inventory: fresh(CATALOG.filter(g => START_OWNED.includes(g.id)))
-  };
-}
-
 function load() {
   const favorites = loadFavs();
-  try { ["gv_state", "gv_state_v5", "favs"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-  if (ONLINE) return { balance: 0, market: [], inventory: [], mine: [], favorites };   // filled by the server
-  try {
-    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (s && Array.isArray(s.market) && Array.isArray(s.inventory)) return { ...s, favorites };
-  } catch (e) {}
-  return { ...demoState(), favorites };
-}
-
-function save() {
-  saveFavs();
-  if (ONLINE) return;   // the server is the only record online
-  const { favorites, ...demo } = state;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(demo)); } catch (e) {}
+  try { ["gv_state", "gv_state_v5", "gv_demo_v7", "favs"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  return { balance: 0, market: [], inventory: [], mine: [], favorites };   // filled by the server
 }
 
 let state = load();
@@ -301,7 +246,7 @@ function renderInventory(animate = false) {
   const total = state.inventory.reduce((sum, g) => sum + g.price, 0);
   const listedCount = state.inventory.filter(isListed).length;
   document.getElementById("invStats").innerHTML =
-    `<span>${ico("inventory")}${state.inventory.length} gifts${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total.toFixed(1)}</span>`;
+    `<span>${ico("inventory")}${state.inventory.length} gifts${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total}</span>`;
 
   const collection = colInventoryHTML();   // scarves and flags you own
   if (state.inventory.length === 0 && !collection) {
@@ -311,7 +256,7 @@ function renderInventory(animate = false) {
 
   invGrid.innerHTML = state.inventory.map((g, i) => cardHTML(g, `
     <button class="price sell" onclick="openDetail(${Number(g.id)})">${isListed(g) ? "Edit listing" : "Sell"}</button>
-    ${g.upgraded || isListed(g) ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
+    ${!nextRarity(g) || isListed(g) ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
   `, i, animate)).join("") + collection;
 }
 
@@ -319,21 +264,22 @@ function renderInventory(animate = false) {
 function renderUpgrade() {
   const box = document.getElementById("upgradeBox");
   if (loading || loadError) { box.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your gifts."}</div>`; return; }
-  const eligible = state.inventory.filter(g => !g.upgraded && !isListed(g));   // listed gifts are locked
+  const eligible = state.inventory.filter(g => nextRarity(g) && !isListed(g));   // listed gifts are locked
 
   if (eligible.length === 0) {
-    box.innerHTML = `<div class="empty">Nothing to upgrade.<br>Buy a gift on the Market first.</div>`;
+    box.innerHTML = `<div class="empty">Nothing to upgrade.<br>Gifts below Legendary can be raised one rarity at a time.</div>`;
     return;
   }
 
   const sel = eligible.find(g => g.id === upgradeId) || eligible[0];
   upgradeId = sel.id;
+  const now = sel.rarity ? rar(sel.rarity) : tierOf(sel), next = nextRarity(sel);
 
   box.innerHTML = `
     <div class="up-hero" style="--c:${safeColor(sel.color)}">
       <div class="up-art">${art(sel)}</div>
       <h2>${esc(sel.name)}</h2>
-      <p class="muted">${esc(sel.serial)} · worth ${sel.price} TON</p>
+      <p class="muted">${esc(sel.serial)} · worth ${sel.price} Stars</p>
     </div>
 
     <div class="picker">
@@ -343,23 +289,20 @@ function renderUpgrade() {
     </div>
 
     <div class="panel">
-      <h4>Possible results</h4>
-      ${Object.entries(RARITY).map(([name, r]) => `
-        <div class="odd">
-          <span style="color:${r.color}">● ${name}</span>
-          <span>${Math.round(r.chance * 100)}%</span>
-          <span>x${r.mult} value</span>
-        </div>`).join("")}
+      <h4>What you get</h4>
+      <div class="odd"><span>Rarity</span><span><span style="color:${RARITY[now].color}">● ${now}</span> → <span style="color:${RARITY[next].color}">● ${next}</span></span></div>
+      <div class="odd"><span>Value</span><span>${sel.price} → ${sel.price + UPGRADE_FEE} Stars</span></div>
+      <p class="muted">Always this result, no luck involved.</p>
     </div>
 
-    <button class="big-btn" onclick="upgrade()">${ico("upgrade")}Upgrade for ${UPGRADE_FEE} TON</button>
+    <button class="big-btn" onclick="upgrade()">${ico("upgrade")}Upgrade for ${UPGRADE_FEE} Stars</button>
   `;
 }
 
 // ---------- RENDER: PROFILE ----------
 function renderProfile() {
   const rawName = user ? user.first_name : "Guest";
-  const handle = user && user.username ? "@" + esc(user.username) : "demo mode";
+  const handle = user && user.username ? "@" + esc(user.username) : "";
   const avatar = user && user.photo_url
     ? `<img class="avatar" src="${esc(user.photo_url)}" alt="">`
     : `<div class="avatar avatar-fallback">${esc(rawName.charAt(0).toUpperCase())}</div>`;
@@ -376,17 +319,16 @@ function renderProfile() {
     </div>
 
     <div class="stats">
-      <div class="panel stat"><b>${ico("gem")}${num(state.balance.toFixed(1))}</b><span>Balance</span></div>
+      <div class="panel stat"><b>${ico("gem")}${num(state.balance)}</b><span>Balance</span></div>
       <div class="panel stat"><b>${num(state.inventory.length + myCopies().length)}</b><span>Items owned</span></div>
       <div class="panel stat"><b>${state.favorites.length}</b><span>Favorites</span></div>
-      <div class="panel stat"><b>${ico("gem")}${num(total.toFixed(1))}</b><span>Portfolio value</span></div>
+      <div class="panel stat"><b>${ico("gem")}${num(total)}</b><span>Portfolio value</span></div>
     </div>
 
     ${ready ? colProfileHTML() + tradesPanelHTML() : ""}
 
-    <button class="ghost-btn" disabled>${ico("wallet")}Connect wallet (coming soon)</button>
-    ${ONLINE ? "" : `<button class="ghost-btn danger" onclick="resetDemo()">${ico("reset")}Reset demo data</button>`}
-    <p class="muted note">${ONLINE ? "Test mode: TON here is fake." : "Demo mode: all TON here is fake."}<br><a href="assets/CREDITS.txt" target="_blank" rel="noopener" style="color:inherit">Picture credits</a></p>
+    <button class="big-btn" onclick="openTopUp()">${ico("gem")}Add Stars</button>
+    <p class="muted note">Your balance is for items in FV Gifts and can't be cashed out.<br>Terms and payment help: send /terms or /paysupport to the bot.<br><a href="assets/CREDITS.txt" target="_blank" rel="noopener" style="color:inherit">Picture credits</a></p>
   `;
 }
 
@@ -411,7 +353,7 @@ function renderFeatured() {
 
 function updateBalance() {
   const el = document.getElementById("balanceVal");
-  const next = loading || loadError ? "..." : state.balance.toFixed(1);
+  const next = loading || loadError ? "..." : state.balance;
   if (el.textContent !== next) {
     el.textContent = next;
     const pill = document.querySelector(".balance");
@@ -458,7 +400,7 @@ function toggleFav(id) {
   const i = state.favorites.indexOf(id);
   if (i >= 0) state.favorites.splice(i, 1);
   else state.favorites.push(id);
-  save();
+  saveFavs();
   haptic("light");
   renderMarket();   // no animation here, so the grid doesn't replay on every heart
   renderProfile();
@@ -469,30 +411,17 @@ function buy(id) {
   if (!g) return;
 
   if (state.balance < g.price) {
-    haptic("error");
-    ask("Not enough TON", "You need " + g.price + " TON but have " + state.balance.toFixed(1) + ".", [{ type: "close" }]);
-    return;
+    return needStars(g.price);
   }
 
   const from = g.listed ? "\nSold by " + g.seller_name : "";
-  ask("Buy " + g.name, "Price: " + g.price + " TON" + from + "\n(test money, no real payment)",
+  ask("Buy " + g.name, "Price: " + g.price + " Stars" + from,
     [{ id: "buy", type: "default", text: "Buy" }, { type: "cancel" }],
     btn => {
       if (btn !== "buy") return;
 
-      if (ONLINE) {
-        // send the price we showed: if the seller changed it meanwhile, the server refuses
-        run("buy", id, { price: g.price }).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
-        return;
-      }
-
-      state.balance = round1(state.balance - g.price);
-      state.market = state.market.filter(x => x.id !== id);
-      state.inventory.push(g);
-      save();
-      haptic("success");
-      confetti();
-      renderAll();
+      // send the price we showed: if the seller changed it meanwhile, the server refuses
+      run("buy", id, { price: g.price }).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
     });
 }
 
@@ -505,61 +434,89 @@ function sell(id) {
     return;
   }
 
-  const fee = round1(g.price * SELL_FEE);
-  const get = round1(g.price - fee);
+  const get = afterFee(g.price);
+  const fee = g.price - get;
 
   ask("Quick sell " + g.name,
-    "FV Gifts buys it now.\nValue: " + g.price + " TON\nFee (5%): " + fee + " TON\nYou get: " + get + " TON\n\nListing it can get you more.",
+    "FV Gifts buys it now.\nValue: " + g.price + " Stars\nFee (5%): " + fee + " Stars\nYou get: " + get + " Stars\n\nListing it can get you more.",
     [{ id: "sell", type: "default", text: "Sell now" }, { type: "cancel" }],
     btn => {
       if (btn !== "sell") return;
 
-      if (ONLINE) {
-        run("sell", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
+      run("sell", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
+    });
+}
+
+// ---------- ADD STARS (real payments) ----------
+function needStars(price) {
+  haptic("error");
+  ask("Not enough Stars", "You need " + price + " Stars but have " + state.balance + ".",
+    [{ id: "add", type: "default", text: "Add Stars" }, { type: "cancel" }],
+    btn => { if (btn === "add") openTopUp(); });
+}
+
+function openTopUp() {
+  if (loading || loadError) return;
+  document.getElementById("detailBody").innerHTML = `
+    <h2>Add Stars</h2>
+    <p class="muted">Pay with Telegram Stars. 1 Star = 1 in your FV Gifts balance. It's for items in the app and can't be cashed out.</p>
+    <div class="packs">${STAR_PACKS.map(n => `<button class="price" onclick="topUp(${n})">${ico("gem")}${n}</button>`).join("")}</div>
+    <button class="ghost-btn" onclick="closeDetail()">Close</button>`;
+  document.getElementById("detail").classList.add("show");
+}
+
+function topUp(amount) {
+  run("topup", null, { amount })
+    .then(d => tg.openInvoice(d.link, status => {
+      if (status === "paid") { closeDetail(); waitForStars(state.balance, amount); }
+      else if (status === "failed") fail(new Error("The payment didn't go through. You weren't charged."));
+    }))
+    .catch(fail);
+}
+
+// Telegram tells our bot about the payment, usually within a second or two
+async function waitForStars(before, amount) {
+  for (let i = 0; i < 8; i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    try {
+      const d = await call("load");
+      if (Number(d.state.balance) > before) {
+        applyState(d.state);
+        haptic("success");
+        confetti();
         return;
       }
-
-      state.balance = round1(state.balance + get);
-      state.inventory = state.inventory.filter(x => x.id !== id);
-      state.market.push(g);
-      save();
-      haptic("success");
-      confetti();
-      renderAll();
-    });
+    } catch (e) {}   // try again
+  }
+  ask("Payment received", "Your " + amount + " Stars are on their way. If your balance hasn't changed in a few minutes, send /paysupport to the bot.", [{ type: "close" }]);
 }
 
 // ---------- LISTINGS (sell to other players) ----------
 function readListPrice() {
   const v = Number(document.getElementById("lPrice").value);
-  return Number.isFinite(v) ? v : 0;
+  return Number.isInteger(v) ? v : 0;
 }
 
 // live "you get X" under the price box
 function updateListGet() {
   const p = readListPrice();
-  document.getElementById("lGet").textContent = p >= 1
-    ? "You get " + afterFee(p) + " TON when it sells (5% fee)"
-    : "Enter a price from 1 to 10000 TON";
+  document.getElementById("lGet").textContent = p >= 2
+    ? "You get " + afterFee(p) + " Stars when it sells (5% fee)"
+    : "Enter a whole number from 2 to 10000";
 }
 
 function listGift(id) {
   const g = state.inventory.find(x => x.id === id);
   if (!g) return;
-  if (!ONLINE) {
-    ask("Open in Telegram", "Selling to other players works inside the Telegram app.", [{ type: "close" }]);
-    return;
-  }
   const price = readListPrice();
-  if (!(price >= 1 && price <= 10000)) return fail(new Error("Price must be between 1 and 10000 TON"));
-  if (round1(price) !== price) return fail(new Error("Use at most one decimal"));
+  if (!(price >= 2 && price <= 10000)) return fail(new Error("Price must be a whole number from 2 to 10000"));
 
   run("list", id, { price })
     .then(d => {
       closeDetail();
       applyState(d.state);
       haptic("success");
-      ask("Listed", g.name + " is on the market for " + price + " TON.\nYou get " + afterFee(price) + " TON when someone buys it.", [{ type: "close" }]);
+      ask("Listed", g.name + " is on the market for " + price + " Stars.\nYou get " + afterFee(price) + " Stars when someone buys it.", [{ type: "close" }]);
     })
     .catch(fail);
 }
@@ -582,47 +539,24 @@ function pickUpgrade(id) {
   renderUpgrade();
 }
 
-function rollRarity() {
-  let r = Math.random();
-  for (const [name, info] of Object.entries(RARITY)) {
-    if (r < info.chance) return name;
-    r -= info.chance;
-  }
-  return "Common";
-}
-
 function upgrade() {
   const g = state.inventory.find(x => x.id === upgradeId);
   if (!g) return;
 
   if (state.balance < UPGRADE_FEE) {
-    haptic("error");
-    ask("Not enough TON", "Upgrading costs " + UPGRADE_FEE + " TON.", [{ type: "close" }]);
-    return;
+    return needStars(UPGRADE_FEE);
   }
 
-  ask("Upgrade " + g.name, "Cost: " + UPGRADE_FEE + " TON\nYou get a random rarity.",
+  ask("Upgrade " + g.name, "Cost: " + UPGRADE_FEE + " Stars\nIt becomes " + nextRarity(g) + ".",
     [{ id: "go", type: "default", text: "Upgrade" }, { type: "cancel" }],
     btn => {
       if (btn !== "go") return;
 
-      if (ONLINE) {
-        run("upgrade", g.id).then(d => {
-          applyState(d.state);
-          const up = state.inventory.find(x => x.id === g.id);
-          setTimeout(() => showReveal(up, d.result.rarity), 350);
-        }).catch(fail);
-        return;
-      }
-
-      state.balance = round1(state.balance - UPGRADE_FEE);
-      const rarity = rollRarity();
-      g.rarity = rarity;
-      g.upgraded = true;
-      g.price = round1(g.price * RARITY[rarity].mult);
-      g.serial = "#" + (Math.floor(Math.random() * 9000) + 1000);
-      save();
-      setTimeout(() => showReveal(g, rarity), 350);
+      run("upgrade", g.id).then(d => {
+        applyState(d.state);
+        const up = state.inventory.find(x => x.id === g.id);
+        setTimeout(() => showReveal(up, d.result.rarity), 350);
+      }).catch(fail);
     });
 }
 
@@ -638,7 +572,7 @@ function showReveal(g, rarity) {
   box.innerHTML = art(g);
   document.getElementById("revRarity").textContent = rarity;
   document.getElementById("revName").textContent = g.name;
-  document.getElementById("revValue").innerHTML = ico("gem") + g.price + " TON";
+  document.getElementById("revValue").innerHTML = ico("gem") + g.price + " Stars";
 
   void box.offsetWidth;          // restart the animation
   box.classList.add("spin");
@@ -674,21 +608,6 @@ function burst(box, count) {
   box.appendChild(wrap);
 }
 
-function resetDemo() {
-  ask("Reset demo?", "This clears your demo inventory, balance and favorites.",
-    [{ id: "reset", type: "destructive", text: "Reset" }, { type: "cancel" }],
-    btn => {
-      if (btn !== "reset") return;
-      try {
-        localStorage.removeItem(SAVE_KEY);
-        localStorage.removeItem(FAV_KEY);
-      } catch (e) {}
-      state = load();
-      upgradeId = null;
-      renderAll();
-    });
-}
-
 //  CARD DETAILL POPUP 
 function openDetail(id) {
   const g = state.market.find(x => x.id === id) || state.inventory.find(x => x.id === id);
@@ -701,7 +620,7 @@ function openDetail(id) {
   const gid = Number(g.id);
   const listed = owned && isListed(g);
   const status = owned
-    ? (listed ? "Listed for " + Number(g.listed_price) + " TON" : "In your inventory")
+    ? (listed ? "Listed for " + Number(g.listed_price) + " Stars" : "In your inventory")
     : (g.listed ? "Resale by " + esc(g.seller_name) : "New, first owner");
 
   // owned: sell panel (list / change price / cancel) and quick sell
@@ -709,7 +628,7 @@ function openDetail(id) {
   const action = owned ? `
     <div class="panel">
       <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
-      <input class="search list-price" id="lPrice" type="number" inputmode="decimal" min="1" max="10000" step="0.1"
+      <input class="search list-price" id="lPrice" type="number" inputmode="numeric" min="2" max="10000" step="1"
         value="${listed ? Number(g.listed_price) : g.price}" oninput="updateListGet()">
       <p class="muted" id="lGet"></p>
       <button class="big-btn" onclick="listGift(${gid})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
@@ -730,7 +649,7 @@ function openDetail(id) {
     ${tag}
     ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${Number(g.creator_id)}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
-      <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:#fff">${ico("gem")} ${g.price} TON</span></div>
+      <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:#fff">${ico("gem")} ${g.price} Stars</span></div>
       <div class="odd"><span>Status</span><span style="color:#fff">${status}</span></div>
       <div class="odd"><span>Rarity</span><span style="color:${RARITY[tierOf(g)].color}">● ${tierOf(g)}</span></div>
     </div>
@@ -843,7 +762,7 @@ function renderCreate() {
           <span id="cHint">${ico("plus")}<br>Tap to choose an image</span>
         </label>
         <input class="search" id="cName" maxlength="24" placeholder="Name (2-24 characters)">
-        <input class="search" id="cPrice" type="number" min="1" max="1000" placeholder="Price in TON (1-1000)">
+        <input class="search" id="cPrice" type="number" inputmode="numeric" min="2" max="1000" step="1" placeholder="Price in Stars (2-1000)">
         <label class="rules"><input type="checkbox" id="cRules"> I made this myself and have the right to sell it. No brands, real people, adult content, weapons or drugs. My Telegram name and @username will be shown on items I publish.</label>
         <button class="big-btn" id="cSubmit">${ico("upgrade")}Submit for review</button>
       </div>
@@ -858,7 +777,7 @@ function renderCreate() {
     ? mine.map(m => `
         <div class="odd">
           <span>${esc(m.name)}</span>
-          <span>${Number(m.price)} TON</span>
+          <span>${Number(m.price)} Stars</span>
           <span style="color:${colors[m.status] || "#fff"}">${esc(m.status)}</span>
         </div>`).join("")
     : `<p class="muted">Nothing yet.</p>`;
@@ -906,13 +825,11 @@ function onPickFile(e) {
 }
 
 function submitCreation() {
-  if (!ONLINE) { ask("Open in Telegram", "Creating gifts works inside the Telegram app.", [{ type: "close" }]); return; }
-
   const name = document.getElementById("cName").value.trim();
   const price = Number(document.getElementById("cPrice").value);
   if (!createImage) return fail(new Error("Choose an image first"));
   if (name.length < 2) return fail(new Error("Give it a name (2-24 characters)"));
-  if (!(price >= 1 && price <= 1000)) return fail(new Error("Price must be between 1 and 1000"));
+  if (!(Number.isInteger(price) && price >= 2 && price <= 1000)) return fail(new Error("Price must be a whole number from 2 to 1000"));
   if (!document.getElementById("cRules").checked) return fail(new Error("Please confirm the rules"));
 
   const btn = document.getElementById("cSubmit");
@@ -935,6 +852,8 @@ function submitCreation() {
 
 
 // ---------- EVENTS ----------
+document.querySelector(".balance").addEventListener("click", openTopUp);
+
 document.getElementById("search").addEventListener("input", e => {
   query = e.target.value;
   renderMarket();
@@ -1010,16 +929,17 @@ document.getElementById("revClose").addEventListener("click", () => {
 
 // ---------- START ----------
 function start() {
+  if (!ONLINE) {
+    document.getElementById("view-market").innerHTML = `<div class="empty">FV Gifts runs inside Telegram.<br><br><a class="big-btn" href="https://t.me/giftVaultTG_bot">Open in Telegram</a></div>`;
+    document.querySelector("nav").remove();
+    return;
+  }
   if (!COL.loaded) loadCatalogFiles();   // scarves, flags and sets from data/*.json
   loading = true;
   loadError = null;
   renderAll();     // other tabs show "Loading..."
   grid.innerHTML = `<div class="empty">Loading...</div>`;
 
-  if (!ONLINE) {
-    setTimeout(() => { loading = false; renderAll(); renderMarket(true); }, 800);
-    return;
-  }
   call("load")
     .then(d => { loading = false; applyState(d.state); renderMarket(true); })
     .catch(e => {

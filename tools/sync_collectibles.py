@@ -72,8 +72,9 @@ for it in items:
         errors.append(f"{i}: tier must be one of {', '.join(SUPPLY)}")
         continue
     it["max_supply"] = int(it.get("max_supply") or SUPPLY[it["tier"]])
-    it["price"] = float(it.get("price") or PRICE[it["tier"]])
-    if it["max_supply"] < 1 or it["price"] <= 0:
+    # clubs, trophies and balls are other companies' brands: free to claim, swap only
+    it["price"] = int(it.get("price") or PRICE[it["tier"]]) if it["kind"] == "flag" else 0
+    if it["max_supply"] < 1 or it["price"] < 0:
         errors.append(f"{i}: max_supply and price must be positive")
     it["from"], it["until"] = check_date(it, "from"), check_date(it, "until")
     if it["from"] and it["until"] and it["from"] >= it["until"]:
