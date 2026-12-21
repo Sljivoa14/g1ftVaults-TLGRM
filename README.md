@@ -1,12 +1,12 @@
-# GiftVault
+# FV Gifts (FootyGifts Vault)
 
-A marketplace Telegram Mini App for digital gifts. Collect 1-of-1 cartoon characters, buy and sell them, favorite them, upgrade them for a random rarity, and create and sell your own.
+A football collectibles trading app, as a Telegram Mini App. Collect club scarves, national flags, trophies and World Cup balls, each with a limited supply and its own serial number. Complete sets for profile badges, catch limited-time drops, and trade with other players.
 
 Bot: [t.me/giftVaultTG_bot](https://t.me/giftVaultTG_bot)
 
 ## Status
 
-Working test version. Balances, purchases, sales, upgrades and user submissions are stored on a real backend (Supabase), tied to your Telegram account. All TON in the app is **fake** (test money). No real payments or wallet yet.
+Working test version. Balances, claims, trades, sales, upgrades and user submissions are stored on a real backend (Supabase), tied to your Telegram account. All TON in the app is **fake** (test money). No real payments or wallet yet.
 
 Opened in a normal browser (outside Telegram), the app falls back to a local demo mode so the design can be tested quickly. Creating gifts only works inside Telegram.
 
@@ -26,8 +26,8 @@ Money and ownership can only be changed by the server, never by the browser.
 
 ## Features
 
-- Market with search, favorites, price sort and a daily "Featured drop"
-- Categories: Animals, Special, Community, Scarves, Flags (more coming: Fruits, Cali Chill)
+- Market tabs: **Scarves, Flags, Trophies, Special** (World Cup balls plus the original special gifts), **Community** and Favorites, with search, price sort and a daily "Featured" gift
+- Football look: pitch green, white and gold, with the FV Gifts football logo
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
 - Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs. The upgrade odds come from the server (`upgrade_odds()`), so the app always shows what the server rolls
@@ -36,33 +36,45 @@ Money and ownership can only be changed by the server, never by the browser.
 - **Player-to-player market:** list any gift you own at your own price (1-10000 TON), change the price or cancel any time. Other players see it on the Market with a "Resale" tag. When it sells you get the price minus the 5% fee, and the gift moves to the buyer with its rarity and upgrade
 - A listed gift is locked: it can't be upgraded or quick-sold until the listing is cancelled
 - If a seller changes the price while a buyer is looking, the purchase stops with "the price changed"
-- **Quick sell:** official gifts can also be sold to GiftVault right away for their value minus 5%. Community gifts can only be sold to players
+- **Quick sell:** official gifts can also be sold to FV Gifts right away for their value minus 5%. Community gifts can only be sold to players
 - When a community gift sells for the first time, its creator is paid the price minus the 5% fee (fake TON)
-- Transparent characters floating in their cards, sparkles, gold glow for Special gifts
 - Confetti on buy and sell, haptic feedback, Telegram popups
-- Lean / Miami drip style with a custom graffiti logo
 
-### Scarves & flags (collectibles)
+### Collectibles: scarves, flags, trophies and World Cup balls
 
-- **62 club scarves** in their real colours, grouped by league or region, and **211 national flags** (every FIFA nation), grouped by confederation
+All four categories use the same system (one data file each, the same supply, serial, tier, set, drop, showcase and trading rules):
+
+- **Scarves:** 62 clubs in their real colours, grouped by league or region (`data/clubs.json`)
+- **Flags:** every FIFA nation as an SVG, grouped by confederation; World Cup winners are Legendary and wave (`data/nations.json`)
+- **Trophies:** World Cup, Champions League, Europa League, Euro, Copa América, Copa Libertadores, Africa Cup of Nations, Asian Cup, Club World Cup and the top 5 league titles. World Cup (10 copies) and Champions League (25) are Legendary (`data/trophies.json`)
+- **World Cup balls** (in the Special tab): the 10 balls from 1970 Telstar to 2022 Al Rihla, each showing its year and host country. Older, iconic balls are rarer; Legendary balls slowly spin (`data/balls.json`)
 - **Limited supply:** every item has a maximum number of copies, and each copy gets a serial number (`#12 / 500`). The database hands out serials in a single step, so two people claiming at the same moment can never push it over the maximum (tested with 60 simultaneous claims on 50 copies: exactly 50 succeeded)
 - **Tiers and prices:** Common 20 TON (1000 copies), Rare 50 (500), Epic 120 (200), Legendary 300 (50). Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim and Legendary flags wave
-- **One copy per person per item.** Copies can be traded: list one at your own price and other players can buy it (5% fee, the seller gets the rest). There is no quick sell for scarves and flags
-- **Sets:** collect a full league or a full continent to earn a profile badge (18 sets, see `data/sets.json`)
-- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown)
-- **Showcase:** pin up to 6 scarves or flags to your profile
-- **Crests are never drawn by the app.** Put each club's crest in `assets/crests/<club-id>.png`; until a file is there, the scarf shows a neutral badge with the club's colours and initials
+- **One copy per person per item.** No quick sell for collectibles
+- **Sets:** a full league, a continent of flags, World Champions, all 10 World Cup balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles and the Full Trophy Cabinet. Completing one earns a profile badge (24 sets, see `data/sets.json`). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
+- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Sarajevo Derby scarf, Boxing Day 2026 scarf, Bosnia and Herzegovina Independence Day flag (late Feb 2027), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
+- **Showcase:** pin up to 6 collectibles from any category to your profile
+- **Images are never drawn by the app.** Club crests go in `assets/crests/<club-id>.png`, trophies in `assets/trophies/<id>.png`, balls in `assets/balls/<id>.png`. Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
+
+### Trading
+
+- **Sell:** list a copy at your own price; other players buy it (5% fee, the seller gets the rest)
+- **Swap offers:** pick a player (type their @username on your Profile, or tap "Offer a trade" on one of their listings), choose up to 6 of your items and up to 6 of theirs, and send the offer. They accept or decline; you can cancel while it's open. Both players get a message from the bot
+- **All or nothing:** accepting runs as one database transaction. It re-checks that both players still own everything and that nobody would end up with two copies of the same item, then swaps everything at once. If anything fails, nothing changes, even if the server crashes halfway (Postgres undoes an unfinished transaction). Offers that can no longer happen are marked expired
+- **History:** every offer is kept (accepted, declined, cancelled, expired) and the last 30 show on your Profile
 
 ## Files
 
 - `index.html` - page structure (header, tabs, popups, bottom nav)
 - `styles.css` - all styling and animations
 - `script.js` - rendering, tab logic, create flow, server calls, demo mode, Telegram SDK
-- `collectibles.js` - scarves and flags: market, claim, trading, showcase, sets and badges
-- `data/clubs.json`, `data/nations.json`, `data/sets.json` - the scarf, flag and set lists (edit these, then sync, see below)
+- `collectibles.js` - scarves, flags, trophies and balls: market, claim, listings, showcase, sets and badges
+- `trades.js` - swap offers: builder, incoming and outgoing offers, history
+- `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json`, `data/sets.json` - the collectible and set lists (edit these, then sync, see below)
 - `tools/sync_collectibles.py` - checks the data files and writes the SQL that loads them into the database
-- `assets/flags/` - flag images (from flag-icons, MIT licence), `assets/crests/` - club crests you add yourself
-- `logo.svg` - the GiftVault logo
+- `assets/flags/` - flag images (from flag-icons, MIT licence); `assets/crests/`, `assets/trophies/`, `assets/balls/` - images you add yourself
+- `logo.svg` - the FV Gifts football mark (also the browser icon); the "FV Gifts" wordmark is text in `index.html`
+- `bot/welcome.png`, `bot/avatar.png` - the bot's welcome banner and profile picture
 - `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`); upload the result to the `gift-art` storage bucket
 
 Official gift images live in the Supabase storage bucket `gift-art` (`<name>.webp`), not in the repo.
@@ -77,17 +89,18 @@ Tables:
 - `gifts` - every gift: official ones and user submissions (`status`: `pending`, `approved`, `rejected`; `creator_id`; `img_url`; `tier`; `category`)
 - `user_gifts` - who owns what; each gift can have only one owner. `price` is the gift's value for quick sell (never set from a listing price), `listed_price` is set while it's listed for sale
 - `sales` - every sale (first sales and resales), for price history and a "recently sold" feed later
-- `collectibles` - every scarf and flag: tier, price, `max_supply`, `minted` (copies handed out so far; a check makes sure it never goes over the maximum), optional drop window
-- `collectible_copies` - who owns which copy and its serial (one copy per person per item, each serial used once), plus `listed_price` while it's for sale
-- `collectible_sets`, `user_badges`, `collectible_sales` - sets, earned badges and trade history; `profiles.showcase` holds up to 6 pinned copies
+- `collectibles` - every scarf, flag, trophy and ball (`kind`): tier, price, `max_supply`, `minted` (copies handed out so far; a check makes sure it never goes over the maximum), optional drop window
+- `collectible_copies` - who owns which copy and its serial (one copy per person per item, checked at the end of each transaction so swaps work; each serial used once), plus `listed_price` while it's for sale
+- `collectible_sets`, `user_badges`, `collectible_sales` - sets, earned badges and sales history; `profiles.showcase` holds up to 6 pinned copies
+- `trade_offers`, `trade_offer_items` - swap offers and their items (with the item and serial copied in, so the history stays readable), status `pending`, `accepted`, `declined`, `cancelled` or `expired`
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else is changed through the Edge Function using the service role.
 
-Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`, and for scarves and flags `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`.
+Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`, for collectibles `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`, and for trades `trade_partner`, `create_trade_offer`, `accept_trade_offer`, `decline_trade_offer`, `cancel_trade_offer`, `trade_problem`, `trade_offer_json`.
 
 Storage: public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
 
-Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`, and for scarves and flags `claim`, `clist`, `cunlist`, `cbuy`, `showcase`.
+Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`, for collectibles `claim`, `clist`, `cunlist`, `cbuy`, `showcase`, and for trades `partner`, `offer`, `oaccept`, `odecline`, `ocancel`.
 
 Submission rules enforced by the server: name 2-24 characters, price 1-1000, at most 3 submissions per day and 5 pending items per creator.
 
@@ -99,14 +112,15 @@ Secrets (set in Supabase, never in this repo):
 
 The bot replies through the Supabase Edge Function `bot` (a webhook, set up once):
 
-- `/start` - welcome picture (`bot/welcome.png`), intro text and an **Open GiftVault** button, plus "How it works" and "Create your own" buttons
-- `/help` - how buying, selling, upgrading and creating work
+- `/start` - welcome picture (`bot/welcome.png`), intro text and an **Open FV Gifts** button, plus "How it works" and "Create your own" buttons
+- `/help` - how claiming, trading, sets and drops work
+- trade messages - the bot tells a player when they get an offer, and the sender when it's accepted or declined
 - `/create` - how to make a gift, with a button that opens the app on the Create tab (`?view=create`)
 - any other message - a short reply with the Open button
 
 The webhook only accepts updates carrying Telegram's secret header (derived from `BOT_TOKEN`), so nobody else can make the bot send messages. Opening the function's URL in a browser shows the webhook's health (connected, pending updates, last error).
 
-Description, short description, commands and the menu button ("Open GiftVault") are set through the Bot API. The profile picture can only be set in @BotFather (`/setuserpic`); use `bot/avatar.png`.
+The bot's name ("FV Gifts"), description, short description, commands and the menu button ("Open FV Gifts") are set through the Bot API. The @username (`giftVaultTG_bot`) can't be changed there; see "Bot username" below. The profile picture can only be set in @BotFather (`/setuserpic`); use `bot/avatar.png`.
 
 ## Review a submission
 
@@ -126,14 +140,18 @@ Check each item for stolen art, real brands, real people and adult content befor
 
 The `img` value must match the file name in storage exactly (case-sensitive). The same goes for every file the page loads from Netlify, such as `styles.css`.
 
-## Add or change scarves, flags and sets
+## Add or change collectibles and sets
 
-1. Edit `data/clubs.json`, `data/nations.json` or `data/sets.json`. Leave out `max_supply` and `price` to use the tier defaults. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
+1. Edit `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json` or `data/sets.json`. Leave out `max_supply` and `price` to use the tier defaults. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
 2. Run `python tools/sync_collectibles.py`. It checks the files and writes `supabase/seed_collectibles.sql`.
 3. Run that SQL in the Supabase SQL editor. Items you removed are hidden, not deleted, so nobody loses a copy they own.
-4. Commit and sync (the app reads the colours, crests and flags from the data files).
+4. Commit and sync (the app reads colours, crests, flags and images from the data files).
 
-Club crests: save each one as `assets/crests/<club-id>.png` (for example `assets/crests/fk-sarajevo.png`), square with a transparent background. Only use crests you have the rights to.
+Images: save crests as `assets/crests/<club-id>.png`, trophies as `assets/trophies/<id>.png` (for example `trophy-world-cup.png`) and balls as `assets/balls/<id>.png` (for example `ball-1970-telstar.png`), square with a transparent background. Only use images you have the rights to.
+
+## Bot username
+
+Telegram doesn't let a bot change its @username through the API. Options: keep `@giftVaultTG_bot` (the name people see is already "FV Gifts"), or create a new bot in @BotFather with a username like `FVGiftsBot`, then put its token in the `BOT_TOKEN` secret in Supabase and point its webhook and menu button at the same URLs. Players' data is tied to their Telegram account, not the bot, so it carries over.
 
 ## Run locally
 
@@ -149,9 +167,8 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [x] Hosted and connected to the bot
 - [x] Tabs: Market, Inventory, Upgrade, Create, Profile
 - [x] Telegram SDK (user name, haptics, popups)
-- [x] Animal collection with floating characters
 - [x] Special gifts collection (original designs)
-- [x] Style passes (glass cards, graffiti logo, lean/Miami background)
+- [x] Style passes (glass cards), then the FV Gifts football look (pitch green, white, gold)
 - [x] Backend and database (Supabase)
 - [x] Verify Telegram `initData` server-side
 - [x] Base rarity on every gift
@@ -163,8 +180,10 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [ ] Report button, rules screen and an in-app admin screen
 - [x] Better bot: welcome message with picture and Open button, description, commands
 - [x] Scarves and flags: limited supply with serials, tiers, sets and badges, limited drops, trading, profile showcase
-- [ ] Club crest images in `assets/crests/`
-- [ ] Fruits and Cali Chill collections
+- [x] Rebrand to FV Gifts, animals removed
+- [x] Trophies and World Cup balls, new sets and drops
+- [x] Swap offers between players (all-or-nothing, with history and bot messages)
+- [ ] Club crest, trophy and ball images in `assets/`
 - [ ] Save favorites on the server
 - [ ] Final style pass and remove demo mode
 - [ ] Wallet (TON Connect) and real payments

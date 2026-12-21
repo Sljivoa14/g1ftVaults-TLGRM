@@ -1,4 +1,4 @@
-// ---------- COLLECTIBLES: club scarves and national flags ----------
+// ---------- COLLECTIBLES: scarves, flags, trophies and World Cup balls ----------
 // Loaded before script.js; it uses script.js's helpers (state, esc, ico, run, ask, ...)
 // only when called, after both files have loaded.
 //
@@ -16,15 +16,17 @@ const COL = { files: {}, sets: [], loaded: false, error: null };
 async function loadCatalogFiles() {
   try {
     const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-    const [clubs, nations, sets] = await Promise.all([get("data/clubs.json"), get("data/nations.json"), get("data/sets.json")]);
+    const [clubs, nations, trophies, balls, sets] = await Promise.all(
+      ["clubs", "nations", "trophies", "balls", "sets"].map(n => get(`data/${n}.json`)));
     COL.files = {};
-    for (const c of clubs.clubs) if (COL_ID.test(c.id)) COL.files[c.id] = { ...c, kind: "scarf" };
-    for (const n of nations.nations) if (COL_ID.test(n.id)) COL.files[n.id] = { ...n, kind: "flag" };
+    const add = (list, kind) => { for (const x of list) if (COL_ID.test(x.id)) COL.files[x.id] = { ...x, kind }; };
+    add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball");
     // demo-mode sets: resolve each rule against the files (online the server sends them)
     const all = Object.values(COL.files);
+    // (limited-drop items only join a set when listed by id, same as tools/sync_collectibles.py)
     COL.sets = sets.sets.map(s => ({
-      ...s, items: all.filter(it => Object.entries(s.match || {}).every(([k, v]) =>
-        k === "ids" ? v.includes(it.id) : it[k] === v)).map(it => it.id)
+      ...s, items: all.filter(it => (!it.drop || (s.match.ids || []).includes(it.id)) &&
+        Object.entries(s.match || {}).every(([k, v]) => k === "ids" ? v.includes(it.id) : it[k] === v)).map(it => it.id)
     }));
     COL.loaded = true;
   } catch (e) {
@@ -75,7 +77,7 @@ function timeLeft(ms) {
 const initials = name => name.replace(/^(FC|FK|AS|AC|HŠK|RB|SL)\s+/i, "").split(/[\s-]+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
 
 // a missing crest becomes a badge in the club's colours (text only, never HTML)
-const missingCrests = new Set();   // asked once; after that the placeholder is drawn straight away
+const missingCrests = new Set();   // image files asked for once; after that the placeholder is drawn straight away
 function crestFallback(img) {
   missingCrests.add(img.getAttribute("src"));
   const b = document.createElement("div");
@@ -117,7 +119,46 @@ function flagArt(it) {
   return `<div class="flag-wrap${it.tier === "Legendary" ? " wave" : ""}"><img src="${esc(file)}" alt="" draggable="false"></div>`;
 }
 
-const colArt = it => (it.kind === "scarf" ? scarfArt(it) : flagArt(it));
+// Trophies and balls: the picture always comes from assets/ (never drawn here).
+// A missing file shows a neutral stand-in instead, so the app keeps working.
+const IMG_PATH = /^assets\/(trophies|balls)\/[a-z0-9-]+\.(png|webp|svg)$/;
+function imageFallback(img) {
+  missingCrests.add(img.getAttribute("src"));
+  const t = document.createElement("template");
+  t.innerHTML = img.dataset.kind === "ball" ? ballPlaceholder(img.dataset.year) : trophyPlaceholder();
+  img.replaceWith(t.content.firstElementChild);
+}
+// a plain cup outline, the same for every trophy: no real trophy design
+const trophyPlaceholder = () => `
+  <svg class="ph-trophy" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M30 18h40v18a20 20 0 0 1-40 0Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M30 24H18v6a12 12 0 0 0 12 12M70 24h12v6a12 12 0 0 1-12 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 56v14M38 84h24l-3-14H41Z" fill="rgba(255,255,255,.16)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+  </svg>`;
+// a plain shaded ball with the year on it: no real match-ball design
+const ballPlaceholder = year => `<div class="ph-ball"><span>${Number(year) || ""}</span></div>`;
+
+function pictureArt(it, cls) {
+  const src = IMG_PATH.test(it.image || "") ? it.image : "";
+  const legendary = it.tier === "Legendary";
+  const inner = !src || missingCrests.has(src)
+    ? (it.kind === "ball" ? ballPlaceholder(it.year) : trophyPlaceholder())
+    : `<img src="${esc(src)}" alt="" draggable="false" data-kind="${it.kind}" data-year="${Number(it.year) || ""}" onerror="imageFallback(this)">`;
+  return `<div class="${cls}${legendary ? " legendary" : ""}">${inner}</div>`;
+}
+
+const colArt = it =>
+  it.kind === "scarf" ? scarfArt(it)
+  : it.kind === "flag" ? flagArt(it)
+  : it.kind === "trophy" ? pictureArt(it, "trophy-wrap")
+  : pictureArt(it, "ball-wrap" + (it.tier === "Legendary" ? " spin" : ""));
+
+// the small grey line under the name
+const colSubtitle = it =>
+  it.kind === "scarf" ? it.league
+  : it.kind === "flag" ? it.confederation
+  : it.kind === "trophy" ? it.scope
+  : `${Number(it.year)} · ${it.host}`;
 
 // ---------- CARDS ----------
 function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
@@ -125,7 +166,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
   const owned = myCopyOf(it.id);
   const ds = dropStatus(it);
   const left = it.minted == null ? null : it.max - it.minted;
-  const sub = it.kind === "scarf" ? it.league : it.confederation;
+  const sub = colSubtitle(it);
 
   let line, btn;
   if (copy) {
@@ -144,7 +185,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
 
   return `
     <div class="card col-card r-${tier.toLowerCase()}" data-col="${it.id}" ${copy ? `data-copy="${Number(copy.id)}"` : ""} ${listing ? `data-listing="${Number(listing.id)}"` : ""}
-         style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#8b5cff")};--d:${(i * 0.04).toFixed(2)}s">
+         style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#1f9d55")};--d:${(i * 0.04).toFixed(2)}s">
       <div class="rarity" style="--r:${RARITY[tier].color}">${tier}</div>
       ${it.until ? `<div class="drop-tag">${esc(ds.text || "Limited")}</div>` : ""}
       <div class="col-art">${colArt(it)}</div>
@@ -152,6 +193,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
       <div class="col-sub">${esc(sub || "")}</div>
       <div class="col-line">${line}</div>
       ${copy && copy.listed_price != null ? `<div class="sale-tag">Listed for ${Number(copy.listed_price)}</div>` : ""}
+      ${copy && inOpenOffer(copy.id) ? `<div class="sale-tag">In a trade offer</div>` : ""}
       <div class="row">${btn}</div>
     </div>`;
 }
@@ -160,13 +202,19 @@ const colHead = text => `<div class="col-head">${esc(text)}</div>`;
 
 // ---------- MARKET TAB ----------
 function renderColMarket(kind) {
-  if (COL.error) { grid.innerHTML = `<div class="empty">Couldn't load the collection.<br>${esc(COL.error)}</div>`; return; }
-  if (!COL.loaded) { grid.innerHTML = `<div class="empty">Loading...</div>`; return; }
+  grid.innerHTML = colMarketHTML(kind) || `<div class="empty">Nothing here yet</div>`;
+}
+
+// the cards for one kind, with section headers; "" when nothing matches
+function colMarketHTML(kind) {
+  if (COL.error) return `<div class="empty">Couldn't load the collection.<br>${esc(COL.error)}</div>`;
+  if (!COL.loaded) return `<div class="empty">Loading...</div>`;
 
   const q = query.trim().toLowerCase();
-  const hit = it => !q || [it.name, it.country, it.league, it.confederation].some(v => v && v.toLowerCase().includes(q));
+  const hit = it => !q || [it.name, it.country, it.league, it.confederation, it.scope, it.group, it.host, it.year && String(it.year)]
+    .some(v => v && v.toLowerCase().includes(q));
   let items = colAll(kind).filter(hit);
-  if (!items.length) { grid.innerHTML = `<div class="empty">Nothing here yet</div>`; return; }
+  if (!items.length) return "";
 
   let html = "";
   // limited-time drops first
@@ -182,23 +230,27 @@ function renderColMarket(kind) {
     items.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     html += items.map((it, i) => colCardHTML(it, { i })).join("");
   } else {
-    // grouped by league (scarves) or confederation (flags), in file order
+    // grouped by league (scarves), confederation (flags), group (trophies); balls by year
+    if (kind === "ball") items.sort((a, b) => a.year - b.year);
     const groups = new Map();
     for (const it of items) {
-      const g = kind === "scarf" ? (it.region || it.league) : it.confederation;
+      const g = kind === "scarf" ? (it.region || it.league)
+        : kind === "flag" ? it.confederation
+        : kind === "trophy" ? it.group
+        : "⚽ World Cup balls";
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
     for (const [g, list] of groups) html += colHead(g) + list.map((it, i) => colCardHTML(it, { i })).join("");
   }
-  grid.innerHTML = html;
+  return html;
 }
 
 // ---------- INVENTORY ----------
 function colInventoryHTML() {
   const copies = myCopies().map(c => ({ c, it: colItem(c.item) })).filter(x => x.it);
   if (!copies.length) return "";
-  return colHead(`🧣 Scarves & flags · ${copies.length}`) +
+  return colHead(`⚽ Collection · ${copies.length}`) +
     copies.map((x, i) => colCardHTML(x.it, { copy: x.c, i })).join("");
 }
 
@@ -234,7 +286,7 @@ function colProfileHTML() {
   return `
     <div class="panel">
       <h4>Showcase</h4>
-      <p class="muted">Pin up to 6 scarves or flags: open one in your Inventory and tap Pin.</p>
+      <p class="muted">Pin up to 6 collectibles: open one in your Inventory and tap Pin.</p>
       <div class="showcase">${slots}</div>
     </div>
     ${badges.length ? `<div class="panel"><h4>Badges</h4><div class="badges">${badges.map(s =>
@@ -267,7 +319,8 @@ function openColDetail(id, copyId = null) {
       </div>
       <button class="ghost-btn" onclick="togglePin(${Number(copy.id)})">${pinned ? "Unpin from profile" : "📌 Pin to profile"}</button>`;
   } else if (listing) {
-    actions = `<button class="big-btn" onclick="colBuy(${Number(listing.id)})">Buy #${Number(listing.serial)} for ${Number(listing.price)}</button>`;
+    actions = `<button class="big-btn" onclick="colBuy(${Number(listing.id)})">Buy #${Number(listing.serial)} for ${Number(listing.price)}</button>
+      <button class="ghost-btn" onclick="closeDetail(); openTradeBuilder({ copyId: ${Number(listing.id)} })">🤝 Offer ${esc(listing.seller_name)} a trade instead</button>`;
   } else if (myCopyOf(id)) {
     actions = `<button class="big-btn" disabled>You own #${Number(myCopyOf(id).serial)}</button>`;
   } else if (left === 0) {
@@ -278,9 +331,12 @@ function openColDetail(id, copyId = null) {
     actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${ico("gem")}Claim for ${it.price}</button>`;
   }
 
-  const where = it.kind === "scarf" ? `${esc(it.league)} · ${esc(it.country)}` : esc(it.confederation);
+  const where = it.kind === "scarf" ? `${esc(it.league)} · ${esc(it.country)}`
+    : it.kind === "ball" ? `World Cup ${Number(it.year)} · ${esc(it.host)}`
+    : it.kind === "trophy" ? `${esc(it.group)} · ${esc(it.scope)}`
+    : esc(it.confederation);
   document.getElementById("detailBody").innerHTML = `
-    <div class="dt-hero col-hero r-${it.tier.toLowerCase()}" style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#8b5cff")}">${colArt(it)}</div>
+    <div class="dt-hero col-hero r-${it.tier.toLowerCase()}" style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#1f9d55")}">${colArt(it)}</div>
     <h2>${esc(it.name)}</h2>
     <p class="muted">${where}</p>
     <div class="rarity-big" style="--r:${RARITY[it.tier].color}">${it.tier}</div>
@@ -301,7 +357,7 @@ function openColDetail(id, copyId = null) {
 // ---------- ACTIONS ----------
 function needTelegram() {
   if (ONLINE) return false;
-  ask("Open in Telegram", "Claiming and trading scarves and flags works inside the Telegram app.", [{ type: "close" }]);
+  ask("Open in Telegram", "Claiming and trading collectibles works inside the Telegram app.", [{ type: "close" }]);
   return true;
 }
 

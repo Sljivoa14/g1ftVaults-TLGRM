@@ -11,37 +11,31 @@
   {"id": "aston-villa", "name": "Aston Villa", "country": "England", "league": "Premier League", "colors": ["#670E36", "#95BFE5"], "crest": "assets/crests/aston-villa.png", "tier": "Rare"},
   {"id": "west-ham", "name": "West Ham United", "country": "England", "league": "Premier League", "colors": ["#7A263A", "#1BB1E7"], "crest": "assets/crests/west-ham.png", "tier": "Rare"},
   {"id": "everton", "name": "Everton", "country": "England", "league": "Premier League", "colors": ["#003399", "#FFFFFF"], "crest": "assets/crests/everton.png", "tier": "Common"},
-
   {"id": "real-madrid", "name": "Real Madrid", "country": "Spain", "league": "La Liga", "colors": ["#FFFFFF", "#FEBE10", "#00529F"], "crest": "assets/crests/real-madrid.png", "tier": "Legendary"},
   {"id": "barcelona", "name": "FC Barcelona", "country": "Spain", "league": "La Liga", "colors": ["#004D98", "#A50044", "#EDBB00"], "crest": "assets/crests/barcelona.png", "tier": "Legendary"},
   {"id": "atletico-madrid", "name": "Atlético Madrid", "country": "Spain", "league": "La Liga", "colors": ["#CB3524", "#FFFFFF", "#272E61"], "crest": "assets/crests/atletico-madrid.png", "tier": "Epic"},
   {"id": "sevilla", "name": "Sevilla", "country": "Spain", "league": "La Liga", "colors": ["#FFFFFF", "#D81E05"], "crest": "assets/crests/sevilla.png", "tier": "Rare"},
   {"id": "valencia", "name": "Valencia", "country": "Spain", "league": "La Liga", "colors": ["#FFFFFF", "#000000", "#EE3524"], "crest": "assets/crests/valencia.png", "tier": "Rare"},
   {"id": "athletic-bilbao", "name": "Athletic Club", "country": "Spain", "league": "La Liga", "colors": ["#EE2523", "#FFFFFF", "#000000"], "crest": "assets/crests/athletic-bilbao.png", "tier": "Rare"},
-
   {"id": "juventus", "name": "Juventus", "country": "Italy", "league": "Serie A", "colors": ["#000000", "#FFFFFF"], "crest": "assets/crests/juventus.png", "tier": "Epic"},
   {"id": "ac-milan", "name": "AC Milan", "country": "Italy", "league": "Serie A", "colors": ["#FB090B", "#000000"], "crest": "assets/crests/ac-milan.png", "tier": "Epic"},
   {"id": "inter", "name": "Inter Milan", "country": "Italy", "league": "Serie A", "colors": ["#010E80", "#000000", "#B39129"], "crest": "assets/crests/inter.png", "tier": "Epic"},
   {"id": "napoli", "name": "Napoli", "country": "Italy", "league": "Serie A", "colors": ["#12A0D7", "#FFFFFF"], "crest": "assets/crests/napoli.png", "tier": "Rare"},
   {"id": "roma", "name": "AS Roma", "country": "Italy", "league": "Serie A", "colors": ["#8E1F2F", "#F0BC42"], "crest": "assets/crests/roma.png", "tier": "Rare"},
   {"id": "lazio", "name": "Lazio", "country": "Italy", "league": "Serie A", "colors": ["#87D8F7", "#FFFFFF", "#15366F"], "crest": "assets/crests/lazio.png", "tier": "Common"},
-
   {"id": "bayern", "name": "Bayern Munich", "country": "Germany", "league": "Bundesliga", "colors": ["#DC052D", "#FFFFFF", "#0066B2"], "crest": "assets/crests/bayern.png", "tier": "Legendary"},
   {"id": "dortmund", "name": "Borussia Dortmund", "country": "Germany", "league": "Bundesliga", "colors": ["#FDE100", "#000000"], "crest": "assets/crests/dortmund.png", "tier": "Epic"},
   {"id": "leverkusen", "name": "Bayer Leverkusen", "country": "Germany", "league": "Bundesliga", "colors": ["#E32221", "#000000"], "crest": "assets/crests/leverkusen.png", "tier": "Rare"},
   {"id": "rb-leipzig", "name": "RB Leipzig", "country": "Germany", "league": "Bundesliga", "colors": ["#FFFFFF", "#DD0741", "#001F47"], "crest": "assets/crests/rb-leipzig.png", "tier": "Common"},
   {"id": "schalke", "name": "Schalke 04", "country": "Germany", "league": "Bundesliga", "colors": ["#004D9D", "#FFFFFF"], "crest": "assets/crests/schalke.png", "tier": "Common"},
-
   {"id": "psg", "name": "Paris Saint-Germain", "country": "France", "league": "Ligue 1", "colors": ["#004170", "#DA291C", "#FFFFFF"], "crest": "assets/crests/psg.png", "tier": "Epic"},
   {"id": "marseille", "name": "Olympique de Marseille", "country": "France", "league": "Ligue 1", "colors": ["#FFFFFF", "#2FAEE0"], "crest": "assets/crests/marseille.png", "tier": "Rare"},
   {"id": "lyon", "name": "Olympique Lyonnais", "country": "France", "league": "Ligue 1", "colors": ["#FFFFFF", "#DA0812", "#14387F"], "crest": "assets/crests/lyon.png", "tier": "Rare"},
   {"id": "monaco", "name": "AS Monaco", "country": "Monaco", "league": "Ligue 1", "colors": ["#E7172B", "#FFFFFF"], "crest": "assets/crests/monaco.png", "tier": "Common"},
-
   {"id": "benfica", "name": "Benfica", "country": "Portugal", "league": "Liga Portugal", "colors": ["#E83030", "#FFFFFF"], "crest": "assets/crests/benfica.png", "tier": "Rare"},
   {"id": "porto", "name": "FC Porto", "country": "Portugal", "league": "Liga Portugal", "colors": ["#003893", "#FFFFFF"], "crest": "assets/crests/porto.png", "tier": "Rare"},
   {"id": "ajax", "name": "Ajax", "country": "Netherlands", "league": "Eredivisie", "colors": ["#FFFFFF", "#D2122E"], "crest": "assets/crests/ajax.png", "tier": "Rare"},
   {"id": "psv", "name": "PSV Eindhoven", "country": "Netherlands", "league": "Eredivisie", "colors": ["#ED1C24", "#FFFFFF"], "crest": "assets/crests/psv.png", "tier": "Common"},
-
   {"id": "fk-sarajevo", "name": "FK Sarajevo", "country": "Bosnia and Herzegovina", "league": "Bosnian Premier League", "region": "Balkans", "colors": ["#7B1C2E", "#FFFFFF"], "crest": "assets/crests/fk-sarajevo.png", "tier": "Rare"},
   {"id": "zeljeznicar", "name": "FK Željezničar", "country": "Bosnia and Herzegovina", "league": "Bosnian Premier League", "region": "Balkans", "colors": ["#003DA5", "#FFFFFF"], "crest": "assets/crests/zeljeznicar.png", "tier": "Rare"},
   {"id": "borac-banja-luka", "name": "FK Borac Banja Luka", "country": "Bosnia and Herzegovina", "league": "Bosnian Premier League", "region": "Balkans", "colors": ["#D2232A", "#1D3C8F", "#FFFFFF"], "crest": "assets/crests/borac-banja-luka.png", "tier": "Common"},
@@ -50,7 +44,6 @@
   {"id": "partizan", "name": "Partizan", "country": "Serbia", "league": "Serbian SuperLiga", "region": "Balkans", "colors": ["#000000", "#FFFFFF"], "crest": "assets/crests/partizan.png", "tier": "Rare"},
   {"id": "dinamo-zagreb", "name": "Dinamo Zagreb", "country": "Croatia", "league": "Croatian HNL", "region": "Balkans", "colors": ["#0055A4", "#FFFFFF"], "crest": "assets/crests/dinamo-zagreb.png", "tier": "Rare"},
   {"id": "hajduk-split", "name": "Hajduk Split", "country": "Croatia", "league": "Croatian HNL", "region": "Balkans", "colors": ["#FFFFFF", "#0B3B8C", "#E30613"], "crest": "assets/crests/hajduk-split.png", "tier": "Rare"},
-
   {"id": "boca-juniors", "name": "Boca Juniors", "country": "Argentina", "league": "Argentine Primera", "region": "South America", "colors": ["#0033A0", "#FFD100"], "crest": "assets/crests/boca-juniors.png", "tier": "Epic"},
   {"id": "river-plate", "name": "River Plate", "country": "Argentina", "league": "Argentine Primera", "region": "South America", "colors": ["#FFFFFF", "#E2001A"], "crest": "assets/crests/river-plate.png", "tier": "Epic"},
   {"id": "flamengo", "name": "Flamengo", "country": "Brazil", "league": "Brasileirão", "region": "South America", "colors": ["#C3281E", "#000000"], "crest": "assets/crests/flamengo.png", "tier": "Epic"},
@@ -58,21 +51,18 @@
   {"id": "corinthians", "name": "Corinthians", "country": "Brazil", "league": "Brasileirão", "region": "South America", "colors": ["#000000", "#FFFFFF"], "crest": "assets/crests/corinthians.png", "tier": "Rare"},
   {"id": "santos", "name": "Santos", "country": "Brazil", "league": "Brasileirão", "region": "South America", "colors": ["#FFFFFF", "#000000"], "crest": "assets/crests/santos.png", "tier": "Rare"},
   {"id": "penarol", "name": "Peñarol", "country": "Uruguay", "league": "Uruguayan Primera", "region": "South America", "colors": ["#FDD100", "#000000"], "crest": "assets/crests/penarol.png", "tier": "Rare"},
-
   {"id": "inter-miami", "name": "Inter Miami", "country": "United States", "league": "MLS", "colors": ["#F7B5CD", "#231F20"], "crest": "assets/crests/inter-miami.png", "tier": "Rare"},
   {"id": "la-galaxy", "name": "LA Galaxy", "country": "United States", "league": "MLS", "colors": ["#00245D", "#FFD200", "#FFFFFF"], "crest": "assets/crests/la-galaxy.png", "tier": "Rare"},
   {"id": "lafc", "name": "Los Angeles FC", "country": "United States", "league": "MLS", "colors": ["#000000", "#C39E6D"], "crest": "assets/crests/lafc.png", "tier": "Common"},
   {"id": "seattle-sounders", "name": "Seattle Sounders", "country": "United States", "league": "MLS", "colors": ["#5D9741", "#236192"], "crest": "assets/crests/seattle-sounders.png", "tier": "Common"},
-
   {"id": "al-nassr", "name": "Al-Nassr", "country": "Saudi Arabia", "league": "Saudi Pro League", "colors": ["#FCE300", "#1C3F94"], "crest": "assets/crests/al-nassr.png", "tier": "Epic"},
   {"id": "al-hilal", "name": "Al-Hilal", "country": "Saudi Arabia", "league": "Saudi Pro League", "colors": ["#0F4FA8", "#FFFFFF"], "crest": "assets/crests/al-hilal.png", "tier": "Epic"},
   {"id": "al-ittihad", "name": "Al-Ittihad", "country": "Saudi Arabia", "league": "Saudi Pro League", "colors": ["#FDE100", "#000000"], "crest": "assets/crests/al-ittihad.png", "tier": "Rare"},
   {"id": "al-ahli", "name": "Al-Ahli", "country": "Saudi Arabia", "league": "Saudi Pro League", "colors": ["#00753A", "#FFFFFF"], "crest": "assets/crests/al-ahli.png", "tier": "Common"},
-
   {"id": "urawa-reds", "name": "Urawa Red Diamonds", "country": "Japan", "league": "J-League", "colors": ["#E6002D", "#000000", "#FFFFFF"], "crest": "assets/crests/urawa-reds.png", "tier": "Rare"},
   {"id": "kashima-antlers", "name": "Kashima Antlers", "country": "Japan", "league": "J-League", "colors": ["#B71F2E", "#14213D"], "crest": "assets/crests/kashima-antlers.png", "tier": "Common"},
   {"id": "yokohama-f-marinos", "name": "Yokohama F. Marinos", "country": "Japan", "league": "J-League", "colors": ["#0A2D8C", "#FFFFFF", "#E60012"], "crest": "assets/crests/yokohama-f-marinos.png", "tier": "Common"},
-
-  {"id": "sarajevo-derby-2026", "name": "Sarajevo Derby", "country": "Bosnia and Herzegovina", "league": "Limited drop", "colors": ["#7B1C2E", "#003DA5", "#FFFFFF"], "crest": "assets/crests/sarajevo-derby-2026.png", "tier": "Epic", "max_supply": 100, "drop": {"from": "2026-12-21T00:00:00Z", "until": "2027-01-04T00:00:00Z"}}
+  {"id": "sarajevo-derby-2026", "name": "Sarajevo Derby", "country": "Bosnia and Herzegovina", "league": "Limited drop", "colors": ["#7B1C2E", "#003DA5", "#FFFFFF"], "crest": "assets/crests/sarajevo-derby-2026.png", "tier": "Epic", "max_supply": 100, "drop": {"from": "2026-12-21T00:00:00Z", "until": "2027-01-04T00:00:00Z"}},
+  {"id": "boxing-day-2026", "name": "Boxing Day 2026", "country": "England", "league": "Limited drop", "colors": ["#C8102E", "#FFFFFF", "#00843D"], "crest": "assets/crests/boxing-day-2026.png", "tier": "Rare", "max_supply": 300, "drop": {"from": "2026-12-24T00:00:00Z", "until": "2026-12-29T00:00:00Z"}}
  ]
 }

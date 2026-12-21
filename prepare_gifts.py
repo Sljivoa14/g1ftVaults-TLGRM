@@ -1,9 +1,9 @@
 """
-GiftVault image prep: cuts the background off your AI images and makes
+FV Gifts image prep: cuts the background off your AI images and makes
 small transparent WebP files the app can float.
 
-Folder layout (all inside your giftvault folder):
-    gifts_raw/   <- your original images: panda.jpg, fox.jpg, ...
+Folder layout (all inside your project folder):
+    gifts_raw/   <- your original images: moneybag.jpg, rosecup.jpg, ...
     gifts/       <- the cut-out .webp files appear here
 
 Run it by pressing the play button, or:

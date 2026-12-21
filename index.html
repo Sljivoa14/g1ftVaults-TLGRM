@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>GiftVault</title>
+  <title>FV Gifts – FootyGifts Vault</title>
+  <meta name="description" content="FV Gifts (FootyGifts Vault): collect and trade football scarves, flags, trophies and World Cup balls.">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,23 +13,21 @@
 <body>
 
   <header>
-        <h1><img class="gv-logo" src="logo.svg" alt="GiftVault"></h1>
+        <h1 class="brand" title="FootyGifts Vault"><img class="brand-ball" src="logo.svg" alt=""><span class="brand-text"><span><span class="brand-fv">FV</span> Gifts</span><small>FootyGifts Vault</small></span></h1>
     <div class="balance"><span data-ico="gem"></span><span id="balanceVal">0.0</span></div>
   </header>
 
   <!-- ========== MARKET ========== -->
   <section class="view active" id="view-market">
     <div class="featured" id="featured"></div>
-    <input class="search" id="search" placeholder="Search gifts...">
+    <input class="search" id="search" placeholder="Search clubs, nations, trophies...">
 
     <div class="chips">
-      <button class="chip active" data-tab="all"><span data-ico="paw"></span>Animals</button>
+      <button class="chip active" data-tab="scarves"><span data-ico="scarf"></span>Scarves</button>
+      <button class="chip" data-tab="flags"><span data-ico="flag"></span>Flags</button>
+      <button class="chip" data-tab="trophies"><span data-ico="trophy"></span>Trophies</button>
       <button class="chip" data-tab="special"><span data-ico="star"></span>Special</button>
       <button class="chip" data-tab="community"><span data-ico="users"></span>Community</button>
-      <button class="chip" data-tab="scarves"><span data-ico="scarf"></span>Scarves</button>
-      <button class="chip" data-tab="flags"><span data-ico="flag"></span>Flags</button>
-      <button class="chip locked"><span data-ico="lock"></span>Fruits</button>
-      <button class="chip locked"><span data-ico="lock"></span>Cali Chill</button>
       <button class="chip" data-tab="fav"><span data-ico="heart"></span>Favorites</button>
       
     </div>
@@ -91,6 +91,7 @@
   </nav>
 
   <script src="collectibles.js"></script>
+  <script src="trades.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

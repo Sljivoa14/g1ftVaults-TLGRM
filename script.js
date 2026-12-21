@@ -90,10 +90,10 @@ const ICON = {
   gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M12 7v13"/><path d="M12 7C9 7 7 6 7 4.5S9.5 2.5 11 4l1 3Z"/><path d="M12 7c3 0 5-1 5-2.5S14.5 2.5 13 4l-1 3Z"/>',
   wallet: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7l12-3v3"/><path d="M17 14h2"/>',
   reset:  '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
-  paw: '<circle cx="6" cy="11" r="2"/><circle cx="10" cy="6.5" r="2"/><circle cx="14" cy="6.5" r="2"/><circle cx="18" cy="11" r="2"/><path d="M12 12c-3 0-5 3-5 5.5 0 1.6 1.4 2.5 3 2.5 1 0 1.3-.4 2-.4s1 .4 2 .4c1.6 0 3-.9 3-2.5C17 15 15 12 12 12Z"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4Z"/>',
   scarf: '<path d="M7 3h10v7l-3 3v8l-2-1.5L10 21v-8L7 10Z"/><path d="M7 7h10"/>',
   plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
@@ -106,8 +106,8 @@ const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + '</sv
 const OUT = 'stroke="#0b0b14" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 
 const ART_GENERIC = `
-  <rect x="18" y="44" width="64" height="42" rx="6" fill="#ff5fa8" ${OUT}/>
-  <rect x="12" y="32" width="76" height="16" rx="5" fill="#ff8ac4" ${OUT}/>
+  <rect x="18" y="44" width="64" height="42" rx="6" fill="#f2c14e" ${OUT}/>
+  <rect x="12" y="32" width="76" height="16" rx="5" fill="#ffe08a" ${OUT}/>
   <rect x="44" y="32" width="12" height="54" fill="#ffd23f" ${OUT}/>
   <path d="M50 32 Q30 6 30 22 Q30 32 50 32 Z" fill="#ffd23f" ${OUT}/>
   <path d="M50 32 Q70 6 70 22 Q70 32 50 32 Z" fill="#ffd23f" ${OUT}/>`;
@@ -122,48 +122,16 @@ const art = g =>
 
 // ---------- FAKE DATABASE ----------
 const CATALOG = [
-  { id: 1,  img: "panda",    name: "Panda",    price: 120, serial: "#1042", color: "#ff8fc4", category: "animals" },
-  { id: 2,  img: "fox",      name: "Fox",      price: 85,  serial: "#0077", color: "#ff8a3d", category: "animals" },
-  { id: 3,  img: "frog",     name: "Frog",     price: 40,  serial: "#5521", color: "#8be04e", category: "animals" },
-  { id: 4,  img: "bunny",    name: "Bunny",    price: 55,  serial: "#3310", color: "#b79cff", category: "animals" },
-  { id: 5,  img: "cat",      name: "Cat",      price: 62,  serial: "#8890", color: "#6fd9a0", category: "animals" },
-  { id: 6,  img: "bear",     name: "Bear",     price: 70,  serial: "#0412", color: "#ffc233", category: "animals" },
-  { id: 7,  img: "monkey",   name: "Monkey",   price: 150, serial: "#2210", color: "#5be3a8", category: "animals" },
-  { id: 8,  img: "tiger",    name: "Tiger",    price: 210, serial: "#6034", color: "#ff7a7a", category: "animals" },
-  { id: 9,  img: "dog",      name: "Dog",      price: 48,  serial: "#7781", color: "#ff9a6b", category: "animals" },
-  { id: 10, img: "wolf",     name: "Wolf",     price: 130, serial: "#0951", color: "#ffe14d", category: "animals" },
-  { id: 11, img: "eagle",    name: "Eagle",    price: 260, serial: "#4406", color: "#8fa0ff", category: "animals" },
-  { id: 12, img: "elephant", name: "Elephant", price: 175, serial: "#3028", color: "#d68cff", category: "animals" },
-  { id: 13, img: "horse",    name: "Horse",    price: 95,  serial: "#1859", color: "#a8e04d", category: "animals" },
-  { id: 14, img: "giraffe",  name: "Giraffe",  price: 88,  serial: "#9313", color: "#4dd0ee", category: "animals" },
-  { id: 15, img: "lion",    name: "Lion",    price: 190, serial: "#2764", color: "#ffb347", category: "animals" },
-  { id: 16, img: "pinguin", name: "Penguin", price: 65,  serial: "#5390", color: "#6be0e8", category: "animals" },
-  { id: 17, img: "owl",     name: "Owl",     price: 110, serial: "#8127", color: "#7ee0b5", category: "animals" },
-  { id: 18, img: "zebra",   name: "Zebra",   price: 78,  serial: "#4845", color: "#9fb4ff", category: "animals" },
-  { id: 19, img: "rhino",   name: "Rhino",   price: 160, serial: "#1136", color: "#ff8fd0", category: "animals" },
-  { id: 20, img: "hippo",   name: "Hippo",   price: 92,  serial: "#6679", color: "#c9a8ff", category: "animals" },
-  { id: 21, img: "koala", name: "Koala", price: 105, serial: "#3471", color: "#9fd0ff", category: "animals" },
-  { id: 22, img: "sloth", name: "Sloth", price: 58, serial: "#7015", color: "#c9a47a", category: "animals" },
-  { id: 23, img: "racoon", name: "Raccoon", price: 72, serial: "#2589", color: "#a3adb8", category: "animals" },
-  { id: 24, img: "deer", name: "Deer", price: 98, serial: "#6203", color: "#e0b07a", category: "animals" },
-  { id: 25, img: "shark", name: "Shark", price: 140, serial: "#9954", color: "#6fb0e0", category: "animals" },
-  { id: 26, img: "crocodile", name: "Crocodile", price: 150, serial: "#4332", color: "#6fcf6f", category: "animals" },
-  { id: 27, img: "flamingo", name: "Flamingo", price: 118, serial: "#1198", color: "#ff8fb8", category: "animals" },
-  { id: 28, img: "parrot", name: "Parrot", price: 135, serial: "#5607", color: "#ff6b6b", category: "animals" },
-  { id: 29, img: "hedgehog", name: "Hedgehog", price: 52, serial: "#8820", color: "#b08a6a", category: "animals" },
-  { id: 30, img: "otter", name: "Otter", price: 76, serial: "#3944", color: "#9a6b45", category: "animals" },
-  { id: 31, img: "camel", name: "Camel", price: 85, serial: "#7261", color: "#e0b070", category: "animals" },
-  { id: 32, img: "pig", name: "Pig", price: 45, serial: "#5088", color: "#ff9fbd", category: "animals" },
   { id: 33, img: "moneybag",  name: "Money Bag",    price: 300, serial: "#0001", color: "#ffd23f", category: "special" },
   { id: 34, img: "starcat",   name: "Star Cat",     price: 450, serial: "#0002", color: "#ffb02e", category: "special" },
   { id: 35, img: "gator",     name: "Gator",        price: 380, serial: "#0003", color: "#5fd86a", category: "special" },
   { id: 36, img: "pixelpup",  name: "Pixel Pup",    price: 350, serial: "#0004", color: "#7fc8ff", category: "special" },
   { id: 37, img: "rosecup",   name: "Rose Cup",     price: 280, serial: "#0005", color: "#ff6fae", category: "special" },
   { id: 38, img: "purplecup", name: "Purple Cup",   price: 290, serial: "#0006", color: "#8b3dff", category: "special" },
-  { id: 39, img: "sneaker",   name: "Drip Sneaker", price: 260, serial: "#0007", color: "#ff4fa3", category: "special" }
+  { id: 39, img: "sneaker",   name: "Drip Sneaker", price: 260, serial: "#0007", color: "#f2c14e", category: "special" }
 ];
 
-const START_OWNED = [1, 7];   // panda + monkey start in your inventory
+const START_OWNED = [33, 37];   // Money Bag + Rose Cup start in your demo inventory
 
 const fresh = list => list.map(g => ({ ...g, upgraded: false, rarity: null }));
 
@@ -176,10 +144,10 @@ const round1 = n => Math.round(n * 10) / 10;
 const rar = t => (RARITY[t] ? t : "Common");
 const tierOf = g => rar(g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common"));
 // only plain hex colors go into style attributes
-const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#8b5cff");
+const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#1f9d55");
 // Two ways to sell:
 //  - List: other players buy it at your price, you get 95%. Any gift.
-//  - Quick sell: GiftVault buys it at its value minus 5%. Official gifts only.
+//  - Quick sell: FV Gifts buys it at its value minus 5%. Official gifts only.
 const quickSellable = g => g.category !== "community";
 const isListed = g => g.listed_price != null;
 const afterFee = p => round1(p * (1 - SELL_FEE));
@@ -211,7 +179,7 @@ function ask(title, message, buttons, cb) {
 // Online, balance and gifts come only from the server and are never stored on the
 // device, so stale or demo numbers can't show up as real ones.
 // Demo mode keeps its own save. Favorites have their own key in both modes.
-const SAVE_KEY = "gv_demo_v6"; // demo save; bump this to reset old demo saves
+const SAVE_KEY = "gv_demo_v7"; // demo save; bump this to reset old demo saves
 const FAV_KEY = "gv_favs";
 
 function loadFavs() {
@@ -255,7 +223,7 @@ function save() {
 }
 
 let state = load();
-let tab = "all";
+let tab = "scarves";
 let sort = "default";
 let query = "";
 let upgradeId = null;
@@ -301,22 +269,23 @@ function renderMarket(animate = false) {
   // scarves and flags have their own market (collectibles.js)
   if (tab === "scarves") return renderColMarket("scarf");
   if (tab === "flags") return renderColMarket("flag");
+  if (tab === "trophies") return renderColMarket("trophy");
 
   let list = state.market.filter(g => g.name.toLowerCase().includes(query.toLowerCase()));
 
   if (tab === "fav") list = list.filter(g => state.favorites.includes(g.id));
   if (sort === "low")  list.sort((a, b) => a.price - b.price);
   if (sort === "high") list.sort((a, b) => b.price - a.price);
-  if (tab === "all")     list = list.filter(g => g.category === "animals");
   if (tab === "special") list = list.filter(g => g.category === "special");
   if (tab === "community") list = list.filter(g => g.category === "community");
 
-  if (list.length === 0) {
+  const balls = tab === "special" ? colMarketHTML("ball") : "";
+  if (list.length === 0 && !balls) {
     grid.innerHTML = `<div class="empty">Nothing here yet</div>`;
     return;
   }
 
-  grid.innerHTML = list.map((g, i) => cardHTML(g, `
+  grid.innerHTML = balls + (balls && list.length ? colHead("✨ Special gifts") : "") + list.map((g, i) => cardHTML(g, `
     <button class="price" onclick="buy(${Number(g.id)})">${ico("gem")}${g.price}</button>
     <button class="heart ${state.favorites.includes(g.id) ? "on" : ""}" onclick="toggleFav(${Number(g.id)})">${ico("heart")}</button>
   `, i, animate)).join("");
@@ -336,7 +305,7 @@ function renderInventory(animate = false) {
 
   const collection = colInventoryHTML();   // scarves and flags you own
   if (state.inventory.length === 0 && !collection) {
-    invGrid.innerHTML = `<div class="empty">Your inventory is empty.<br>Buy a gift on the Market.</div>`;
+    invGrid.innerHTML = `<div class="empty">Your collection is empty.<br>Claim a scarf, flag, trophy or ball on the Market.</div>`;
     return;
   }
 
@@ -408,12 +377,12 @@ function renderProfile() {
 
     <div class="stats">
       <div class="panel stat"><b>${ico("gem")}${num(state.balance.toFixed(1))}</b><span>Balance</span></div>
-      <div class="panel stat"><b>${num(state.inventory.length)}</b><span>Gifts owned</span></div>
+      <div class="panel stat"><b>${num(state.inventory.length + myCopies().length)}</b><span>Items owned</span></div>
       <div class="panel stat"><b>${state.favorites.length}</b><span>Favorites</span></div>
       <div class="panel stat"><b>${ico("gem")}${num(total.toFixed(1))}</b><span>Portfolio value</span></div>
     </div>
 
-    ${ready ? colProfileHTML() : ""}
+    ${ready ? colProfileHTML() + tradesPanelHTML() : ""}
 
     <button class="ghost-btn" disabled>${ico("wallet")}Connect wallet (coming soon)</button>
     ${ONLINE ? "" : `<button class="ghost-btn danger" onclick="resetDemo()">${ico("reset")}Reset demo data</button>`}
@@ -455,6 +424,7 @@ function updateBalance() {
 }
 
 function renderAll() {
+  updateTradeDot();
   renderMarket();
   renderInventory();
   renderUpgrade();
@@ -526,7 +496,7 @@ function buy(id) {
     });
 }
 
-// quick sell: GiftVault buys it right away at its value minus 5%
+// quick sell: FV Gifts buys it right away at its value minus 5%
 function sell(id) {
   const g = state.inventory.find(x => x.id === id);
   if (!g) return;
@@ -539,7 +509,7 @@ function sell(id) {
   const get = round1(g.price - fee);
 
   ask("Quick sell " + g.name,
-    "GiftVault buys it now.\nValue: " + g.price + " TON\nFee (5%): " + fee + " TON\nYou get: " + get + " TON\n\nListing it can get you more.",
+    "FV Gifts buys it now.\nValue: " + g.price + " TON\nFee (5%): " + fee + " TON\nYou get: " + get + " TON\n\nListing it can get you more.",
     [{ id: "sell", type: "default", text: "Sell now" }, { type: "cancel" }],
     btn => {
       if (btn !== "sell") return;
@@ -746,7 +716,7 @@ function openDetail(id) {
       ${listed ? `<button class="ghost-btn" onclick="unlistGift(${gid})">Cancel listing</button>` : ""}
     </div>
     ${!listed && quickSellable(g)
-      ? `<button class="ghost-btn" onclick="detailAction(${gid}, true)">Quick sell to GiftVault for ${afterFee(g.price)}</button>`
+      ? `<button class="ghost-btn" onclick="detailAction(${gid}, true)">Quick sell to FV Gifts for ${afterFee(g.price)}</button>`
       : ""}`
     : `<button class="big-btn" onclick="detailAction(${gid}, false)">Buy for ${g.price}</button>`;
 
@@ -837,7 +807,7 @@ function closeCreator() {
 function confetti() {
   const wrap = document.createElement("div");
   wrap.className = "confetti";
-  const colors = ["#ff4fa3", "#3df2ff", "#8b5cff", "#ffd23f", "#5dffb8", "#ffffff"];
+  const colors = ["#f2c14e", "#8ff0b4", "#1f9d55", "#ffd23f", "#5dffb8", "#ffffff"];
   for (let i = 0; i < 40; i++) {
     const p = document.createElement("i");
     const angle = Math.random() * Math.PI - Math.PI;   // upward fan

@@ -1,5 +1,5 @@
 """
-Sync the collectibles in data/*.json into the database.
+Sync the collectibles in data/*.json (clubs, nations, trophies, balls, sets) into the database.
 
     python tools/sync_collectibles.py
 
@@ -49,6 +49,16 @@ for c in load("clubs.json")["clubs"]:
     items.append(c)
 for n in load("nations.json")["nations"]:
     items.append(dict(n, kind="flag"))
+IMG = re.compile(r"^assets/(trophies|balls)/[a-z0-9-]+\.(png|webp|svg)$")
+for t in load("trophies.json")["trophies"]:
+    items.append(dict(t, kind="trophy"))
+for b in load("balls.json")["balls"]:
+    if not isinstance(b.get("year"), int) or not b.get("host"):
+        errors.append(f"{b.get('id')}: a ball needs a year (number) and a host country")
+    items.append(dict(b, kind="ball"))
+for it in items:
+    if it["kind"] in ("trophy", "ball") and not IMG.match(it.get("image", "")):
+        errors.append(f"{it.get('id')}: image must look like assets/{'trophies' if it['kind'] == 'trophy' else 'balls'}/<name>.png")
 
 seen = set()
 for it in items:
@@ -70,6 +80,10 @@ for it in items:
         errors.append(f"{i}: drop.from must be before drop.until")
 
 def matches(it, rule):
+    # limited-drop items only join a set when listed by id, so sets stay completable
+    if it.get("from") or it.get("until"):
+        if it["id"] not in rule.get("ids", []):
+            return False
     for k, v in rule.items():
         if k == "ids":
             if it["id"] not in v:
@@ -131,8 +145,8 @@ os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", encoding="utf-8") as f:
     f.write(sql)
 
-scarves = sum(1 for it in items if it["kind"] == "scarf")
-print(f"OK: {scarves} scarves, {len(items) - scarves} flags, {len(sets)} sets")
+count = lambda k: sum(1 for it in items if it["kind"] == k)
+print(f"OK: {count('scarf')} scarves, {count('flag')} flags, {count('trophy')} trophies, {count('ball')} balls, {len(sets)} sets")
 for s in sets:
     print(f"  {s['badge']} {s['name']}: {len(s['items'])} items")
 print(f"Wrote {os.path.relpath(out, ROOT)}")

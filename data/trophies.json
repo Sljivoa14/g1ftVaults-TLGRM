@@ -1,0 +1,20 @@
+{
+ "_about": "Trophies. Images are NOT drawn by the app: put each one in assets/trophies/<id>.png (square, transparent background). Until a file is there a neutral placeholder is shown. Fields: id, name, group (market section and set rules), scope, tier, optional max_supply / price (otherwise the tier defaults), optional image (a different file), optional drop {from, until} in UTC. Run tools/sync_collectibles.py after editing.",
+ "trophies": [
+  {"id": "trophy-world-cup", "name": "FIFA World Cup", "group": "International", "tier": "Legendary", "image": "assets/trophies/trophy-world-cup.png", "scope": "World", "max_supply": 10, "price": 600},
+  {"id": "trophy-euro", "name": "UEFA Euro", "group": "International", "tier": "Epic", "image": "assets/trophies/trophy-euro.png", "scope": "Europe", "max_supply": 100},
+  {"id": "trophy-copa-america", "name": "Copa América", "group": "International", "tier": "Epic", "image": "assets/trophies/trophy-copa-america.png", "scope": "South America", "max_supply": 100},
+  {"id": "trophy-afcon", "name": "Africa Cup of Nations", "group": "International", "tier": "Rare", "image": "assets/trophies/trophy-afcon.png", "scope": "Africa", "max_supply": 300},
+  {"id": "trophy-asian-cup", "name": "AFC Asian Cup", "group": "International", "tier": "Rare", "image": "assets/trophies/trophy-asian-cup.png", "scope": "Asia", "max_supply": 300},
+  {"id": "trophy-champions-league", "name": "UEFA Champions League", "group": "Club competitions", "tier": "Legendary", "image": "assets/trophies/trophy-champions-league.png", "scope": "Europe", "max_supply": 25, "price": 450},
+  {"id": "trophy-europa-league", "name": "UEFA Europa League", "group": "Club competitions", "tier": "Rare", "image": "assets/trophies/trophy-europa-league.png", "scope": "Europe", "max_supply": 300},
+  {"id": "trophy-copa-libertadores", "name": "Copa Libertadores", "group": "Club competitions", "tier": "Epic", "image": "assets/trophies/trophy-copa-libertadores.png", "scope": "South America", "max_supply": 150},
+  {"id": "trophy-club-world-cup", "name": "FIFA Club World Cup", "group": "Club competitions", "tier": "Epic", "image": "assets/trophies/trophy-club-world-cup.png", "scope": "World", "max_supply": 150},
+  {"id": "trophy-premier-league", "name": "Premier League", "group": "League titles", "tier": "Epic", "image": "assets/trophies/trophy-premier-league.png", "scope": "England"},
+  {"id": "trophy-la-liga", "name": "La Liga", "group": "League titles", "tier": "Rare", "image": "assets/trophies/trophy-la-liga.png", "scope": "Spain"},
+  {"id": "trophy-serie-a", "name": "Serie A", "group": "League titles", "tier": "Rare", "image": "assets/trophies/trophy-serie-a.png", "scope": "Italy"},
+  {"id": "trophy-bundesliga", "name": "Bundesliga", "group": "League titles", "tier": "Rare", "image": "assets/trophies/trophy-bundesliga.png", "scope": "Germany"},
+  {"id": "trophy-ligue-1", "name": "Ligue 1", "group": "League titles", "tier": "Rare", "image": "assets/trophies/trophy-ligue-1.png", "scope": "France"},
+  {"id": "trophy-ucl-final-2027", "name": "Champions League Final 2027", "group": "Limited drop", "scope": "Europe", "tier": "Legendary", "max_supply": 30, "price": 450, "image": "assets/trophies/trophy-champions-league.png", "drop": {"from": "2027-05-24T00:00:00Z", "until": "2027-06-08T00:00:00Z"}}
+ ]
+}
