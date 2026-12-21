@@ -1,1482 +1,1482 @@
 {
- "_about": "All 211 FIFA member nations. Flags: flag-icons (MIT, see assets/flags/LICENSE). Tiers: World Cup winners Legendary; never-won finalists and 2026 hosts Epic; other UEFA and CONMEBOL Rare; the rest Common. Edit freely, then run tools/sync_collectibles.py.",
+ "_about": "All 211 FIFA member nations, shown by their football emblem (assets/emblems/<code>.webp). The flag (flag-icons, MIT, see assets/flags/LICENSE) only shows if the emblem picture is missing. Always free and swap only: emblems are trademarks. Tiers: World Cup winners Legendary; never-won finalists and 2026 hosts Epic; other UEFA and CONMEBOL Rare; the rest Common. Edit freely, then run tools/sync_collectibles.py.",
  "nations": [
   {
    "id": "flag-af",
    "name": "Afghanistan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/af.svg"
+   "emblem": "assets/emblems/af.webp", "flag": "assets/flags/af.svg"
   },
   {
    "id": "flag-au",
    "name": "Australia",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/au.svg"
+   "emblem": "assets/emblems/au.webp", "flag": "assets/flags/au.svg"
   },
   {
    "id": "flag-bh",
    "name": "Bahrain",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/bh.svg"
+   "emblem": "assets/emblems/bh.webp", "flag": "assets/flags/bh.svg"
   },
   {
    "id": "flag-bd",
    "name": "Bangladesh",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/bd.svg"
+   "emblem": "assets/emblems/bd.webp", "flag": "assets/flags/bd.svg"
   },
   {
    "id": "flag-bt",
    "name": "Bhutan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/bt.svg"
+   "emblem": "assets/emblems/bt.webp", "flag": "assets/flags/bt.svg"
   },
   {
    "id": "flag-bn",
    "name": "Brunei",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/bn.svg"
+   "emblem": "assets/emblems/bn.webp", "flag": "assets/flags/bn.svg"
   },
   {
    "id": "flag-kh",
    "name": "Cambodia",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/kh.svg"
+   "emblem": "assets/emblems/kh.webp", "flag": "assets/flags/kh.svg"
   },
   {
    "id": "flag-cn",
    "name": "China",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/cn.svg"
+   "emblem": "assets/emblems/cn.webp", "flag": "assets/flags/cn.svg"
   },
   {
    "id": "flag-tw",
    "name": "Chinese Taipei",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/tw.svg"
+   "emblem": "assets/emblems/tw.webp", "flag": "assets/flags/tw.svg"
   },
   {
    "id": "flag-gu",
    "name": "Guam",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/gu.svg"
+   "emblem": "assets/emblems/gu.webp", "flag": "assets/flags/gu.svg"
   },
   {
    "id": "flag-hk",
    "name": "Hong Kong",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/hk.svg"
+   "emblem": "assets/emblems/hk.webp", "flag": "assets/flags/hk.svg"
   },
   {
    "id": "flag-in",
    "name": "India",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/in.svg"
+   "emblem": "assets/emblems/in.webp", "flag": "assets/flags/in.svg"
   },
   {
    "id": "flag-id",
    "name": "Indonesia",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/id.svg"
+   "emblem": "assets/emblems/id.webp", "flag": "assets/flags/id.svg"
   },
   {
    "id": "flag-ir",
    "name": "Iran",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/ir.svg"
+   "emblem": "assets/emblems/ir.webp", "flag": "assets/flags/ir.svg"
   },
   {
    "id": "flag-iq",
    "name": "Iraq",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/iq.svg"
+   "emblem": "assets/emblems/iq.webp", "flag": "assets/flags/iq.svg"
   },
   {
    "id": "flag-jp",
    "name": "Japan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/jp.svg"
+   "emblem": "assets/emblems/jp.webp", "flag": "assets/flags/jp.svg"
   },
   {
    "id": "flag-jo",
    "name": "Jordan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/jo.svg"
+   "emblem": "assets/emblems/jo.webp", "flag": "assets/flags/jo.svg"
   },
   {
    "id": "flag-kw",
    "name": "Kuwait",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/kw.svg"
+   "emblem": "assets/emblems/kw.webp", "flag": "assets/flags/kw.svg"
   },
   {
    "id": "flag-kg",
    "name": "Kyrgyzstan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/kg.svg"
+   "emblem": "assets/emblems/kg.webp", "flag": "assets/flags/kg.svg"
   },
   {
    "id": "flag-la",
    "name": "Laos",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/la.svg"
+   "emblem": "assets/emblems/la.webp", "flag": "assets/flags/la.svg"
   },
   {
    "id": "flag-lb",
    "name": "Lebanon",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/lb.svg"
+   "emblem": "assets/emblems/lb.webp", "flag": "assets/flags/lb.svg"
   },
   {
    "id": "flag-mo",
    "name": "Macau",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/mo.svg"
+   "emblem": "assets/emblems/mo.webp", "flag": "assets/flags/mo.svg"
   },
   {
    "id": "flag-my",
    "name": "Malaysia",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/my.svg"
+   "emblem": "assets/emblems/my.webp", "flag": "assets/flags/my.svg"
   },
   {
    "id": "flag-mv",
    "name": "Maldives",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/mv.svg"
+   "emblem": "assets/emblems/mv.webp", "flag": "assets/flags/mv.svg"
   },
   {
    "id": "flag-mn",
    "name": "Mongolia",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/mn.svg"
+   "emblem": "assets/emblems/mn.webp", "flag": "assets/flags/mn.svg"
   },
   {
    "id": "flag-mm",
    "name": "Myanmar",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/mm.svg"
+   "emblem": "assets/emblems/mm.webp", "flag": "assets/flags/mm.svg"
   },
   {
    "id": "flag-np",
    "name": "Nepal",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/np.svg"
+   "emblem": "assets/emblems/np.webp", "flag": "assets/flags/np.svg"
   },
   {
    "id": "flag-kp",
    "name": "North Korea",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/kp.svg"
+   "emblem": "assets/emblems/kp.webp", "flag": "assets/flags/kp.svg"
   },
   {
    "id": "flag-om",
    "name": "Oman",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/om.svg"
+   "emblem": "assets/emblems/om.webp", "flag": "assets/flags/om.svg"
   },
   {
    "id": "flag-pk",
    "name": "Pakistan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/pk.svg"
+   "emblem": "assets/emblems/pk.webp", "flag": "assets/flags/pk.svg"
   },
   {
    "id": "flag-ps",
    "name": "Palestine",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/ps.svg"
+   "emblem": "assets/emblems/ps.webp", "flag": "assets/flags/ps.svg"
   },
   {
    "id": "flag-ph",
    "name": "Philippines",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/ph.svg"
+   "emblem": "assets/emblems/ph.webp", "flag": "assets/flags/ph.svg"
   },
   {
    "id": "flag-qa",
    "name": "Qatar",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/qa.svg"
+   "emblem": "assets/emblems/qa.webp", "flag": "assets/flags/qa.svg"
   },
   {
    "id": "flag-sa",
    "name": "Saudi Arabia",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/sa.svg"
+   "emblem": "assets/emblems/sa.webp", "flag": "assets/flags/sa.svg"
   },
   {
    "id": "flag-sg",
    "name": "Singapore",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/sg.svg"
+   "emblem": "assets/emblems/sg.webp", "flag": "assets/flags/sg.svg"
   },
   {
    "id": "flag-kr",
    "name": "South Korea",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/kr.svg"
+   "emblem": "assets/emblems/kr.webp", "flag": "assets/flags/kr.svg"
   },
   {
    "id": "flag-lk",
    "name": "Sri Lanka",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/lk.svg"
+   "emblem": "assets/emblems/lk.webp", "flag": "assets/flags/lk.svg"
   },
   {
    "id": "flag-sy",
    "name": "Syria",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/sy.svg"
+   "emblem": "assets/emblems/sy.webp", "flag": "assets/flags/sy.svg"
   },
   {
    "id": "flag-tj",
    "name": "Tajikistan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/tj.svg"
+   "emblem": "assets/emblems/tj.webp", "flag": "assets/flags/tj.svg"
   },
   {
    "id": "flag-th",
    "name": "Thailand",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/th.svg"
+   "emblem": "assets/emblems/th.webp", "flag": "assets/flags/th.svg"
   },
   {
    "id": "flag-tl",
    "name": "Timor-Leste",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/tl.svg"
+   "emblem": "assets/emblems/tl.webp", "flag": "assets/flags/tl.svg"
   },
   {
    "id": "flag-tm",
    "name": "Turkmenistan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/tm.svg"
+   "emblem": "assets/emblems/tm.webp", "flag": "assets/flags/tm.svg"
   },
   {
    "id": "flag-ae",
    "name": "United Arab Emirates",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/ae.svg"
+   "emblem": "assets/emblems/ae.webp", "flag": "assets/flags/ae.svg"
   },
   {
    "id": "flag-uz",
    "name": "Uzbekistan",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/uz.svg"
+   "emblem": "assets/emblems/uz.webp", "flag": "assets/flags/uz.svg"
   },
   {
    "id": "flag-vn",
    "name": "Vietnam",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/vn.svg"
+   "emblem": "assets/emblems/vn.webp", "flag": "assets/flags/vn.svg"
   },
   {
    "id": "flag-ye",
    "name": "Yemen",
    "confederation": "AFC",
    "tier": "Common",
-   "flag": "assets/flags/ye.svg"
+   "emblem": "assets/emblems/ye.webp", "flag": "assets/flags/ye.svg"
   },
   {
    "id": "flag-dz",
    "name": "Algeria",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/dz.svg"
+   "emblem": "assets/emblems/dz.webp", "flag": "assets/flags/dz.svg"
   },
   {
    "id": "flag-ao",
    "name": "Angola",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ao.svg"
+   "emblem": "assets/emblems/ao.webp", "flag": "assets/flags/ao.svg"
   },
   {
    "id": "flag-bj",
    "name": "Benin",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/bj.svg"
+   "emblem": "assets/emblems/bj.webp", "flag": "assets/flags/bj.svg"
   },
   {
    "id": "flag-bw",
    "name": "Botswana",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/bw.svg"
+   "emblem": "assets/emblems/bw.webp", "flag": "assets/flags/bw.svg"
   },
   {
    "id": "flag-bf",
    "name": "Burkina Faso",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/bf.svg"
+   "emblem": "assets/emblems/bf.webp", "flag": "assets/flags/bf.svg"
   },
   {
    "id": "flag-bi",
    "name": "Burundi",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/bi.svg"
+   "emblem": "assets/emblems/bi.webp", "flag": "assets/flags/bi.svg"
   },
   {
    "id": "flag-cm",
    "name": "Cameroon",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/cm.svg"
+   "emblem": "assets/emblems/cm.webp", "flag": "assets/flags/cm.svg"
   },
   {
    "id": "flag-cv",
    "name": "Cape Verde",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/cv.svg"
+   "emblem": "assets/emblems/cv.webp", "flag": "assets/flags/cv.svg"
   },
   {
    "id": "flag-cf",
    "name": "Central African Republic",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/cf.svg"
+   "emblem": "assets/emblems/cf.webp", "flag": "assets/flags/cf.svg"
   },
   {
    "id": "flag-td",
    "name": "Chad",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/td.svg"
+   "emblem": "assets/emblems/td.webp", "flag": "assets/flags/td.svg"
   },
   {
    "id": "flag-km",
    "name": "Comoros",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/km.svg"
+   "emblem": "assets/emblems/km.webp", "flag": "assets/flags/km.svg"
   },
   {
    "id": "flag-cg",
    "name": "Congo",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/cg.svg"
+   "emblem": "assets/emblems/cg.webp", "flag": "assets/flags/cg.svg"
   },
   {
    "id": "flag-cd",
    "name": "DR Congo",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/cd.svg"
+   "emblem": "assets/emblems/cd.webp", "flag": "assets/flags/cd.svg"
   },
   {
    "id": "flag-dj",
    "name": "Djibouti",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/dj.svg"
+   "emblem": "assets/emblems/dj.webp", "flag": "assets/flags/dj.svg"
   },
   {
    "id": "flag-eg",
    "name": "Egypt",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/eg.svg"
+   "emblem": "assets/emblems/eg.webp", "flag": "assets/flags/eg.svg"
   },
   {
    "id": "flag-gq",
    "name": "Equatorial Guinea",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/gq.svg"
+   "emblem": "assets/emblems/gq.webp", "flag": "assets/flags/gq.svg"
   },
   {
    "id": "flag-er",
    "name": "Eritrea",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/er.svg"
+   "emblem": "assets/emblems/er.webp", "flag": "assets/flags/er.svg"
   },
   {
    "id": "flag-sz",
    "name": "Eswatini",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/sz.svg"
+   "emblem": "assets/emblems/sz.webp", "flag": "assets/flags/sz.svg"
   },
   {
    "id": "flag-et",
    "name": "Ethiopia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/et.svg"
+   "emblem": "assets/emblems/et.webp", "flag": "assets/flags/et.svg"
   },
   {
    "id": "flag-ga",
    "name": "Gabon",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ga.svg"
+   "emblem": "assets/emblems/ga.webp", "flag": "assets/flags/ga.svg"
   },
   {
    "id": "flag-gm",
    "name": "Gambia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/gm.svg"
+   "emblem": "assets/emblems/gm.webp", "flag": "assets/flags/gm.svg"
   },
   {
    "id": "flag-gh",
    "name": "Ghana",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/gh.svg"
+   "emblem": "assets/emblems/gh.webp", "flag": "assets/flags/gh.svg"
   },
   {
    "id": "flag-gn",
    "name": "Guinea",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/gn.svg"
+   "emblem": "assets/emblems/gn.webp", "flag": "assets/flags/gn.svg"
   },
   {
    "id": "flag-gw",
    "name": "Guinea-Bissau",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/gw.svg"
+   "emblem": "assets/emblems/gw.webp", "flag": "assets/flags/gw.svg"
   },
   {
    "id": "flag-ci",
    "name": "Ivory Coast",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ci.svg"
+   "emblem": "assets/emblems/ci.webp", "flag": "assets/flags/ci.svg"
   },
   {
    "id": "flag-ke",
    "name": "Kenya",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ke.svg"
+   "emblem": "assets/emblems/ke.webp", "flag": "assets/flags/ke.svg"
   },
   {
    "id": "flag-ls",
    "name": "Lesotho",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ls.svg"
+   "emblem": "assets/emblems/ls.webp", "flag": "assets/flags/ls.svg"
   },
   {
    "id": "flag-lr",
    "name": "Liberia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/lr.svg"
+   "emblem": "assets/emblems/lr.webp", "flag": "assets/flags/lr.svg"
   },
   {
    "id": "flag-ly",
    "name": "Libya",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ly.svg"
+   "emblem": "assets/emblems/ly.webp", "flag": "assets/flags/ly.svg"
   },
   {
    "id": "flag-mg",
    "name": "Madagascar",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/mg.svg"
+   "emblem": "assets/emblems/mg.webp", "flag": "assets/flags/mg.svg"
   },
   {
    "id": "flag-mw",
    "name": "Malawi",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/mw.svg"
+   "emblem": "assets/emblems/mw.webp", "flag": "assets/flags/mw.svg"
   },
   {
    "id": "flag-ml",
    "name": "Mali",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ml.svg"
+   "emblem": "assets/emblems/ml.webp", "flag": "assets/flags/ml.svg"
   },
   {
    "id": "flag-mr",
    "name": "Mauritania",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/mr.svg"
+   "emblem": "assets/emblems/mr.webp", "flag": "assets/flags/mr.svg"
   },
   {
    "id": "flag-mu",
    "name": "Mauritius",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/mu.svg"
+   "emblem": "assets/emblems/mu.webp", "flag": "assets/flags/mu.svg"
   },
   {
    "id": "flag-ma",
    "name": "Morocco",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ma.svg"
+   "emblem": "assets/emblems/ma.webp", "flag": "assets/flags/ma.svg"
   },
   {
    "id": "flag-mz",
    "name": "Mozambique",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/mz.svg"
+   "emblem": "assets/emblems/mz.webp", "flag": "assets/flags/mz.svg"
   },
   {
    "id": "flag-na",
    "name": "Namibia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/na.svg"
+   "emblem": "assets/emblems/na.webp", "flag": "assets/flags/na.svg"
   },
   {
    "id": "flag-ne",
    "name": "Niger",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ne.svg"
+   "emblem": "assets/emblems/ne.webp", "flag": "assets/flags/ne.svg"
   },
   {
    "id": "flag-ng",
    "name": "Nigeria",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ng.svg"
+   "emblem": "assets/emblems/ng.webp", "flag": "assets/flags/ng.svg"
   },
   {
    "id": "flag-rw",
    "name": "Rwanda",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/rw.svg"
+   "emblem": "assets/emblems/rw.webp", "flag": "assets/flags/rw.svg"
   },
   {
    "id": "flag-st",
    "name": "São Tomé and Príncipe",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/st.svg"
+   "emblem": "assets/emblems/st.webp", "flag": "assets/flags/st.svg"
   },
   {
    "id": "flag-sn",
    "name": "Senegal",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/sn.svg"
+   "emblem": "assets/emblems/sn.webp", "flag": "assets/flags/sn.svg"
   },
   {
    "id": "flag-sc",
    "name": "Seychelles",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/sc.svg"
+   "emblem": "assets/emblems/sc.webp", "flag": "assets/flags/sc.svg"
   },
   {
    "id": "flag-sl",
    "name": "Sierra Leone",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/sl.svg"
+   "emblem": "assets/emblems/sl.webp", "flag": "assets/flags/sl.svg"
   },
   {
    "id": "flag-so",
    "name": "Somalia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/so.svg"
+   "emblem": "assets/emblems/so.webp", "flag": "assets/flags/so.svg"
   },
   {
    "id": "flag-za",
    "name": "South Africa",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/za.svg"
+   "emblem": "assets/emblems/za.webp", "flag": "assets/flags/za.svg"
   },
   {
    "id": "flag-ss",
    "name": "South Sudan",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ss.svg"
+   "emblem": "assets/emblems/ss.webp", "flag": "assets/flags/ss.svg"
   },
   {
    "id": "flag-sd",
    "name": "Sudan",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/sd.svg"
+   "emblem": "assets/emblems/sd.webp", "flag": "assets/flags/sd.svg"
   },
   {
    "id": "flag-tz",
    "name": "Tanzania",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/tz.svg"
+   "emblem": "assets/emblems/tz.webp", "flag": "assets/flags/tz.svg"
   },
   {
    "id": "flag-tg",
    "name": "Togo",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/tg.svg"
+   "emblem": "assets/emblems/tg.webp", "flag": "assets/flags/tg.svg"
   },
   {
    "id": "flag-tn",
    "name": "Tunisia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/tn.svg"
+   "emblem": "assets/emblems/tn.webp", "flag": "assets/flags/tn.svg"
   },
   {
    "id": "flag-ug",
    "name": "Uganda",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/ug.svg"
+   "emblem": "assets/emblems/ug.webp", "flag": "assets/flags/ug.svg"
   },
   {
    "id": "flag-zm",
    "name": "Zambia",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/zm.svg"
+   "emblem": "assets/emblems/zm.webp", "flag": "assets/flags/zm.svg"
   },
   {
    "id": "flag-zw",
    "name": "Zimbabwe",
    "confederation": "CAF",
    "tier": "Common",
-   "flag": "assets/flags/zw.svg"
+   "emblem": "assets/emblems/zw.webp", "flag": "assets/flags/zw.svg"
   },
   {
    "id": "flag-ai",
    "name": "Anguilla",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/ai.svg"
+   "emblem": "assets/emblems/ai.webp", "flag": "assets/flags/ai.svg"
   },
   {
    "id": "flag-ag",
    "name": "Antigua and Barbuda",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/ag.svg"
+   "emblem": "assets/emblems/ag.webp", "flag": "assets/flags/ag.svg"
   },
   {
    "id": "flag-aw",
    "name": "Aruba",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/aw.svg"
+   "emblem": "assets/emblems/aw.webp", "flag": "assets/flags/aw.svg"
   },
   {
    "id": "flag-bs",
    "name": "Bahamas",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/bs.svg"
+   "emblem": "assets/emblems/bs.webp", "flag": "assets/flags/bs.svg"
   },
   {
    "id": "flag-bb",
    "name": "Barbados",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/bb.svg"
+   "emblem": "assets/emblems/bb.webp", "flag": "assets/flags/bb.svg"
   },
   {
    "id": "flag-bz",
    "name": "Belize",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/bz.svg"
+   "emblem": "assets/emblems/bz.webp", "flag": "assets/flags/bz.svg"
   },
   {
    "id": "flag-bm",
    "name": "Bermuda",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/bm.svg"
+   "emblem": "assets/emblems/bm.webp", "flag": "assets/flags/bm.svg"
   },
   {
    "id": "flag-vg",
    "name": "British Virgin Islands",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/vg.svg"
+   "emblem": "assets/emblems/vg.webp", "flag": "assets/flags/vg.svg"
   },
   {
    "id": "flag-ca",
    "name": "Canada",
    "confederation": "CONCACAF",
    "tier": "Epic",
-   "flag": "assets/flags/ca.svg"
+   "emblem": "assets/emblems/ca.webp", "flag": "assets/flags/ca.svg"
   },
   {
    "id": "flag-ky",
    "name": "Cayman Islands",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/ky.svg"
+   "emblem": "assets/emblems/ky.webp", "flag": "assets/flags/ky.svg"
   },
   {
    "id": "flag-cr",
    "name": "Costa Rica",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/cr.svg"
+   "emblem": "assets/emblems/cr.webp", "flag": "assets/flags/cr.svg"
   },
   {
    "id": "flag-cu",
    "name": "Cuba",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/cu.svg"
+   "emblem": "assets/emblems/cu.webp", "flag": "assets/flags/cu.svg"
   },
   {
    "id": "flag-cw",
    "name": "Curaçao",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/cw.svg"
+   "emblem": "assets/emblems/cw.webp", "flag": "assets/flags/cw.svg"
   },
   {
    "id": "flag-dm",
    "name": "Dominica",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/dm.svg"
+   "emblem": "assets/emblems/dm.webp", "flag": "assets/flags/dm.svg"
   },
   {
    "id": "flag-do",
    "name": "Dominican Republic",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/do.svg"
+   "emblem": "assets/emblems/do.webp", "flag": "assets/flags/do.svg"
   },
   {
    "id": "flag-sv",
    "name": "El Salvador",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/sv.svg"
+   "emblem": "assets/emblems/sv.webp", "flag": "assets/flags/sv.svg"
   },
   {
    "id": "flag-gd",
    "name": "Grenada",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/gd.svg"
+   "emblem": "assets/emblems/gd.webp", "flag": "assets/flags/gd.svg"
   },
   {
    "id": "flag-gt",
    "name": "Guatemala",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/gt.svg"
+   "emblem": "assets/emblems/gt.webp", "flag": "assets/flags/gt.svg"
   },
   {
    "id": "flag-gy",
    "name": "Guyana",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/gy.svg"
+   "emblem": "assets/emblems/gy.webp", "flag": "assets/flags/gy.svg"
   },
   {
    "id": "flag-ht",
    "name": "Haiti",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/ht.svg"
+   "emblem": "assets/emblems/ht.webp", "flag": "assets/flags/ht.svg"
   },
   {
    "id": "flag-hn",
    "name": "Honduras",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/hn.svg"
+   "emblem": "assets/emblems/hn.webp", "flag": "assets/flags/hn.svg"
   },
   {
    "id": "flag-jm",
    "name": "Jamaica",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/jm.svg"
+   "emblem": "assets/emblems/jm.webp", "flag": "assets/flags/jm.svg"
   },
   {
    "id": "flag-mx",
    "name": "Mexico",
    "confederation": "CONCACAF",
    "tier": "Epic",
-   "flag": "assets/flags/mx.svg"
+   "emblem": "assets/emblems/mx.webp", "flag": "assets/flags/mx.svg"
   },
   {
    "id": "flag-ms",
    "name": "Montserrat",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/ms.svg"
+   "emblem": "assets/emblems/ms.webp", "flag": "assets/flags/ms.svg"
   },
   {
    "id": "flag-ni",
    "name": "Nicaragua",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/ni.svg"
+   "emblem": "assets/emblems/ni.webp", "flag": "assets/flags/ni.svg"
   },
   {
    "id": "flag-pa",
    "name": "Panama",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/pa.svg"
+   "emblem": "assets/emblems/pa.webp", "flag": "assets/flags/pa.svg"
   },
   {
    "id": "flag-pr",
    "name": "Puerto Rico",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/pr.svg"
+   "emblem": "assets/emblems/pr.webp", "flag": "assets/flags/pr.svg"
   },
   {
    "id": "flag-kn",
    "name": "Saint Kitts and Nevis",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/kn.svg"
+   "emblem": "assets/emblems/kn.webp", "flag": "assets/flags/kn.svg"
   },
   {
    "id": "flag-lc",
    "name": "Saint Lucia",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/lc.svg"
+   "emblem": "assets/emblems/lc.webp", "flag": "assets/flags/lc.svg"
   },
   {
    "id": "flag-vc",
    "name": "Saint Vincent and the Grenadines",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/vc.svg"
+   "emblem": "assets/emblems/vc.webp", "flag": "assets/flags/vc.svg"
   },
   {
    "id": "flag-sr",
    "name": "Suriname",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/sr.svg"
+   "emblem": "assets/emblems/sr.webp", "flag": "assets/flags/sr.svg"
   },
   {
    "id": "flag-tt",
    "name": "Trinidad and Tobago",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/tt.svg"
+   "emblem": "assets/emblems/tt.webp", "flag": "assets/flags/tt.svg"
   },
   {
    "id": "flag-tc",
    "name": "Turks and Caicos Islands",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/tc.svg"
+   "emblem": "assets/emblems/tc.webp", "flag": "assets/flags/tc.svg"
   },
   {
    "id": "flag-vi",
    "name": "US Virgin Islands",
    "confederation": "CONCACAF",
    "tier": "Common",
-   "flag": "assets/flags/vi.svg"
+   "emblem": "assets/emblems/vi.webp", "flag": "assets/flags/vi.svg"
   },
   {
    "id": "flag-us",
    "name": "United States",
    "confederation": "CONCACAF",
    "tier": "Epic",
-   "flag": "assets/flags/us.svg"
+   "emblem": "assets/emblems/us.webp", "flag": "assets/flags/us.svg"
   },
   {
    "id": "flag-ar",
    "name": "Argentina",
    "confederation": "CONMEBOL",
    "tier": "Legendary",
-   "flag": "assets/flags/ar.svg"
+   "emblem": "assets/emblems/ar.webp", "flag": "assets/flags/ar.svg"
   },
   {
    "id": "flag-bo",
    "name": "Bolivia",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/bo.svg"
+   "emblem": "assets/emblems/bo.webp", "flag": "assets/flags/bo.svg"
   },
   {
    "id": "flag-br",
    "name": "Brazil",
    "confederation": "CONMEBOL",
    "tier": "Legendary",
-   "flag": "assets/flags/br.svg"
+   "emblem": "assets/emblems/br.webp", "flag": "assets/flags/br.svg"
   },
   {
    "id": "flag-cl",
    "name": "Chile",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/cl.svg"
+   "emblem": "assets/emblems/cl.webp", "flag": "assets/flags/cl.svg"
   },
   {
    "id": "flag-co",
    "name": "Colombia",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/co.svg"
+   "emblem": "assets/emblems/co.webp", "flag": "assets/flags/co.svg"
   },
   {
    "id": "flag-ec",
    "name": "Ecuador",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/ec.svg"
+   "emblem": "assets/emblems/ec.webp", "flag": "assets/flags/ec.svg"
   },
   {
    "id": "flag-py",
    "name": "Paraguay",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/py.svg"
+   "emblem": "assets/emblems/py.webp", "flag": "assets/flags/py.svg"
   },
   {
    "id": "flag-pe",
    "name": "Peru",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/pe.svg"
+   "emblem": "assets/emblems/pe.webp", "flag": "assets/flags/pe.svg"
   },
   {
    "id": "flag-uy",
    "name": "Uruguay",
    "confederation": "CONMEBOL",
    "tier": "Legendary",
-   "flag": "assets/flags/uy.svg"
+   "emblem": "assets/emblems/uy.webp", "flag": "assets/flags/uy.svg"
   },
   {
    "id": "flag-ve",
    "name": "Venezuela",
    "confederation": "CONMEBOL",
    "tier": "Rare",
-   "flag": "assets/flags/ve.svg"
+   "emblem": "assets/emblems/ve.webp", "flag": "assets/flags/ve.svg"
   },
   {
    "id": "flag-as",
    "name": "American Samoa",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/as.svg"
+   "emblem": "assets/emblems/as.webp", "flag": "assets/flags/as.svg"
   },
   {
    "id": "flag-ck",
    "name": "Cook Islands",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/ck.svg"
+   "emblem": "assets/emblems/ck.webp", "flag": "assets/flags/ck.svg"
   },
   {
    "id": "flag-fj",
    "name": "Fiji",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/fj.svg"
+   "emblem": "assets/emblems/fj.webp", "flag": "assets/flags/fj.svg"
   },
   {
    "id": "flag-nc",
    "name": "New Caledonia",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/nc.svg"
+   "emblem": "assets/emblems/nc.webp", "flag": "assets/flags/nc.svg"
   },
   {
    "id": "flag-nz",
    "name": "New Zealand",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/nz.svg"
+   "emblem": "assets/emblems/nz.webp", "flag": "assets/flags/nz.svg"
   },
   {
    "id": "flag-pg",
    "name": "Papua New Guinea",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/pg.svg"
+   "emblem": "assets/emblems/pg.webp", "flag": "assets/flags/pg.svg"
   },
   {
    "id": "flag-ws",
    "name": "Samoa",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/ws.svg"
+   "emblem": "assets/emblems/ws.webp", "flag": "assets/flags/ws.svg"
   },
   {
    "id": "flag-sb",
    "name": "Solomon Islands",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/sb.svg"
+   "emblem": "assets/emblems/sb.webp", "flag": "assets/flags/sb.svg"
   },
   {
    "id": "flag-pf",
    "name": "Tahiti",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/pf.svg"
+   "emblem": "assets/emblems/pf.webp", "flag": "assets/flags/pf.svg"
   },
   {
    "id": "flag-to",
    "name": "Tonga",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/to.svg"
+   "emblem": "assets/emblems/to.webp", "flag": "assets/flags/to.svg"
   },
   {
    "id": "flag-vu",
    "name": "Vanuatu",
    "confederation": "OFC",
    "tier": "Common",
-   "flag": "assets/flags/vu.svg"
+   "emblem": "assets/emblems/vu.webp", "flag": "assets/flags/vu.svg"
   },
   {
    "id": "flag-al",
    "name": "Albania",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/al.svg"
+   "emblem": "assets/emblems/al.webp", "flag": "assets/flags/al.svg"
   },
   {
    "id": "flag-ad",
    "name": "Andorra",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ad.svg"
+   "emblem": "assets/emblems/ad.webp", "flag": "assets/flags/ad.svg"
   },
   {
    "id": "flag-am",
    "name": "Armenia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/am.svg"
+   "emblem": "assets/emblems/am.webp", "flag": "assets/flags/am.svg"
   },
   {
    "id": "flag-at",
    "name": "Austria",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/at.svg"
+   "emblem": "assets/emblems/at.webp", "flag": "assets/flags/at.svg"
   },
   {
    "id": "flag-az",
    "name": "Azerbaijan",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/az.svg"
+   "emblem": "assets/emblems/az.webp", "flag": "assets/flags/az.svg"
   },
   {
    "id": "flag-by",
    "name": "Belarus",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/by.svg"
+   "emblem": "assets/emblems/by.webp", "flag": "assets/flags/by.svg"
   },
   {
    "id": "flag-be",
    "name": "Belgium",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/be.svg"
+   "emblem": "assets/emblems/be.webp", "flag": "assets/flags/be.svg"
   },
   {
    "id": "flag-ba",
    "name": "Bosnia and Herzegovina",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ba.svg"
+   "emblem": "assets/emblems/ba.webp", "flag": "assets/flags/ba.svg"
   },
   {
    "id": "flag-bg",
    "name": "Bulgaria",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/bg.svg"
+   "emblem": "assets/emblems/bg.webp", "flag": "assets/flags/bg.svg"
   },
   {
    "id": "flag-hr",
    "name": "Croatia",
    "confederation": "UEFA",
    "tier": "Epic",
-   "flag": "assets/flags/hr.svg"
+   "emblem": "assets/emblems/hr.webp", "flag": "assets/flags/hr.svg"
   },
   {
    "id": "flag-cy",
    "name": "Cyprus",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/cy.svg"
+   "emblem": "assets/emblems/cy.webp", "flag": "assets/flags/cy.svg"
   },
   {
    "id": "flag-cz",
    "name": "Czechia",
    "confederation": "UEFA",
    "tier": "Epic",
-   "flag": "assets/flags/cz.svg"
+   "emblem": "assets/emblems/cz.webp", "flag": "assets/flags/cz.svg"
   },
   {
    "id": "flag-dk",
    "name": "Denmark",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/dk.svg"
+   "emblem": "assets/emblems/dk.webp", "flag": "assets/flags/dk.svg"
   },
   {
    "id": "flag-gb-eng",
    "name": "England",
    "confederation": "UEFA",
    "tier": "Legendary",
-   "flag": "assets/flags/gb-eng.svg"
+   "emblem": "assets/emblems/gb-eng.webp", "flag": "assets/flags/gb-eng.svg"
   },
   {
    "id": "flag-ee",
    "name": "Estonia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ee.svg"
+   "emblem": "assets/emblems/ee.webp", "flag": "assets/flags/ee.svg"
   },
   {
    "id": "flag-fo",
    "name": "Faroe Islands",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/fo.svg"
+   "emblem": "assets/emblems/fo.webp", "flag": "assets/flags/fo.svg"
   },
   {
    "id": "flag-fi",
    "name": "Finland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/fi.svg"
+   "emblem": "assets/emblems/fi.webp", "flag": "assets/flags/fi.svg"
   },
   {
    "id": "flag-fr",
    "name": "France",
    "confederation": "UEFA",
    "tier": "Legendary",
-   "flag": "assets/flags/fr.svg"
+   "emblem": "assets/emblems/fr.webp", "flag": "assets/flags/fr.svg"
   },
   {
    "id": "flag-ge",
    "name": "Georgia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ge.svg"
+   "emblem": "assets/emblems/ge.webp", "flag": "assets/flags/ge.svg"
   },
   {
    "id": "flag-de",
    "name": "Germany",
    "confederation": "UEFA",
    "tier": "Legendary",
-   "flag": "assets/flags/de.svg"
+   "emblem": "assets/emblems/de.webp", "flag": "assets/flags/de.svg"
   },
   {
    "id": "flag-gi",
    "name": "Gibraltar",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/gi.svg"
+   "emblem": "assets/emblems/gi.webp", "flag": "assets/flags/gi.svg"
   },
   {
    "id": "flag-gr",
    "name": "Greece",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/gr.svg"
+   "emblem": "assets/emblems/gr.webp", "flag": "assets/flags/gr.svg"
   },
   {
    "id": "flag-hu",
    "name": "Hungary",
    "confederation": "UEFA",
    "tier": "Epic",
-   "flag": "assets/flags/hu.svg"
+   "emblem": "assets/emblems/hu.webp", "flag": "assets/flags/hu.svg"
   },
   {
    "id": "flag-is",
    "name": "Iceland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/is.svg"
+   "emblem": "assets/emblems/is.webp", "flag": "assets/flags/is.svg"
   },
   {
    "id": "flag-il",
    "name": "Israel",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/il.svg"
+   "emblem": "assets/emblems/il.webp", "flag": "assets/flags/il.svg"
   },
   {
    "id": "flag-it",
    "name": "Italy",
    "confederation": "UEFA",
    "tier": "Legendary",
-   "flag": "assets/flags/it.svg"
+   "emblem": "assets/emblems/it.webp", "flag": "assets/flags/it.svg"
   },
   {
    "id": "flag-kz",
    "name": "Kazakhstan",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/kz.svg"
+   "emblem": "assets/emblems/kz.webp", "flag": "assets/flags/kz.svg"
   },
   {
    "id": "flag-xk",
    "name": "Kosovo",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/xk.svg"
+   "emblem": "assets/emblems/xk.webp", "flag": "assets/flags/xk.svg"
   },
   {
    "id": "flag-lv",
    "name": "Latvia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/lv.svg"
+   "emblem": "assets/emblems/lv.webp", "flag": "assets/flags/lv.svg"
   },
   {
    "id": "flag-li",
    "name": "Liechtenstein",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/li.svg"
+   "emblem": "assets/emblems/li.webp", "flag": "assets/flags/li.svg"
   },
   {
    "id": "flag-lt",
    "name": "Lithuania",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/lt.svg"
+   "emblem": "assets/emblems/lt.webp", "flag": "assets/flags/lt.svg"
   },
   {
    "id": "flag-lu",
    "name": "Luxembourg",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/lu.svg"
+   "emblem": "assets/emblems/lu.webp", "flag": "assets/flags/lu.svg"
   },
   {
    "id": "flag-mt",
    "name": "Malta",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/mt.svg"
+   "emblem": "assets/emblems/mt.webp", "flag": "assets/flags/mt.svg"
   },
   {
    "id": "flag-md",
    "name": "Moldova",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/md.svg"
+   "emblem": "assets/emblems/md.webp", "flag": "assets/flags/md.svg"
   },
   {
    "id": "flag-me",
    "name": "Montenegro",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/me.svg"
+   "emblem": "assets/emblems/me.webp", "flag": "assets/flags/me.svg"
   },
   {
    "id": "flag-nl",
    "name": "Netherlands",
    "confederation": "UEFA",
    "tier": "Epic",
-   "flag": "assets/flags/nl.svg"
+   "emblem": "assets/emblems/nl.webp", "flag": "assets/flags/nl.svg"
   },
   {
    "id": "flag-mk",
    "name": "North Macedonia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/mk.svg"
+   "emblem": "assets/emblems/mk.webp", "flag": "assets/flags/mk.svg"
   },
   {
    "id": "flag-gb-nir",
    "name": "Northern Ireland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/gb-nir.svg"
+   "emblem": "assets/emblems/gb-nir.webp", "flag": "assets/flags/gb-nir.svg"
   },
   {
    "id": "flag-no",
    "name": "Norway",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/no.svg"
+   "emblem": "assets/emblems/no.webp", "flag": "assets/flags/no.svg"
   },
   {
    "id": "flag-pl",
    "name": "Poland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/pl.svg"
+   "emblem": "assets/emblems/pl.webp", "flag": "assets/flags/pl.svg"
   },
   {
    "id": "flag-pt",
    "name": "Portugal",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/pt.svg"
+   "emblem": "assets/emblems/pt.webp", "flag": "assets/flags/pt.svg"
   },
   {
    "id": "flag-ie",
    "name": "Republic of Ireland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ie.svg"
+   "emblem": "assets/emblems/ie.webp", "flag": "assets/flags/ie.svg"
   },
   {
    "id": "flag-ro",
    "name": "Romania",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ro.svg"
+   "emblem": "assets/emblems/ro.webp", "flag": "assets/flags/ro.svg"
   },
   {
    "id": "flag-ru",
    "name": "Russia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ru.svg"
+   "emblem": "assets/emblems/ru.webp", "flag": "assets/flags/ru.svg"
   },
   {
    "id": "flag-sm",
    "name": "San Marino",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/sm.svg"
+   "emblem": "assets/emblems/sm.webp", "flag": "assets/flags/sm.svg"
   },
   {
    "id": "flag-gb-sct",
    "name": "Scotland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/gb-sct.svg"
+   "emblem": "assets/emblems/gb-sct.webp", "flag": "assets/flags/gb-sct.svg"
   },
   {
    "id": "flag-rs",
    "name": "Serbia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/rs.svg"
+   "emblem": "assets/emblems/rs.webp", "flag": "assets/flags/rs.svg"
   },
   {
    "id": "flag-sk",
    "name": "Slovakia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/sk.svg"
+   "emblem": "assets/emblems/sk.webp", "flag": "assets/flags/sk.svg"
   },
   {
    "id": "flag-si",
    "name": "Slovenia",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/si.svg"
+   "emblem": "assets/emblems/si.webp", "flag": "assets/flags/si.svg"
   },
   {
    "id": "flag-es",
    "name": "Spain",
    "confederation": "UEFA",
    "tier": "Legendary",
-   "flag": "assets/flags/es.svg"
+   "emblem": "assets/emblems/es.webp", "flag": "assets/flags/es.svg"
   },
   {
    "id": "flag-se",
    "name": "Sweden",
    "confederation": "UEFA",
    "tier": "Epic",
-   "flag": "assets/flags/se.svg"
+   "emblem": "assets/emblems/se.webp", "flag": "assets/flags/se.svg"
   },
   {
    "id": "flag-ch",
    "name": "Switzerland",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ch.svg"
+   "emblem": "assets/emblems/ch.webp", "flag": "assets/flags/ch.svg"
   },
   {
    "id": "flag-tr",
    "name": "Turkey",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/tr.svg"
+   "emblem": "assets/emblems/tr.webp", "flag": "assets/flags/tr.svg"
   },
   {
    "id": "flag-ua",
    "name": "Ukraine",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/ua.svg"
+   "emblem": "assets/emblems/ua.webp", "flag": "assets/flags/ua.svg"
   },
   {
    "id": "flag-gb-wls",
    "name": "Wales",
    "confederation": "UEFA",
    "tier": "Rare",
-   "flag": "assets/flags/gb-wls.svg"
+   "emblem": "assets/emblems/gb-wls.webp", "flag": "assets/flags/gb-wls.svg"
   },
   {
    "id": "flag-ba-independence-2027",
@@ -1484,7 +1484,7 @@
    "confederation": "Limited drop",
    "tier": "Epic",
    "max_supply": 150,
-   "flag": "assets/flags/ba.svg",
+   "emblem": "assets/emblems/ba.webp", "flag": "assets/flags/ba.svg",
    "drop": {
     "from": "2027-02-26T00:00:00Z",
     "until": "2027-03-03T00:00:00Z"

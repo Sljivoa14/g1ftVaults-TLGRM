@@ -3,7 +3,7 @@
 // only when called, after both files have loaded.
 //
 // Two sources are joined by item id:
-//  - data/*.json   how an item looks: colours, crest, league, flag file  (you edit these)
+//  - data/*.json   how an item looks: colours, crest, league, emblem  (you edit these)
 //  - the server    tier, price, supply left, drop dates, who owns which copy  (the truth)
 // Only items the server knows are shown.
 
@@ -85,7 +85,7 @@ function scarfArt(it) {
   for (let y = 44; y <= 86; y += 6) {
     fringe += `<line x1="4" y1="${y}" x2="10" y2="${y + 1}"/><line x1="230" y1="${y + 1}" x2="236" y2="${y}"/>`;
   }
-  const crest = /^assets\/crests\/[a-z0-9-]+\.(png|webp|svg)$/.test(it.crest || "") ? it.crest : `assets/crests/${it.id}.png`;
+  const crest = /^assets\/crests\/[a-z0-9-]+\.(png|webp|svg)$/.test(it.crest || "") ? it.crest : `assets/crests/${it.id}.webp`;
   return `
     <div class="scarf" style="--a:${a};--b:${b}">
       <svg class="scarf-svg" viewBox="0 0 240 120" aria-hidden="true">
@@ -96,13 +96,15 @@ function scarfArt(it) {
       </svg>
       <div class="crest">${missingCrests.has(crest)
         ? `<div class="crest-ph">${esc(initials(it.name))}</div>`
-        : `<img src="${esc(crest)}" alt="" data-ini="${esc(initials(it.name))}" onerror="crestFallback(this)">`}</div>
+        : `<img src="${esc(crest)}" alt="" loading="lazy" data-ini="${esc(initials(it.name))}" onerror="crestFallback(this)">`}</div>
     </div>`;
 }
 
+// a country is shown by its football emblem; its flag is only the stand-in for a missing picture
 function flagArt(it) {
-  const file = /^assets\/flags\/[a-z-]+\.svg$/.test(it.flag || "") ? it.flag : "";
-  return `<div class="flag-wrap${it.tier === "Legendary" ? " wave" : ""}"><img src="${esc(file)}" alt="" draggable="false"></div>`;
+  const flag = /^assets\/flags\/[a-z-]+\.svg$/.test(it.flag || "") ? it.flag : "";
+  const emblem = /^assets\/emblems\/[a-z-]+\.webp$/.test(it.emblem || "") ? it.emblem : flag;
+  return `<div class="emblem-wrap"><img src="${esc(emblem)}" alt="" draggable="false" loading="lazy" data-flag="${esc(flag)}" onerror="this.onerror=null;this.src=this.dataset.flag"></div>`;
 }
 
 // Trophies and balls: the picture always comes from assets/ (never drawn here).
@@ -229,7 +231,7 @@ function colMarketHTML(kind) {
         : kind === "flag" ? it.confederation
         : kind === "trophy" ? it.group
         : kind === "patch" ? "🧥 Badges"
-        : "⚽ World Cup balls";
+        : `⚽ ${it.group} balls`;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
@@ -324,7 +326,7 @@ function openColDetail(id, copyId = null) {
   }
 
   const where = it.kind === "scarf" ? `${esc(it.league)} · ${esc(it.country)}`
-    : it.kind === "ball" ? `World Cup ${Number(it.year)} · ${esc(it.host)}`
+    : it.kind === "ball" ? `${esc(it.group)} ${Number(it.year)} · ${esc(it.host)}`
     : it.kind === "trophy" ? `${esc(it.group)} · ${esc(it.scope)}`
     : it.kind === "patch" ? `Clothing badge · ${esc(it.country)}`
     : esc(it.confederation);

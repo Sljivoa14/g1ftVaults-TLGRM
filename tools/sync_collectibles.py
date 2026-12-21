@@ -21,7 +21,6 @@ from datetime import datetime
 sys.stdout.reconfigure(encoding="utf-8")   # so Windows terminals can print the badge emoji
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUPPLY = {"Common": 1000, "Rare": 500, "Epic": 200, "Legendary": 50}
-PRICE = {"Common": 20, "Rare": 50, "Epic": 120, "Legendary": 300}
 ID = re.compile(r"^[a-z0-9-]{2,40}$")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -48,6 +47,8 @@ for c in load("clubs.json")["clubs"]:
         errors.append(f"{c.get('id')}: colors must be 2-3 colours like #DA291C")
     items.append(c)
 for n in load("nations.json")["nations"]:
+    if not re.match(r"^assets/emblems/[a-z-]+\.webp$", n.get("emblem", "")):
+        errors.append(f"{n.get('id')}: emblem must look like assets/emblems/<code>.webp")
     items.append(dict(n, kind="flag"))
 IMG = re.compile(r"^assets/(trophies|balls|patches)/[a-z0-9-]+\.(png|webp|svg)$")
 for t in load("trophies.json")["trophies"]:
@@ -55,6 +56,8 @@ for t in load("trophies.json")["trophies"]:
 for b in load("balls.json")["balls"]:
     if not isinstance(b.get("year"), int) or not b.get("host"):
         errors.append(f"{b.get('id')}: a ball needs a year (number) and a host country")
+    if b.get("group") not in ("World Cup", "Euro", "Champions League"):
+        errors.append(f"{b.get('id')}: group must be World Cup, Euro or Champions League")
     items.append(dict(b, kind="ball"))
 for p in load("patches.json")["patches"]:
     items.append(dict(p, kind="patch"))
@@ -75,10 +78,10 @@ for it in items:
         errors.append(f"{i}: tier must be one of {', '.join(SUPPLY)}")
         continue
     it["max_supply"] = int(it.get("max_supply") or SUPPLY[it["tier"]])
-    # clubs, trophies, balls and patches are other companies' brands: free to claim, swap only
-    it["price"] = int(it.get("price") or PRICE[it["tier"]]) if it["kind"] == "flag" else 0
-    if it["max_supply"] < 1 or it["price"] < 0:
-        errors.append(f"{i}: max_supply and price must be positive")
+    # everything here shows other people's brands (clubs, federations, makers): free to claim, swap only
+    it["price"] = 0
+    if it["max_supply"] < 1:
+        errors.append(f"{i}: max_supply must be positive")
     it["from"], it["until"] = check_date(it, "from"), check_date(it, "until")
     if it["from"] and it["until"] and it["from"] >= it["until"]:
         errors.append(f"{i}: drop.from must be before drop.until")

@@ -4,6 +4,10 @@ The trophy and ball pictures come from Wikimedia Commons. We cut out the backgro
 and turned the UEFA Euro picture grey. The edited versions of CC BY-SA pictures are shared under the same licence.
 FV Gifts is not affiliated with or endorsed by FIFA, UEFA, adidas, or any league, club or competition.
 
+Club logos (assets/crests) and national team emblems (assets/emblems) are trademarks of their clubs and football
+federations. The picture files come from Wikipedia; Botswana's and Madagascar's come from TheSportsDB.
+They only identify the team, and the items that show them are free and can't be sold.
+
 ball-1970-telstar
   "1970 - Telstar (Mexico) (4171467668).jpg" by 2010 World Cup - Shine 2010 from Johannesburg, South Africa
   Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)

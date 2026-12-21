@@ -1,6 +1,6 @@
 # FV Gifts (FootyGifts Vault)
 
-A football collectibles trading app, as a Telegram Mini App. Collect club scarves, national flags, trophies and World Cup balls, each with a limited supply and its own serial number. Complete sets for profile badges, catch limited-time drops, and trade with other players.
+A football collectibles trading app, as a Telegram Mini App. Collect club scarves, national team emblems, trophies and match balls, each with a limited supply and its own serial number. Complete sets for profile badges, catch limited-time drops, and trade with other players.
 
 Bot: [t.me/giftVaultTG_bot](https://t.me/giftVaultTG_bot)
 
@@ -26,7 +26,7 @@ Money and ownership can only be changed by the server, never by the browser.
 
 ## Features
 
-- Market tabs: **Scarves, Flags, Trophies, Special** (World Cup balls plus the original special gifts), **Community** and Favorites, with search, price sort and a daily "Featured" gift
+- Market tabs: **Scarves, Flags, Trophies, Special** (match balls, clothing badges and special gifts), **Community** and Favorites, with search, price sort and a daily "Featured" gift
 - Football look: pitch green, white and gold, with the FV Gifts football logo
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
@@ -40,22 +40,22 @@ Money and ownership can only be changed by the server, never by the browser.
 - When a community gift sells for the first time, its creator is paid the price minus the 5% fee (as in-app balance)
 - Confetti on buy and sell, haptic feedback, Telegram popups
 
-### Collectibles: scarves, flags, trophies and World Cup balls
+### Collectibles: scarves, national emblems, trophies and match balls
 
 All four categories use the same system (one data file each, the same supply, serial, tier, set, drop, showcase and trading rules):
 
-- **Scarves:** 62 clubs in their real colours, grouped by league or region (`data/clubs.json`)
-- **Flags:** every FIFA nation as an SVG, grouped by confederation; World Cup winners are Legendary and wave (`data/nations.json`)
+- **Scarves:** 61 clubs in their real colours with their club logo, plus limited drops, grouped by league or region (`data/clubs.json`)
+- **Flags:** every FIFA nation, shown by its football emblem and grouped by confederation; World Cup winners are Legendary. The country flag only shows if an emblem picture is missing (`data/nations.json`)
 - **Trophies:** World Cup, Champions League, Europa League, Euro, Copa América, Copa Libertadores, Africa Cup of Nations, Asian Cup, Club World Cup and the top 5 league titles. World Cup (10 copies) and Champions League (25) are Legendary (`data/trophies.json`)
-- **World Cup balls** (in the Special tab): the 10 balls from 1970 Telstar to 2022 Al Rihla, each showing its year and host country. Older, iconic balls are rarer; Legendary balls slowly spin (`data/balls.json`)
+- **Match balls** (in the Special tab): World Cup balls from 1930 to 2026 and Euro balls from 2000 on, each showing its year and host country. Older, iconic balls are rarer; Legendary balls slowly spin (`data/balls.json`)
 - **Limited supply:** every item has a maximum number of copies, and each copy gets a serial number (`#12 / 500`). The database hands out serials in a single step, so two people claiming at the same moment can never push it over the maximum (tested with 60 simultaneous claims on 50 copies: exactly 50 succeeded)
 - **Badges** (in the Special tab): Stone Island, C.P. Company and Lacoste clothing badges (`data/patches.json`; the code calls them patches, because "badge" already means a set reward). Free, swap only
-- **Tiers and prices:** Common 20 Stars (1000 copies), Rare 50 (500), Epic 120 (200), Legendary 300 (50). **Only flags have a price:** scarves, trophies and balls show other companies' brands, so they're free to claim and can only be swapped, never sold. Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim and Legendary flags wave
+- **Tiers:** Common 1000 copies, Rare 500, Epic 200, Legendary 50. **All collectibles are free** and can only be swapped, never sold, because they show the logos of clubs, federations and brands. Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim
 - **One copy per person per item.** No quick sell for collectibles
-- **Sets:** a full league, a continent of flags, World Champions, all 10 World Cup balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles and the Full Trophy Cabinet. Completing one earns a profile badge (24 sets, see `data/sets.json`). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
-- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Sarajevo Derby scarf, Boxing Day 2026 scarf, Bosnia and Herzegovina Independence Day flag (late Feb 2027), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
+- **Sets:** a full league, a continent of nations, World Champions, all World Cup balls, all Euro balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles and the Full Trophy Cabinet. Completing one earns a profile badge (25 sets, see `data/sets.json`). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
+- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Sarajevo Derby scarf, Boxing Day 2026 scarf, Bosnia and Herzegovina Independence Day emblem (late Feb 2027), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
 - **Showcase:** pin up to 6 collectibles from any category to your profile
-- **Images are never drawn by the app.** Club crests go in `assets/crests/<club-id>.png`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp` (cut-outs of freely licensed Wikimedia Commons pictures; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
+- **Images are never drawn by the app.** Club logos go in `assets/crests/<club-id>.webp`, national emblems in `assets/emblems/<code>.webp`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp` (trophies and balls are cut-outs of freely licensed Wikimedia Commons pictures; the logos are trademarks of their owners; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
 
 ### Payments (Telegram Stars)
 
@@ -67,7 +67,6 @@ All four categories use the same system (one data file each, the same supply, se
 
 ### Trading
 
-- **Sell (flags only):** list a copy at your own price; other players buy it (5% fee, the seller gets the rest)
 - **Swap offers:** pick a player (type their @username on your Profile, or tap "Offer a trade" on one of their listings), choose up to 6 of your items and up to 6 of theirs, and send the offer. They accept or decline; you can cancel while it's open. Both players get a message from the bot
 - **All or nothing:** accepting runs as one database transaction. It re-checks that both players still own everything and that nobody would end up with two copies of the same item, then swaps everything at once. If anything fails, nothing changes, even if the server crashes halfway (Postgres undoes an unfinished transaction). Offers that can no longer happen are marked expired
 - **History:** every offer is kept (accepted, declined, cancelled, expired) and the last 30 show on your Profile
@@ -81,7 +80,7 @@ All four categories use the same system (one data file each, the same supply, se
 - `trades.js` - swap offers: builder, incoming and outgoing offers, history
 - `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json`, `data/sets.json` - the collectible and set lists (edit these, then sync, see below)
 - `tools/sync_collectibles.py` - checks the data files and writes the SQL that loads them into the database
-- `assets/flags/` - flag images (from flag-icons, MIT licence); `assets/crests/`, `assets/trophies/`, `assets/balls/` - images you add yourself
+- `assets/flags/` - flag images (from flag-icons, MIT licence), the stand-in for `assets/emblems/`; `assets/crests/`, `assets/trophies/`, `assets/balls/` - images you add yourself
 - `logo.svg` - the FV Gifts football mark (also the browser icon); the "FV Gifts" wordmark is text in `index.html`
 - `bot/welcome.png`, `bot/avatar.png` - the bot's welcome banner and profile picture
 - `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`); upload the result to the `gift-art` storage bucket
@@ -151,12 +150,12 @@ The `img` value must match the file name in storage exactly (case-sensitive). Th
 
 ## Add or change collectibles and sets
 
-1. Edit `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json` or `data/sets.json`. Leave out `max_supply` and `price` to use the tier defaults. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
+1. Edit `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json` or `data/sets.json`. Leave out `max_supply` to use the tier default. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
 2. Run `python tools/sync_collectibles.py`. It checks the files and writes `supabase/seed_collectibles.sql`.
 3. Run that SQL in the Supabase SQL editor. Items you removed are hidden, not deleted, so nobody loses a copy they own.
-4. Commit and sync (the app reads colours, crests, flags and images from the data files).
+4. Commit and sync (the app reads colours, crests, emblems and images from the data files).
 
-Images: save crests as `assets/crests/<club-id>.png`, trophies as `assets/trophies/<id>.webp` (for example `trophy-world-cup.webp`) and balls as `assets/balls/<id>.webp` (for example `ball-1970-telstar.webp`), square with a transparent background. Only use images you have the rights to, and update `assets/CREDITS.txt` when you replace one.
+Images: save crests as `assets/crests/<club-id>.webp`, emblems as `assets/emblems/<code>.webp`, trophies as `assets/trophies/<id>.webp` (for example `trophy-world-cup.webp`) and balls as `assets/balls/<id>.webp` (for example `ball-1970-telstar.webp`), square with a transparent background. Only use images you have the rights to, and update `assets/CREDITS.txt` when you replace one.
 
 ## Bot username
 
@@ -193,7 +192,7 @@ Hosted on Cloudflare (https://g1ftvaults-tlgrm.amarsljivo7.workers.dev/) with Gi
 - [x] Trophies and World Cup balls, new sets and drops
 - [x] Swap offers between players (all-or-nothing, with history and bot messages)
 - [x] Real trophy and ball pictures
-- [ ] Club crest images in `assets/crests/`
+- [x] Club logos and national team emblems
 - [ ] Save favorites on the server
 - [x] Real payments with Telegram Stars, demo mode removed
 - [ ] Final style pass
