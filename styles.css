@@ -1126,3 +1126,127 @@ body::after {
 .card .sale-tag { font-size: 11px; font-weight: 700; color: #ffd23f; text-align: center; margin: -2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .detail-inner .list-price { width: 100%; margin: 8px 0 4px; box-sizing: border-box; }
 .detail-inner #lGet { margin: 2px 0 8px; font-size: 13px; }
+
+/* ===== SCARVES & FLAGS (collectibles.js) ===== */
+.col-head {
+  grid-column: 1 / -1;
+  margin: 10px 2px -4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.col-card .col-art {
+  position: relative;
+  z-index: 1;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+}
+.col-card h3 { margin-top: 4px; }
+.col-sub { position: relative; z-index: 3; font-size: 11px; color: var(--muted); margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-line { position: relative; z-index: 3; font-size: 12px; font-weight: 700; color: #fff; margin: 4px 0 8px; }
+.drop-tag {
+  position: absolute; top: 12px; left: 12px; z-index: 3;
+  font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px;
+  color: #000; background: #ffd23f; box-shadow: 0 0 10px #ffd23f;
+}
+
+/* scarf: club-colour stripes and fringe, crest from assets/crests (never drawn by us) */
+.scarf { position: relative; width: 100%; max-width: 170px; }
+.scarf-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 10px rgba(0,0,0,.4)); animation: floaty 3.6s ease-in-out infinite; }
+.scarf .crest {
+  position: absolute; left: 50%; top: 50%;
+  width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  animation: floaty 3.6s ease-in-out infinite;
+}
+.scarf .crest img { width: 30px; height: 30px; object-fit: contain; }
+.crest-ph {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  font-size: 11px; font-weight: 900; letter-spacing: -.02em;
+  color: var(--b);
+  background: var(--a);
+  border: 3px solid var(--b);
+}
+
+/* flag */
+.flag-wrap { position: relative; width: 120px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.4)); animation: floaty 3.6s ease-in-out infinite; }
+.flag-wrap img { display: block; width: 100%; height: auto; border-radius: 6px; border: 2px solid rgba(255,255,255,.65); }
+
+/* Legendary flags wave */
+.flag-wrap.wave img { animation: flagWave 2.6s ease-in-out infinite; transform-origin: left center; }
+@keyframes flagWave {
+  0%, 100% { transform: perspective(300px) rotateY(0deg) skewY(0deg); }
+  25%      { transform: perspective(300px) rotateY(-14deg) skewY(2deg); }
+  75%      { transform: perspective(300px) rotateY(10deg) skewY(-2deg); }
+}
+
+/* tiers: Rare coloured edge, Epic shimmer, Legendary gold trim (+ glow from .r-legendary) */
+.col-card.r-epic::after,
+.col-card.r-legendary::after {
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+  animation: shimmer 3.2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%   { transform: translateX(-60%) rotate(18deg); }
+  60%, 100% { transform: translateX(260%) rotate(18deg); }
+}
+.col-card.r-legendary { border: 2px solid #ffc233; outline: 1px solid rgba(255,214,102,.6); outline-offset: -6px; }
+.col-card.r-legendary h3 { color: #ffd766; }
+
+/* detail popup */
+.col-hero { --c: #8b5cff; }
+.col-hero .scarf { max-width: 280px; z-index: 1; }
+.col-hero .scarf .crest { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+.col-hero .scarf .crest img { width: 48px; height: 48px; }
+.col-hero .crest-ph { font-size: 17px; }
+.col-hero .flag-wrap { width: 220px; z-index: 1; }
+.col-hero.r-legendary { border: 2px solid #ffc233; box-shadow: 0 0 30px rgba(255,194,51,.6); }
+
+/* profile: showcase, badges, sets */
+.showcase { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.pin {
+  position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--glass); border: var(--glass-border); cursor: pointer;
+}
+.pin.r-rare { border-color: #3dc7ff; }
+.pin.r-epic { border-color: #b266ff; box-shadow: 0 0 12px rgba(178,102,255,.5); }
+.pin.r-legendary { border: 2px solid #ffc233; box-shadow: 0 0 14px rgba(255,194,51,.6); }
+.pin-art { width: 80%; display: flex; justify-content: center; }
+.pin-art .scarf, .pin-art .flag-wrap { width: 100%; max-width: none; }
+.pin-art .scarf .crest { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.pin-art .scarf .crest img { width: 17px; height: 17px; }
+.pin-art .crest-ph { font-size: 7px; border-width: 2px; }
+.pin span { font-size: 11px; font-weight: 800; margin-top: 4px; }
+.empty-pin { color: var(--muted); font-size: 24px; cursor: default; opacity: .5; border-style: dashed; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 10px; border-radius: 14px; font-size: 24px;
+  background: rgba(255,210,63,.12); border: 1px solid rgba(255,210,63,.5);
+}
+.badge small { font-size: 10px; font-weight: 700; color: #ffd23f; }
+.set-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.set-badge { font-size: 22px; width: 30px; text-align: center; filter: grayscale(1); opacity: .45; }
+.set-row.done .set-badge { filter: none; opacity: 1; }
+.set-info { flex: 1; min-width: 0; }
+.set-name { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
+.set-name span:last-child { color: var(--muted); white-space: nowrap; }
+.set-row.done .set-name span:last-child { color: #ffd23f; }
+.set-bar { height: 6px; margin-top: 5px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+.set-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--cyan), var(--pink)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scarf-svg, .scarf .crest, .flag-wrap, .flag-wrap.wave img,
+  .col-card.r-epic::after, .col-card.r-legendary::after { animation: none; }
+}

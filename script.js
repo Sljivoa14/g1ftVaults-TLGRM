@@ -61,6 +61,7 @@ function applyState(s) {
   state.mine = s.mine || [];
   applyOdds(s.odds);
   if (s.upgrade_fee) UPGRADE_FEE = Number(s.upgrade_fee);
+  state.col = s.col || null;   // scarves and flags (collectibles.js)
   renderAll();
 }
 
@@ -93,6 +94,7 @@ const ICON = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+  scarf: '<path d="M7 3h10v7l-3 3v8l-2-1.5L10 21v-8L7 10Z"/><path d="M7 7h10"/>',
   plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
 };
@@ -296,13 +298,16 @@ function renderMarket(animate = false) {
     return;
   }
 
+  // scarves and flags have their own market (collectibles.js)
+  if (tab === "scarves") return renderColMarket("scarf");
+  if (tab === "flags") return renderColMarket("flag");
+
   let list = state.market.filter(g => g.name.toLowerCase().includes(query.toLowerCase()));
 
   if (tab === "fav") list = list.filter(g => state.favorites.includes(g.id));
   if (sort === "low")  list.sort((a, b) => a.price - b.price);
   if (sort === "high") list.sort((a, b) => b.price - a.price);
   if (tab === "all")     list = list.filter(g => g.category === "animals");
-  if (tab === "scarves") list = list.filter(g => g.category === "scarves");
   if (tab === "special") list = list.filter(g => g.category === "special");
   if (tab === "community") list = list.filter(g => g.category === "community");
 
@@ -329,7 +334,8 @@ function renderInventory(animate = false) {
   document.getElementById("invStats").innerHTML =
     `<span>${ico("inventory")}${state.inventory.length} gifts${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total.toFixed(1)}</span>`;
 
-  if (state.inventory.length === 0) {
+  const collection = colInventoryHTML();   // scarves and flags you own
+  if (state.inventory.length === 0 && !collection) {
     invGrid.innerHTML = `<div class="empty">Your inventory is empty.<br>Buy a gift on the Market.</div>`;
     return;
   }
@@ -337,7 +343,7 @@ function renderInventory(animate = false) {
   invGrid.innerHTML = state.inventory.map((g, i) => cardHTML(g, `
     <button class="price sell" onclick="openDetail(${Number(g.id)})">${isListed(g) ? "Edit listing" : "Sell"}</button>
     ${g.upgraded || isListed(g) ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
-  `, i, animate)).join("");
+  `, i, animate)).join("") + collection;
 }
 
 // ---------- RENDER: UPGRADE ----------
@@ -406,6 +412,8 @@ function renderProfile() {
       <div class="panel stat"><b>${state.favorites.length}</b><span>Favorites</span></div>
       <div class="panel stat"><b>${ico("gem")}${num(total.toFixed(1))}</b><span>Portfolio value</span></div>
     </div>
+
+    ${ready ? colProfileHTML() : ""}
 
     <button class="ghost-btn" disabled>${ico("wallet")}Connect wallet (coming soon)</button>
     ${ONLINE ? "" : `<button class="ghost-btn danger" onclick="resetDemo()">${ico("reset")}Reset demo data</button>`}
@@ -1007,6 +1015,11 @@ document.addEventListener("click", e => {
   }
   const card = e.target.closest(".card");
   if (!card || e.target.closest("button")) return;
+  if (card.dataset.col) {           // a scarf or flag
+    const c = card.dataset.copy || card.dataset.listing;
+    openColDetail(card.dataset.col, c ? Number(c) : null);
+    return;
+  }
   const id = Number(card.dataset.id);
   const found = state.market.some(x => x.id === id) || state.inventory.some(x => x.id === id);
   if (!found) return;               // sold items on a creator page have no popup
@@ -1027,6 +1040,7 @@ document.getElementById("revClose").addEventListener("click", () => {
 
 // ---------- START ----------
 function start() {
+  if (!COL.loaded) loadCatalogFiles();   // scarves, flags and sets from data/*.json
   loading = true;
   loadError = null;
   renderAll();     // other tabs show "Loading..."

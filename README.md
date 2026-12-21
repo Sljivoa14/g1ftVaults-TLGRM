@@ -27,7 +27,7 @@ Money and ownership can only be changed by the server, never by the browser.
 ## Features
 
 - Market with search, favorites, price sort and a daily "Featured drop"
-- Categories: Animals, Special, Community (more coming: Scarves, Fruits, Cali Chill)
+- Categories: Animals, Special, Community, Scarves, Flags (more coming: Fruits, Cali Chill)
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
 - Inventory, Upgrade (25 TON, random rarity with a reveal animation) and Profile tabs. The upgrade odds come from the server (`upgrade_odds()`), so the app always shows what the server rolls
@@ -42,11 +42,26 @@ Money and ownership can only be changed by the server, never by the browser.
 - Confetti on buy and sell, haptic feedback, Telegram popups
 - Lean / Miami drip style with a custom graffiti logo
 
+### Scarves & flags (collectibles)
+
+- **62 club scarves** in their real colours, grouped by league or region, and **211 national flags** (every FIFA nation), grouped by confederation
+- **Limited supply:** every item has a maximum number of copies, and each copy gets a serial number (`#12 / 500`). The database hands out serials in a single step, so two people claiming at the same moment can never push it over the maximum (tested with 60 simultaneous claims on 50 copies: exactly 50 succeeded)
+- **Tiers and prices:** Common 20 TON (1000 copies), Rare 50 (500), Epic 120 (200), Legendary 300 (50). Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim and Legendary flags wave
+- **One copy per person per item.** Copies can be traded: list one at your own price and other players can buy it (5% fee, the seller gets the rest). There is no quick sell for scarves and flags
+- **Sets:** collect a full league or a full continent to earn a profile badge (18 sets, see `data/sets.json`)
+- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown)
+- **Showcase:** pin up to 6 scarves or flags to your profile
+- **Crests are never drawn by the app.** Put each club's crest in `assets/crests/<club-id>.png`; until a file is there, the scarf shows a neutral badge with the club's colours and initials
+
 ## Files
 
 - `index.html` - page structure (header, tabs, popups, bottom nav)
 - `styles.css` - all styling and animations
 - `script.js` - rendering, tab logic, create flow, server calls, demo mode, Telegram SDK
+- `collectibles.js` - scarves and flags: market, claim, trading, showcase, sets and badges
+- `data/clubs.json`, `data/nations.json`, `data/sets.json` - the scarf, flag and set lists (edit these, then sync, see below)
+- `tools/sync_collectibles.py` - checks the data files and writes the SQL that loads them into the database
+- `assets/flags/` - flag images (from flag-icons, MIT licence), `assets/crests/` - club crests you add yourself
 - `logo.svg` - the GiftVault logo
 - `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`); upload the result to the `gift-art` storage bucket
 
@@ -62,14 +77,17 @@ Tables:
 - `gifts` - every gift: official ones and user submissions (`status`: `pending`, `approved`, `rejected`; `creator_id`; `img_url`; `tier`; `category`)
 - `user_gifts` - who owns what; each gift can have only one owner. `price` is the gift's value for quick sell (never set from a listing price), `listed_price` is set while it's listed for sale
 - `sales` - every sale (first sales and resales), for price history and a "recently sold" feed later
+- `collectibles` - every scarf and flag: tier, price, `max_supply`, `minted` (copies handed out so far; a check makes sure it never goes over the maximum), optional drop window
+- `collectible_copies` - who owns which copy and its serial (one copy per person per item, each serial used once), plus `listed_price` while it's for sale
+- `collectible_sets`, `user_badges`, `collectible_sales` - sets, earned badges and trade history; `profiles.showcase` holds up to 6 pinned copies
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else is changed through the Edge Function using the service role.
 
-Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`.
+Database functions (callable only by the service role): `get_state`, `buy_gift`, `sell_gift` (quick sell), `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `upgrade_odds`, and for scarves and flags `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`.
 
 Storage: public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
 
-Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`.
+Edge Function: `smart-action` (JWT verification is off; it authenticates players by verifying Telegram's `initData` signature instead). Actions: `load`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`, and for scarves and flags `claim`, `clist`, `cunlist`, `cbuy`, `showcase`.
 
 Submission rules enforced by the server: name 2-24 characters, price 1-1000, at most 3 submissions per day and 5 pending items per creator.
 
@@ -108,9 +126,18 @@ Check each item for stolen art, real brands, real people and adult content befor
 
 The `img` value must match the file name in storage exactly (case-sensitive). The same goes for every file the page loads from Netlify, such as `styles.css`.
 
+## Add or change scarves, flags and sets
+
+1. Edit `data/clubs.json`, `data/nations.json` or `data/sets.json`. Leave out `max_supply` and `price` to use the tier defaults. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
+2. Run `python tools/sync_collectibles.py`. It checks the files and writes `supabase/seed_collectibles.sql`.
+3. Run that SQL in the Supabase SQL editor. Items you removed are hidden, not deleted, so nobody loses a copy they own.
+4. Commit and sync (the app reads the colours, crests and flags from the data files).
+
+Club crests: save each one as `assets/crests/<club-id>.png` (for example `assets/crests/fk-sarajevo.png`), square with a transparent background. Only use crests you have the rights to.
+
 ## Run locally
 
-Open `index.html` in a browser. It runs in demo mode (local fake data, saved on the device). To test the real backend, open the bot inside Telegram. Inside Telegram nothing but favorites is stored on the device: balance and gifts always come from the server.
+Serve the folder with a local web server (for example `python -m http.server`) and open it in a browser; opening `index.html` directly can't load the `data/` files. It runs in demo mode (local fake data, saved on the device). To test the real backend, open the bot inside Telegram. Inside Telegram nothing but favorites is stored on the device: balance and gifts always come from the server.
 
 ## Deploy
 
@@ -135,7 +162,9 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [x] Player-to-player listings (sellers set a price, buyers pay the seller)
 - [ ] Report button, rules screen and an in-app admin screen
 - [x] Better bot: welcome message with picture and Open button, description, commands
-- [ ] Scarves (country flags), Fruits and Cali Chill collections
+- [x] Scarves and flags: limited supply with serials, tiers, sets and badges, limited drops, trading, profile showcase
+- [ ] Club crest images in `assets/crests/`
+- [ ] Fruits and Cali Chill collections
 - [ ] Save favorites on the server
 - [ ] Final style pass and remove demo mode
 - [ ] Wallet (TON Connect) and real payments
