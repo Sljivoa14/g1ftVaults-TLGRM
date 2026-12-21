@@ -145,3 +145,153 @@ patch-lacoste
   Licence: Public domain
   Changes: cropped, resized, corners rounded
   https://commons.wikimedia.org/wiki/File:Collections_Mus%C3%A9e_National_du_Sport._Collections_Tenues_et_accessoires._Polo-Borotra,_Jean_-_btv1b10559635f_(1_of_5).jpg
+
+ball-1930-tiento
+  "1930 World Cup Final ball Argentina.jpg" by Oldelpaso
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:1930_World_Cup_Final_ball_Argentina.jpg
+
+ball-1930-t-model
+  "1930 World Cup Final Ball Uruguay.jpg" by Oldelpaso
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:1930_World_Cup_Final_Ball_Uruguay.jpg
+
+ball-1934-federale-102
+  "Federale 102.jpg" by MDBR
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Federale_102.jpg
+
+ball-1938-allen
+  "Allen-1938.jpg" by MDBR
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Allen-1938.jpg
+
+ball-1950-duplo-t
+  "Duplo T-1950.jpg" by MDBR
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Duplo_T-1950.jpg
+
+ball-1954-swiss-world-champion
+  "Swiss World Champion-1954.jpg" by MDBR
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Swiss_World_Champion-1954.jpg
+
+ball-1958-top-star
+  "Top Star-1958.jpg" by MDBR
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Top_Star-1958.jpg
+
+ball-1962-crack
+  "Crack-1962.jpg" by MDBR
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Crack-1962.jpg
+
+ball-1966-challenge
+  "Close-up of the ball from the 1966 World Cup Final (3302542219).jpg" by Ben Sutherland from Forest Hill, London, European Union
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Close-up_of_the_ball_from_the_1966_World_Cup_Final_(3302542219).jpg
+
+ball-1974-telstar-durlast
+  "Telstar Durlast.jpg" by shine2010
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Telstar_Durlast.jpg
+
+ball-1982-tango-espana
+  "1982 TangoEspana.jpg" by Chong Fat at Chinese Wikipedia
+  Licence: Public domain
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:1982_TangoEspana.jpg
+
+ball-1990-etrusco-unico
+  "1990 -Etrusco (Unico) (4170713865).jpg" by 2010 World Cup - Shine 2010 from Johannesburg, South Africa
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:1990_-Etrusco_(Unico)_(4170713865).jpg
+
+ball-1998-tricolore
+  "1998 - Tricolore (France) (4170715889).jpg" by 2010 World Cup - Shine 2010 from Johannesburg, South Africa
+  Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:1998_-_Tricolore_(France)_(4170715889).jpg
+
+ball-2026-trionda
+  "Adidas Trionda ball.jpg" by OhanaUnitedTalk page
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Adidas_Trionda_ball.jpg
+
+ball-2000-terrestra
+  "Euro 2000 ball.JPG" by Liondartois
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Euro_2000_ball.JPG
+
+ball-2004-roteiro
+  "Euro 2004 ball.JPG" by Liondartois
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Euro_2004_ball.JPG
+
+ball-2008-europass
+  "Euro 2008 ball.JPG" by Liondartois
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Euro_2008_ball.JPG
+
+ball-2012-tango-12
+  "Euro 2012 ball.JPG" by Liondartois
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Euro_2012_ball.JPG
+
+ball-2016-beau-jeu
+  "Adidas Beau Jeu (cropped).jpg" by MÆBŒ
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Adidas_Beau_Jeu_(cropped).jpg
+
+ball-2020-uniforia
+  "4-adidas-euro-2020-ball-min.jpg" by Ik ben groot
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:4-adidas-euro-2020-ball-min.jpg
+
+ball-2011-finale-london
+  "Ballon de la finale de la Champions League féminine 2011 (cropped).JPG" by Benoît Prieur
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Ballon_de_la_finale_de_la_Champions_League_f%C3%A9minine_2011_(cropped).JPG
+
+ball-2016-finale-reggio
+  "Ballon de la finale de la Champions League féminine 2015 (cropped).JPG" by Benoît Prieur
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Ballon_de_la_finale_de_la_Champions_League_f%C3%A9minine_2015_(cropped).JPG
+
+ball-2017-finale-cardiff
+  "Ballon de la finale de la Champions League féminine 2017 (cropped).JPG" by Benoît Prieur
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Ballon_de_la_finale_de_la_Champions_League_f%C3%A9minine_2017_(cropped).JPG
+
+ball-2018-finale-kyiv
+  "Ballon de la finale de la Champions League féminine 2018 (cropped).JPG" by Benoît Prieur
+  Licence: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Ballon_de_la_finale_de_la_Champions_League_f%C3%A9minine_2018_(cropped).JPG
+
+ball-2019-finale-19
+  "Adidas Finale 2019.jpg" by Анна Нэсси
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:Adidas_Finale_2019.jpg

@@ -20,6 +20,8 @@
   {"id": "flags-afc", "name": "Asian Nations", "badge": "🌏", "match": {"kind": "flag", "confederation": "AFC"}},
   {"id": "flags-ofc", "name": "Oceania Nations", "badge": "🌊", "match": {"kind": "flag", "confederation": "OFC"}},
   {"id": "world-cup-balls", "name": "World Cup Balls", "badge": "⚽", "match": {"kind": "ball", "group": "World Cup"}},
+  {"id": "euro-balls", "name": "Euro Balls", "badge": "🇪🇺", "match": {"kind": "ball", "group": "Euro"}},
+  {"id": "champions-league-balls", "name": "Champions League Balls", "badge": "🌟", "match": {"kind": "ball", "group": "Champions League"}},
   {"id": "european-trophies", "name": "European Trophies", "badge": "🇪🇺", "match": {"kind": "trophy", "ids": ["trophy-champions-league", "trophy-europa-league", "trophy-euro"]}},
   {"id": "international-trophies", "name": "International Glory", "badge": "🌍", "match": {"kind": "trophy", "group": "International"}},
   {"id": "club-trophies", "name": "Club Competitions", "badge": "🏟️", "match": {"kind": "trophy", "group": "Club competitions"}},
