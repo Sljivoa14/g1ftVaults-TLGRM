@@ -14,7 +14,7 @@ Opened in a normal browser (outside Telegram), the app only shows a link to the 
 
 ```
 Telegram app
-  -> loads the site from Netlify (HTML, CSS, JS, images)
+  -> loads the site from Cloudflare (HTML, CSS, JS, images)
   -> script.js calls the Supabase Edge Function "smart-action"
   -> the function verifies Telegram's signed login (initData) with the bot token
   -> it calls database functions (get_state, buy_gift, sell_gift, upgrade_gift, submit_gift)
@@ -75,7 +75,7 @@ All four categories use the same system (one data file each, the same supply, se
 
 - `index.html` - page structure (header, tabs, popups, bottom nav)
 - `styles.css` - all styling and animations
-- `script.js` - rendering, tab logic, create flow, server calls, demo mode, Telegram SDK
+- `script.js` - rendering, tab logic, create flow, server calls, payments, Telegram SDK
 - `collectibles.js` - scarves, flags, trophies and balls: market, claim, listings, showcase, sets and badges
 - `trades.js` - swap offers: builder, incoming and outgoing offers, history
 - `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json`, `data/sets.json` - the collectible and set lists (edit these, then sync, see below)
@@ -116,7 +116,6 @@ Submission rules enforced by the server: name 2-24 characters, price 2-1000 (who
 Secrets (set in Supabase, never in this repo):
 
 - `BOT_TOKEN` - the Telegram bot token
-- `APP_URL` - where the app is hosted (with a `/` at the end); used for the bot's buttons and pictures
 
 ## Telegram bot
 
@@ -147,7 +146,7 @@ Check each item for stolen art, real brands, real people and adult content befor
 3. Add a row to the `gifts` table (id, img, img_url, name, price, serial, color, category, tier).
 4. Commit and sync.
 
-The `img` value must match the file name in storage exactly (case-sensitive). The same goes for every file the page loads from Netlify, such as `styles.css`.
+The `img` value must match the file name in storage exactly (case-sensitive). The same goes for every file the page loads from Cloudflare, such as `styles.css`.
 
 ## Add or change collectibles and sets
 
@@ -168,7 +167,7 @@ Serve the folder with a local web server (for example `python -m http.server`) a
 
 ## Deploy
 
-Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the site updates. The bot's menu button (set via @BotFather) points to the Netlify URL.
+Hosted on Cloudflare (https://g1ftvaults-tlgrm.amarsljivo7.workers.dev/) with GitHub auto-deploy: push to `main` and the site updates. The address is set as `APP_URL` in both Edge Functions; after changing it, deploy them and open the `bot` function's URL once, which updates the bot's menu button and Telegram settings.
 
 ## Roadmap
 
