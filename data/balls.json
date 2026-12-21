@@ -1,15 +1,15 @@
 {
- "_about": "World Cup match balls. Images are NOT drawn by the app: put each one in assets/balls/<id>.png (square, transparent background). Until a file is there a plain neutral ball with the year is shown. Older and more iconic balls are rarer. Run tools/sync_collectibles.py after editing.",
+ "_about": "World Cup match balls. Images are NOT drawn by the app: they are photos in assets/balls/<id>.webp (square, transparent background). Until a file is there a plain neutral ball with the year is shown. Older and more iconic balls are rarer. Run tools/sync_collectibles.py after editing.",
  "balls": [
-  {"id": "ball-1970-telstar", "name": "Telstar", "year": 1970, "host": "Mexico", "tier": "Legendary", "max_supply": 25, "image": "assets/balls/ball-1970-telstar.png"},
-  {"id": "ball-1978-tango", "name": "Tango", "year": 1978, "host": "Argentina", "tier": "Legendary", "max_supply": 40, "image": "assets/balls/ball-1978-tango.png"},
-  {"id": "ball-1986-azteca", "name": "Azteca", "year": 1986, "host": "Mexico", "tier": "Epic", "max_supply": 100, "image": "assets/balls/ball-1986-azteca.png"},
-  {"id": "ball-1994-questra", "name": "Questra", "year": 1994, "host": "United States", "tier": "Epic", "max_supply": 150, "image": "assets/balls/ball-1994-questra.png"},
-  {"id": "ball-2002-fevernova", "name": "Fevernova", "year": 2002, "host": "South Korea & Japan", "tier": "Rare", "max_supply": 300, "image": "assets/balls/ball-2002-fevernova.png"},
-  {"id": "ball-2006-teamgeist", "name": "Teamgeist", "year": 2006, "host": "Germany", "tier": "Rare", "max_supply": 400, "image": "assets/balls/ball-2006-teamgeist.png"},
-  {"id": "ball-2010-jabulani", "name": "Jabulani", "year": 2010, "host": "South Africa", "tier": "Rare", "max_supply": 500, "image": "assets/balls/ball-2010-jabulani.png"},
-  {"id": "ball-2014-brazuca", "name": "Brazuca", "year": 2014, "host": "Brazil", "tier": "Common", "max_supply": 800, "image": "assets/balls/ball-2014-brazuca.png"},
-  {"id": "ball-2018-telstar-18", "name": "Telstar 18", "year": 2018, "host": "Russia", "tier": "Common", "max_supply": 1000, "image": "assets/balls/ball-2018-telstar-18.png"},
-  {"id": "ball-2022-al-rihla", "name": "Al Rihla", "year": 2022, "host": "Qatar", "tier": "Common", "max_supply": 1000, "image": "assets/balls/ball-2022-al-rihla.png"}
+  {"id": "ball-1970-telstar", "name": "Telstar", "year": 1970, "host": "Mexico", "tier": "Legendary", "max_supply": 25, "image": "assets/balls/ball-1970-telstar.webp"},
+  {"id": "ball-1978-tango", "name": "Tango", "year": 1978, "host": "Argentina", "tier": "Legendary", "max_supply": 40, "image": "assets/balls/ball-1978-tango.webp"},
+  {"id": "ball-1986-azteca", "name": "Azteca", "year": 1986, "host": "Mexico", "tier": "Epic", "max_supply": 100, "image": "assets/balls/ball-1986-azteca.webp"},
+  {"id": "ball-1994-questra", "name": "Questra", "year": 1994, "host": "United States", "tier": "Epic", "max_supply": 150, "image": "assets/balls/ball-1994-questra.webp"},
+  {"id": "ball-2002-fevernova", "name": "Fevernova", "year": 2002, "host": "South Korea & Japan", "tier": "Rare", "max_supply": 300, "image": "assets/balls/ball-2002-fevernova.webp"},
+  {"id": "ball-2006-teamgeist", "name": "Teamgeist", "year": 2006, "host": "Germany", "tier": "Rare", "max_supply": 400, "image": "assets/balls/ball-2006-teamgeist.webp"},
+  {"id": "ball-2010-jabulani", "name": "Jabulani", "year": 2010, "host": "South Africa", "tier": "Rare", "max_supply": 500, "image": "assets/balls/ball-2010-jabulani.webp"},
+  {"id": "ball-2014-brazuca", "name": "Brazuca", "year": 2014, "host": "Brazil", "tier": "Common", "max_supply": 800, "image": "assets/balls/ball-2014-brazuca.webp"},
+  {"id": "ball-2018-telstar-18", "name": "Telstar 18", "year": 2018, "host": "Russia", "tier": "Common", "max_supply": 1000, "image": "assets/balls/ball-2018-telstar-18.webp"},
+  {"id": "ball-2022-al-rihla", "name": "Al Rihla", "year": 2022, "host": "Qatar", "tier": "Common", "max_supply": 1000, "image": "assets/balls/ball-2022-al-rihla.webp"}
  ]
 }

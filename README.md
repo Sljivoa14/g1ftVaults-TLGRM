@@ -54,7 +54,7 @@ All four categories use the same system (one data file each, the same supply, se
 - **Sets:** a full league, a continent of flags, World Champions, all 10 World Cup balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles and the Full Trophy Cabinet. Completing one earns a profile badge (24 sets, see `data/sets.json`). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
 - **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Sarajevo Derby scarf, Boxing Day 2026 scarf, Bosnia and Herzegovina Independence Day flag (late Feb 2027), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
 - **Showcase:** pin up to 6 collectibles from any category to your profile
-- **Images are never drawn by the app.** Club crests go in `assets/crests/<club-id>.png`, trophies in `assets/trophies/<id>.png`, balls in `assets/balls/<id>.png`. Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
+- **Images are never drawn by the app.** Club crests go in `assets/crests/<club-id>.png`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp` (cut-outs of freely licensed Wikimedia Commons pictures; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
 
 ### Trading
 
@@ -147,7 +147,7 @@ The `img` value must match the file name in storage exactly (case-sensitive). Th
 3. Run that SQL in the Supabase SQL editor. Items you removed are hidden, not deleted, so nobody loses a copy they own.
 4. Commit and sync (the app reads colours, crests, flags and images from the data files).
 
-Images: save crests as `assets/crests/<club-id>.png`, trophies as `assets/trophies/<id>.png` (for example `trophy-world-cup.png`) and balls as `assets/balls/<id>.png` (for example `ball-1970-telstar.png`), square with a transparent background. Only use images you have the rights to.
+Images: save crests as `assets/crests/<club-id>.png`, trophies as `assets/trophies/<id>.webp` (for example `trophy-world-cup.webp`) and balls as `assets/balls/<id>.webp` (for example `ball-1970-telstar.webp`), square with a transparent background. Only use images you have the rights to, and update `assets/CREDITS.txt` when you replace one.
 
 ## Bot username
 
@@ -183,7 +183,8 @@ Hosted on Netlify with GitHub auto-deploy: commit and sync in VS Code and the si
 - [x] Rebrand to FV Gifts, animals removed
 - [x] Trophies and World Cup balls, new sets and drops
 - [x] Swap offers between players (all-or-nothing, with history and bot messages)
-- [ ] Club crest, trophy and ball images in `assets/`
+- [x] Real trophy and ball pictures
+- [ ] Club crest images in `assets/crests/`
 - [ ] Save favorites on the server
 - [ ] Final style pass and remove demo mode
 - [ ] Wallet (TON Connect) and real payments
