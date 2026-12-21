@@ -128,7 +128,7 @@ The bot replies through the Supabase Edge Function `bot` (a webhook, set up once
 - `/create` - how to make a gift, with a button that opens the app on the Create tab (`?view=create`)
 - any other message - a short reply with the Open button
 
-The webhook only accepts updates carrying Telegram's secret header (derived from `BOT_TOKEN`), so nobody else can make the bot send messages. Opening the function's URL in a browser shows the webhook's health (connected, pending updates, last error).
+The webhook only accepts updates carrying Telegram's secret header (derived from `BOT_TOKEN`), so nobody else can make the bot send messages. The webhook's health page (connected, pending updates, last error) needs the same header, so opening the function's URL in a browser only shows `unauthorized`.
 
 The bot's name ("FV Gifts"), description, short description, commands and the menu button ("Open FV Gifts") are set through the Bot API. The @username (`giftVaultTG_bot`) can't be changed there; see "Bot username" below. The profile picture can only be set in @BotFather (`/setuserpic`); use `bot/avatar.png`.
 
