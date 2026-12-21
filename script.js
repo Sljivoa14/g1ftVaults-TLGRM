@@ -224,7 +224,8 @@ function renderMarket(animate = false) {
   if (tab === "special") list = list.filter(g => g.category === "special");
   if (tab === "community") list = list.filter(g => g.category === "community");
 
-  const balls = tab === "special" ? colMarketHTML("ball") : "";
+  // World Cup balls and badges share the Special tab; colMarketHTML repeats its loading/error message, so show it once
+  const balls = tab !== "special" ? "" : COL.loaded ? colMarketHTML("ball") + colMarketHTML("patch") : colMarketHTML("ball");
   if (list.length === 0 && !balls) {
     grid.innerHTML = `<div class="empty">Nothing here yet</div>`;
     return;

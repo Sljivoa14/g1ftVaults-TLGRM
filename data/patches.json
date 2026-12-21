@@ -1,0 +1,8 @@
+{
+ "_about": "Terrace-style clothing badges, shown in the Special tab. Images are photos or logos in assets/patches/<id>.webp (credits in assets/CREDITS.txt). They are other companies' brands, so they are always free and swap only. Run tools/sync_collectibles.py after editing.",
+ "patches": [
+  {"id": "patch-stone-island", "name": "Stone Island Badge", "country": "Italy", "tier": "Epic", "image": "assets/patches/patch-stone-island.webp"},
+  {"id": "patch-cp-company", "name": "C.P. Company Badge", "country": "Italy", "tier": "Epic", "image": "assets/patches/patch-cp-company.webp"},
+  {"id": "patch-lacoste", "name": "Lacoste Crocodile", "country": "France", "tier": "Epic", "image": "assets/patches/patch-lacoste.webp"}
+ ]
+}

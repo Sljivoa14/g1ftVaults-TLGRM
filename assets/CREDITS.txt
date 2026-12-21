@@ -123,3 +123,21 @@ trophy-ligue-1
   "Hexagoal.jpg" by Gundan
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   https://commons.wikimedia.org/wiki/File:Hexagoal.jpg
+
+patch-stone-island
+  "Stone Island.jpg" by Aaburlaka
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  Changes: cropped, resized, corners rounded
+  https://commons.wikimedia.org/wiki/File:Stone_Island.jpg
+
+patch-cp-company
+  "C.P. Company logo.svg" by C.P. Company
+  Licence: Public domain (simple text logo; still a trademark)
+  Changes: cropped, resized, corners rounded
+  https://commons.wikimedia.org/wiki/File:C.P._Company_logo.svg
+
+patch-lacoste
+  "Collections Musée National du Sport. Collections Tenues et accessoires. Polo-Borotra, Jean - btv1b10559635f (1 of 5).jpg" by Musée National du Sport / Gallica
+  Licence: Public domain
+  Changes: cropped, resized, corners rounded
+  https://commons.wikimedia.org/wiki/File:Collections_Mus%C3%A9e_National_du_Sport._Collections_Tenues_et_accessoires._Polo-Borotra,_Jean_-_btv1b10559635f_(1_of_5).jpg

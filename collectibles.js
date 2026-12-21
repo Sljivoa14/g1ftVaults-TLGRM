@@ -14,11 +14,11 @@ const COL = { files: {}, loaded: false, error: null };
 async function loadCatalogFiles() {
   try {
     const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-    const [clubs, nations, trophies, balls] = await Promise.all(
-      ["clubs", "nations", "trophies", "balls"].map(n => get(`data/${n}.json`)));
+    const [clubs, nations, trophies, balls, patches] = await Promise.all(
+      ["clubs", "nations", "trophies", "balls", "patches"].map(n => get(`data/${n}.json`)));
     COL.files = {};
     const add = (list, kind) => { for (const x of list) if (COL_ID.test(x.id)) COL.files[x.id] = { ...x, kind }; };
-    add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball");
+    add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball"); add(patches.patches, "patch");
     COL.loaded = true;
   } catch (e) {
     COL.error = String(e.message || e);
@@ -107,11 +107,11 @@ function flagArt(it) {
 
 // Trophies and balls: the picture always comes from assets/ (never drawn here).
 // A missing file shows a neutral stand-in instead, so the app keeps working.
-const IMG_PATH = /^assets\/(trophies|balls)\/[a-z0-9-]+\.(png|webp|svg)$/;
+const IMG_PATH = /^assets\/(trophies|balls|patches)\/[a-z0-9-]+\.(png|webp|svg)$/;
 function imageFallback(img) {
   missingCrests.add(img.getAttribute("src"));
   const t = document.createElement("template");
-  t.innerHTML = img.dataset.kind === "ball" ? ballPlaceholder(img.dataset.year) : trophyPlaceholder();
+  t.innerHTML = placeholder(img.dataset.kind, img.dataset.year);
   img.replaceWith(t.content.firstElementChild);
 }
 // a plain cup outline, the same for every trophy: no real trophy design
@@ -124,11 +124,14 @@ const trophyPlaceholder = () => `
 // a plain shaded ball with the year on it: no real match-ball design
 const ballPlaceholder = year => `<div class="ph-ball"><span>${Number(year) || ""}</span></div>`;
 
+const placeholder = (kind, year) =>
+  kind === "ball" ? ballPlaceholder(year) : kind === "patch" ? `<div class="ph-patch"></div>` : trophyPlaceholder();
+
 function pictureArt(it, cls) {
   const src = IMG_PATH.test(it.image || "") ? it.image : "";
   const legendary = it.tier === "Legendary";
   const inner = !src || missingCrests.has(src)
-    ? (it.kind === "ball" ? ballPlaceholder(it.year) : trophyPlaceholder())
+    ? placeholder(it.kind, it.year)
     : `<img src="${esc(src)}" alt="" draggable="false" data-kind="${it.kind}" data-year="${Number(it.year) || ""}" onerror="imageFallback(this)">`;
   return `<div class="${cls}${legendary ? " legendary" : ""}">${inner}</div>`;
 }
@@ -137,6 +140,7 @@ const colArt = it =>
   it.kind === "scarf" ? scarfArt(it)
   : it.kind === "flag" ? flagArt(it)
   : it.kind === "trophy" ? pictureArt(it, "trophy-wrap")
+  : it.kind === "patch" ? pictureArt(it, "patch-wrap")
   : pictureArt(it, "ball-wrap" + (it.tier === "Legendary" ? " spin" : ""));
 
 // the small grey line under the name
@@ -144,6 +148,7 @@ const colSubtitle = it =>
   it.kind === "scarf" ? it.league
   : it.kind === "flag" ? it.confederation
   : it.kind === "trophy" ? it.scope
+  : it.kind === "patch" ? it.country
   : `${Number(it.year)} · ${it.host}`;
 
 // ---------- CARDS ----------
@@ -223,6 +228,7 @@ function colMarketHTML(kind) {
       const g = kind === "scarf" ? (it.region || it.league)
         : kind === "flag" ? it.confederation
         : kind === "trophy" ? it.group
+        : kind === "patch" ? "🧥 Badges"
         : "⚽ World Cup balls";
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
@@ -320,6 +326,7 @@ function openColDetail(id, copyId = null) {
   const where = it.kind === "scarf" ? `${esc(it.league)} · ${esc(it.country)}`
     : it.kind === "ball" ? `World Cup ${Number(it.year)} · ${esc(it.host)}`
     : it.kind === "trophy" ? `${esc(it.group)} · ${esc(it.scope)}`
+    : it.kind === "patch" ? `Clothing badge · ${esc(it.country)}`
     : esc(it.confederation);
   document.getElementById("detailBody").innerHTML = `
     <div class="dt-hero col-hero r-${it.tier.toLowerCase()}" style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#1f9d55")}">${colArt(it)}</div>

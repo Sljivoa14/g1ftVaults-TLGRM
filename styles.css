@@ -1287,6 +1287,17 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
   box-shadow: inset -6px -8px 14px rgba(0,0,0,.25);
 }
 .ph-ball span { font-family: "Titan One", "Fredoka", sans-serif; font-size: 18px; color: #0b2e1a; opacity: .75; }
+.patch-wrap {
+  position: relative; z-index: 1;
+  width: 116px; height: 104px;
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,.45));
+  animation: floaty 3.6s ease-in-out infinite;
+}
+.patch-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.ph-patch { width: 90%; aspect-ratio: 3 / 2; border-radius: 10px; background: rgba(255,255,255,.12); border: 2px dashed rgba(255,255,255,.35); }
+.col-hero .patch-wrap { width: 210px; height: 190px; }
+.pin-art .patch-wrap, .t-art .patch-wrap { width: 100%; height: auto; aspect-ratio: 1; animation: none; }
 /* Legendary balls slowly spin */
 .ball-wrap.spin img, .ball-wrap.spin .ph-ball { animation: ballSpin 9s linear infinite; }
 @keyframes ballSpin { to { transform: rotate(360deg); } }
@@ -1339,7 +1350,7 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 .t-history { margin-top: 12px; }
 .t-history summary { cursor: pointer; font-weight: 700; color: var(--mint); }
 @media (prefers-reduced-motion: reduce) {
-  .trophy-wrap, .ball-wrap, .ball-wrap.spin img, .ball-wrap.spin .ph-ball { animation: none; }
+  .trophy-wrap, .ball-wrap, .patch-wrap, .ball-wrap.spin img, .ball-wrap.spin .ph-ball { animation: none; }
 }
 
 /* ===== ADD STARS ===== */

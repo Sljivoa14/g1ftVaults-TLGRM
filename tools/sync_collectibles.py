@@ -1,5 +1,5 @@
 """
-Sync the collectibles in data/*.json (clubs, nations, trophies, balls, sets) into the database.
+Sync the collectibles in data/*.json (clubs, nations, trophies, balls, patches, sets) into the database.
 
     python tools/sync_collectibles.py
 
@@ -49,16 +49,19 @@ for c in load("clubs.json")["clubs"]:
     items.append(c)
 for n in load("nations.json")["nations"]:
     items.append(dict(n, kind="flag"))
-IMG = re.compile(r"^assets/(trophies|balls)/[a-z0-9-]+\.(png|webp|svg)$")
+IMG = re.compile(r"^assets/(trophies|balls|patches)/[a-z0-9-]+\.(png|webp|svg)$")
 for t in load("trophies.json")["trophies"]:
     items.append(dict(t, kind="trophy"))
 for b in load("balls.json")["balls"]:
     if not isinstance(b.get("year"), int) or not b.get("host"):
         errors.append(f"{b.get('id')}: a ball needs a year (number) and a host country")
     items.append(dict(b, kind="ball"))
+for p in load("patches.json")["patches"]:
+    items.append(dict(p, kind="patch"))
+FOLDER = {"trophy": "trophies", "ball": "balls", "patch": "patches"}
 for it in items:
-    if it["kind"] in ("trophy", "ball") and not IMG.match(it.get("image", "")):
-        errors.append(f"{it.get('id')}: image must look like assets/{'trophies' if it['kind'] == 'trophy' else 'balls'}/<name>.png")
+    if it["kind"] in FOLDER and not IMG.match(it.get("image", "")):
+        errors.append(f"{it.get('id')}: image must look like assets/{FOLDER[it['kind']]}/<name>.png")
 
 seen = set()
 for it in items:
@@ -72,7 +75,7 @@ for it in items:
         errors.append(f"{i}: tier must be one of {', '.join(SUPPLY)}")
         continue
     it["max_supply"] = int(it.get("max_supply") or SUPPLY[it["tier"]])
-    # clubs, trophies and balls are other companies' brands: free to claim, swap only
+    # clubs, trophies, balls and patches are other companies' brands: free to claim, swap only
     it["price"] = int(it.get("price") or PRICE[it["tier"]]) if it["kind"] == "flag" else 0
     if it["max_supply"] < 1 or it["price"] < 0:
         errors.append(f"{i}: max_supply and price must be positive")
@@ -147,7 +150,7 @@ with open(out, "w", encoding="utf-8") as f:
     f.write(sql)
 
 count = lambda k: sum(1 for it in items if it["kind"] == k)
-print(f"OK: {count('scarf')} scarves, {count('flag')} flags, {count('trophy')} trophies, {count('ball')} balls, {len(sets)} sets")
+print(f"OK: {count('scarf')} scarves, {count('flag')} flags, {count('trophy')} trophies, {count('ball')} balls, {count('patch')} patches, {len(sets)} sets")
 for s in sets:
     print(f"  {s['badge']} {s['name']}: {len(s['items'])} items")
 print(f"Wrote {os.path.relpath(out, ROOT)}")
