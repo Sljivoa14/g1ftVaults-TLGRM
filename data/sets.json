@@ -58,6 +58,8 @@
   {"id": "international-trophies", "name": "International Glory", "badge": "🌍", "match": {"kind": "trophy", "group": "International"}},
   {"id": "club-trophies", "name": "Club Competitions", "badge": "🏟️", "match": {"kind": "trophy", "group": "Club competitions"}},
   {"id": "league-trophies", "name": "Top 5 League Titles", "badge": "🥇", "match": {"kind": "trophy", "group": "League titles"}},
+  {"id": "domestic-cups", "name": "Domestic Cups", "badge": "🏺", "match": {"kind": "trophy", "group": "Domestic cups"}},
+  {"id": "awards", "name": "Golden Awards", "badge": "🎖️", "match": {"kind": "trophy", "group": "Awards"}},
   {"id": "trophy-cabinet", "name": "Full Trophy Cabinet", "badge": "🏆", "match": {"kind": "trophy"}}
  ]
 }

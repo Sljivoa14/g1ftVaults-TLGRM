@@ -129,6 +129,66 @@ trophy-ligue-1
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   https://commons.wikimedia.org/wiki/File:Hexagoal.jpg
 
+trophy-uefa-super-cup
+  "2015 UEFA Super Cup 54 (cropped).jpg" by Bandideux
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:2015_UEFA_Super_Cup_54_%28cropped%29.jpg
+
+trophy-afc-champions-league
+  "AFC Champions League trophy.jpg" by Mehdi Bolourian
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  https://commons.wikimedia.org/wiki/File:AFC_Champions_League_trophy.jpg
+
+trophy-womens-world-cup
+  "FIFA Women World Cup Trophy (Ank Kumar, Infosys Limited) 03 (cropped).jpg" by Ank Kumar
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:FIFA_Women_World_Cup_Trophy_%28Ank_Kumar%2C_Infosys_Limited%29_03_%28cropped%29.jpg
+
+trophy-nations-league
+  "2019 UEFA Nations League Trophy CR7Museum.jpg" by Tkotw12
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:2019_UEFA_Nations_League_Trophy_CR7Museum.jpg
+
+trophy-fa-cup
+  "The FA Cup Trophy.jpg" by Carlos yo
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:The_FA_Cup_Trophy.jpg
+
+trophy-efl-cup
+  "League Cup at Old Trafford.jpg" by VEO15
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:League_Cup_at_Old_Trafford.jpg
+
+trophy-community-shield
+  "FA Community Shield.JPG" by Seth Whales
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:FA_Community_Shield.JPG
+
+trophy-dfb-pokal
+  "2018-09-17 Eintracht Frankfurt Golf Open DFB Pokal-8909.jpg" by Olaf Kosinsky
+  Licence: CC BY-SA 3.0 de (https://creativecommons.org/licenses/by-sa/3.0/de/)
+  https://commons.wikimedia.org/wiki/File:2018-09-17_Eintracht_Frankfurt_Golf_Open_DFB_Pokal-8909.jpg
+
+trophy-scottish-cup
+  "Scottish cup.jpg" by Isaac Freeman
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:Scottish_cup.jpg
+
+trophy-taca-de-portugal
+  "Taça de Portugal Trophy.png" by MacMoreno
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:Ta%C3%A7a_de_Portugal_Trophy.png
+
+trophy-ballon-dor
+  "2016 Ballon dOr CR7Museum.jpg" by Tkotw12
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:2016_Ballon_dOr_CR7Museum.jpg
+
+trophy-golden-shoe
+  "European Golden Shoe (Darko Pančev, Red Star Belgrade, 1990-91).jpg" by Petar Milošević
+  Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:European_Golden_Shoe_%28Darko_Pan%C4%8Dev%2C_Red_Star_Belgrade%2C_1990-91%29.jpg
+
 patch-stone-island
   "Stone Island.jpg" by Aaburlaka
   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
