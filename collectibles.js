@@ -3,7 +3,7 @@
 // only when called, after both files have loaded.
 //
 // Two sources are joined by item id:
-//  - data/*.json   how an item looks: colours, crest, league, emblem  (you edit these)
+//  - data/*.json   how an item looks: colours, crest, country, emblem  (you edit these)
 //  - the server    tier, price, supply left, drop dates, who owns which copy  (the truth)
 // Only items the server knows are shown.
 
@@ -20,17 +20,27 @@ async function loadCatalogFiles() {
     const add = (list, kind) => { for (const x of list) if (COL_ID.test(x.id)) COL.files[x.id] = { ...x, kind }; };
     add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball"); add(patches.patches, "patch");
     COL.loaded = true;
+    COL.error = null;   // a retry that works clears the old error
   } catch (e) {
     COL.error = String(e.message || e);
   }
   renderAll();
 }
 
+// the server catalog by id, rebuilt only when a new state arrives (a .find per card made redraws slow)
+let catIndex = { src: null, map: new Map() };
+function serverItem(id) {
+  const cat = state.col && state.col.catalog;
+  if (!cat) return null;
+  if (catIndex.src !== cat) catIndex = { src: cat, map: new Map(cat.map(c => [c.id, c])) };
+  return catIndex.map.get(id);
+}
+
 // one item: the look from the files plus the live numbers from the server
 function colItem(id) {
   const f = COL.files[id];
   if (!f) return null;
-  const server = state.col && state.col.catalog.find(c => c.id === id);
+  const server = serverItem(id);
   if (!server) return null;   // still loading, not in the database (yet), or removed
   return {
     ...f, tier: rar(server.tier), max: server.max, minted: server.minted, price: Number(server.price),
@@ -45,6 +55,9 @@ const colListings = () => (state.col && state.col.listings) || [];
 const colSets = () => (state.col ? state.col.sets : []);
 const colBadges = () => (state.col ? state.col.badges : []);
 const showcase = () => (state.col && state.col.showcase) || [];
+// pins you can see: a sold, traded or removed item's copy no longer takes up one of the 6 slots
+const visiblePins = () => showcase().map(id => myCopies().find(c => c.id === id))
+  .filter(c => c && colItem(c.item)).map(c => ({ c, it: colItem(c.item) }));
 
 // where an item's drop window stands right now
 function dropStatus(it) {
@@ -147,7 +160,7 @@ const colArt = it =>
 
 // the small grey line under the name
 const colSubtitle = it =>
-  it.kind === "scarf" ? it.league
+  it.kind === "scarf" ? it.country
   : it.kind === "flag" ? it.confederation
   : it.kind === "trophy" ? it.scope
   : it.kind === "patch" ? it.country
@@ -224,11 +237,11 @@ function colMarketHTML(kind) {
     items.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     html += items.map((it, i) => colCardHTML(it, { i })).join("");
   } else {
-    // grouped by league (scarves), confederation (flags), group (trophies); balls by year
+    // grouped by country (scarves), confederation (flags), group (trophies); balls by year
     if (kind === "ball") items.sort((a, b) => a.year - b.year);
     const groups = new Map();
     for (const it of items) {
-      const g = kind === "scarf" ? it.league
+      const g = kind === "scarf" ? it.country
         : kind === "flag" ? it.confederation
         : kind === "trophy" ? it.group
         : kind === "patch" ? "🧥 Badges"
@@ -236,27 +249,27 @@ function colMarketHTML(kind) {
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
-    // 40+ scarf leagues: each is a header you tap to open, so the tab stays short and fast (a search shows every match)
+    // 40+ scarf countries: each is a header you tap to open, so the tab stays short and fast (a search shows every match)
     const fold = kind === "scarf" && !q;
-    shownLeagues = [];
+    shownGroups = [];
     for (const [g, list] of groups) {
       const cards = list.map((it, i) => colCardHTML(it, { i })).join("");
       if (!fold) { html += colHead(g) + cards; continue; }
-      const open = openLeagues.has(g);
-      html += `<button class="col-head fold${open ? " open" : ""}" onclick="toggleLeague(${shownLeagues.push(g) - 1})">`
+      const open = openGroups.has(g);
+      html += `<button class="col-head fold${open ? " open" : ""}" onclick="toggleGroup(${shownGroups.push(g) - 1})">`
         + `${esc(g)}<span>${list.length}</span></button>` + (open ? cards : "");
     }
   }
   return html;
 }
 
-const openLeagues = new Set(["Premier League"]);
-let shownLeagues = [];   // the headers on screen, so a button only passes a number
-function toggleLeague(i) {
-  const g = shownLeagues[i];
+const openGroups = new Set(["England"]);
+let shownGroups = [];   // the headers on screen, so a button only passes a number
+function toggleGroup(i) {
+  const g = shownGroups[i];
   if (g === undefined) return;
-  openLeagues.has(g) ? openLeagues.delete(g) : openLeagues.add(g);
-  renderAll();
+  openGroups.has(g) ? openGroups.delete(g) : openGroups.add(g);
+  renderMarket();   // only the market changed
 }
 
 // ---------- INVENTORY ----------
@@ -274,8 +287,7 @@ function colProfileHTML() {
   const owned = new Set(myCopies().map(c => c.item));
   const earned = new Set(colBadges());
 
-  const pins = showcase().map(id => myCopies().find(c => c.id === id)).filter(Boolean)
-    .map(c => ({ c, it: colItem(c.item) })).filter(x => x.it);
+  const pins = visiblePins();
   const slots = pins.map(x => `
       <div class="pin r-${x.it.tier.toLowerCase()}" onclick="openColDetail('${x.it.id}', ${Number(x.c.id)})">
         <div class="pin-art">${colArt(x.it)}</div><span>#${Number(x.c.serial)}</span>
@@ -308,7 +320,7 @@ function colProfileHTML() {
     ${badges.length ? `<div class="panel"><h4>Badges</h4><div class="badges">${badges.map(s =>
       `<span class="badge" title="${esc(s.name)}">${esc(s.badge)}<small>${esc(s.name)}</small></span>`).join("")}</div></div>` : ""}
     <div class="panel"><h4>Sets</h4>${sets}${progress.length > 8
-      ? `<button class="ghost-btn" onclick="showAllSets = !showAllSets; renderAll()">${showAllSets ? "Show fewer" : `Show all ${progress.length} sets`}</button>` : ""}</div>`;
+      ? `<button class="ghost-btn" onclick="showAllSets = !showAllSets; renderProfile()">${showAllSets ? "Show fewer" : `Show all ${progress.length} sets`}</button>` : ""}</div>`;
 }
 
 // ---------- DETAIL POPUP ----------
@@ -348,7 +360,7 @@ function openColDetail(id, copyId = null) {
     actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${ico("gem")}${it.price ? "Claim for " + it.price : "Claim for free"}</button>`;
   }
 
-  const where = it.kind === "scarf" ? `${esc(it.league)} · ${esc(it.country)}`
+  const where = it.kind === "scarf" ? esc(it.country)
     : it.kind === "ball" ? `${esc(it.group)} ${Number(it.year)} · ${esc(it.host)}`
     : it.kind === "trophy" ? `${esc(it.group)} · ${esc(it.scope)}`
     : it.kind === "patch" ? `Clothing badge · ${esc(it.country)}`
@@ -436,7 +448,7 @@ function colBuy(copyId) {
 }
 
 function togglePin(copyId) {
-  const cur = showcase();
+  const cur = visiblePins().map(x => x.c.id);   // saving this also drops hidden pins for good
   let next;
   if (cur.includes(copyId)) next = cur.filter(x => x !== copyId);
   else if (cur.length >= 6) return fail(new Error("You can pin up to 6. Unpin one first."));

@@ -321,7 +321,7 @@ function renderProfile() {
 
     <div class="stats">
       <div class="panel stat"><b>${ico("gem")}${num(state.balance)}</b><span>Balance</span></div>
-      <div class="panel stat"><b>${num(state.inventory.length + myCopies().length)}</b><span>Items owned</span></div>
+      <div class="panel stat"><b>${num(state.inventory.length + myCopies().filter(c => colItem(c.item)).length)}</b><span>Items owned</span></div>
       <div class="panel stat"><b>${state.favorites.length}</b><span>Favorites</span></div>
       <div class="panel stat"><b>${ico("gem")}${num(total)}</b><span>Portfolio value</span></div>
     </div>
@@ -354,7 +354,7 @@ function renderFeatured() {
 
 function updateBalance() {
   const el = document.getElementById("balanceVal");
-  const next = loading || loadError ? "..." : state.balance;
+  const next = loading || loadError ? "..." : String(state.balance);   // textContent is text: a number never matched, so it bounced every redraw
   if (el.textContent !== next) {
     el.textContent = next;
     const pill = document.querySelector(".balance");
@@ -755,8 +755,9 @@ function renderCreate() {
     box.dataset.ready = "1";
     box.innerHTML = `
       <div class="panel">
-        <h4>Create a gift</h4>
-        <p class="muted">Upload your own artwork (PNG or WebP with a transparent background). It goes live after review.</p>
+        <h4>Create a football gift</h4>
+        <p class="muted">⚽ <b>Football only.</b> Upload artwork you made yourself that is about football: a ball, boots, a kit or scarf you designed, a stadium, a mascot, a fan moment. Anything that isn't football is rejected.</p>
+        <p class="muted">PNG or WebP with a transparent background. It goes live after review.</p>
         <label class="upload">
           <input type="file" id="cFile" accept="image/png,image/webp" hidden>
           <img id="cPreview" alt="" hidden>
@@ -764,7 +765,7 @@ function renderCreate() {
         </label>
         <input class="search" id="cName" maxlength="24" placeholder="Name (2-24 characters)">
         <input class="search" id="cPrice" type="number" inputmode="numeric" min="2" max="1000" step="1" placeholder="Price in Stars (2-1000)">
-        <label class="rules"><input type="checkbox" id="cRules"> I made this myself and have the right to sell it. No brands, real people, adult content, weapons or drugs. My Telegram name and @username will be shown on items I publish.</label>
+        <label class="rules"><input type="checkbox" id="cRules"> It's about football, I made it myself and I have the right to sell it. No real club or brand logos, no real players or people, no adult content, weapons or drugs. My Telegram name and @username will be shown on items I publish.</label>
         <button class="big-btn" id="cSubmit">${ico("upgrade")}Submit for review</button>
       </div>
       <div class="panel"><h4>My creations</h4><div id="myList"></div></div>`;
@@ -855,9 +856,11 @@ function submitCreation() {
 // ---------- EVENTS ----------
 document.querySelector(".balance").addEventListener("click", openTopUp);
 
+// wait until typing pauses: one letter can match hundreds of scarves
+let searchTimer = 0;
 document.getElementById("search").addEventListener("input", e => {
-  query = e.target.value;
-  renderMarket();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { query = e.target.value; renderMarket(); }, 180);
 });
 
 document.querySelectorAll(".chip.locked").forEach(btn => {
