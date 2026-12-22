@@ -5,7 +5,8 @@ and turned the UEFA Euro picture grey. The edited versions of CC BY-SA pictures 
 FV Gifts is not affiliated with or endorsed by FIFA, UEFA, adidas, or any league, club or competition.
 
 Club logos (assets/crests) and national team emblems (assets/emblems) are trademarks of their clubs and football
-federations. The picture files come from Wikipedia; Botswana's and Madagascar's come from TheSportsDB.
+federations. The picture files come from Wikipedia; Botswana's and Madagascar's emblems and six club logos (Hradec Králové, Aalesund,
+Brann, FK Skopje, Defensor Sporting, Asyut Petroleum) come from TheSportsDB.
 They only identify the team, and the items that show them are free and can't be sold.
 
 ball-1970-telstar

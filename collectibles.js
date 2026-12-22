@@ -219,7 +219,8 @@ function colMarketHTML(kind) {
   if (sales.length) html += colHead("💱 From players") + sales.map((x, i) => colCardHTML(x.it, { listing: x.l, i })).join("");
 
   items = items.filter(it => !it.until);
-  if (sort === "low" || sort === "high") {
+  // scarves are all free, so a price sort would only flatten 600+ cards into one list
+  if ((sort === "low" || sort === "high") && kind !== "scarf") {
     items.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     html += items.map((it, i) => colCardHTML(it, { i })).join("");
   } else {
@@ -227,7 +228,7 @@ function colMarketHTML(kind) {
     if (kind === "ball") items.sort((a, b) => a.year - b.year);
     const groups = new Map();
     for (const it of items) {
-      const g = kind === "scarf" ? (it.region || it.league)
+      const g = kind === "scarf" ? it.league
         : kind === "flag" ? it.confederation
         : kind === "trophy" ? it.group
         : kind === "patch" ? "🧥 Badges"
@@ -235,9 +236,27 @@ function colMarketHTML(kind) {
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
-    for (const [g, list] of groups) html += colHead(g) + list.map((it, i) => colCardHTML(it, { i })).join("");
+    // 40+ scarf leagues: each is a header you tap to open, so the tab stays short and fast (a search shows every match)
+    const fold = kind === "scarf" && !q;
+    shownLeagues = [];
+    for (const [g, list] of groups) {
+      const cards = list.map((it, i) => colCardHTML(it, { i })).join("");
+      if (!fold) { html += colHead(g) + cards; continue; }
+      const open = openLeagues.has(g);
+      html += `<button class="col-head fold${open ? " open" : ""}" onclick="toggleLeague(${shownLeagues.push(g) - 1})">`
+        + `${esc(g)}<span>${list.length}</span></button>` + (open ? cards : "");
+    }
   }
   return html;
+}
+
+const openLeagues = new Set(["Premier League"]);
+let shownLeagues = [];   // the headers on screen, so a button only passes a number
+function toggleLeague(i) {
+  const g = shownLeagues[i];
+  if (g === undefined) return;
+  openLeagues.has(g) ? openLeagues.delete(g) : openLeagues.add(g);
+  renderAll();
 }
 
 // ---------- INVENTORY ----------
@@ -249,6 +268,7 @@ function colInventoryHTML() {
 }
 
 // ---------- PROFILE: showcase, badges, sets ----------
+let showAllSets = false;
 function colProfileHTML() {
   if (!COL.loaded) return "";
   const owned = new Set(myCopies().map(c => c.item));
@@ -262,10 +282,12 @@ function colProfileHTML() {
       </div>`).join("") +
     Array.from({ length: 6 - pins.length }, () => `<div class="pin empty-pin">+</div>`).join("");
 
-  const sets = colSets().map(s => {
+  // earned and started sets first; the rest only after "Show all" (there are 50+)
+  const progress = colSets().map(s => {
     const have = s.items.filter(id => owned.has(id)).length;
-    const done = earned.has(s.id);
-    const pct = s.items.length ? Math.round((have / s.items.length) * 100) : 0;
+    return { s, have, done: earned.has(s.id), pct: s.items.length ? Math.round((have / s.items.length) * 100) : 0 };
+  }).sort((a, b) => b.done - a.done || b.pct - a.pct);
+  const sets = (showAllSets ? progress : progress.slice(0, 8)).map(({ s, have, done, pct }) => {
     return `
       <div class="set-row${done ? " done" : ""}">
         <span class="set-badge">${esc(s.badge)}</span>
@@ -285,7 +307,8 @@ function colProfileHTML() {
     </div>
     ${badges.length ? `<div class="panel"><h4>Badges</h4><div class="badges">${badges.map(s =>
       `<span class="badge" title="${esc(s.name)}">${esc(s.badge)}<small>${esc(s.name)}</small></span>`).join("")}</div></div>` : ""}
-    <div class="panel"><h4>Sets</h4>${sets}</div>`;
+    <div class="panel"><h4>Sets</h4>${sets}${progress.length > 8
+      ? `<button class="ghost-btn" onclick="showAllSets = !showAllSets; renderAll()">${showAllSets ? "Show fewer" : `Show all ${progress.length} sets`}</button>` : ""}</div>`;
 }
 
 // ---------- DETAIL POPUP ----------

@@ -1138,6 +1138,25 @@ body::after {
   text-transform: uppercase;
   color: var(--muted);
 }
+/* scarf leagues: a header you tap to open or close */
+.col-head.fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 13px 14px;
+  border: var(--glass-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.col-head.fold span { margin-left: auto; color: var(--muted); font-weight: 700; }
+.col-head.fold::after { content: "›"; font-size: 20px; line-height: 1; transition: transform .2s; }
+.col-head.fold.open::after { transform: rotate(90deg); }
 .col-card .col-art {
   position: relative;
   z-index: 1;
