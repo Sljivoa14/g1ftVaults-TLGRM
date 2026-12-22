@@ -62,7 +62,6 @@
   {"id": "urawa-reds", "name": "Urawa Red Diamonds", "country": "Japan", "league": "J-League", "colors": ["#E6002D", "#000000", "#FFFFFF"], "crest": "assets/crests/urawa-reds.webp", "tier": "Rare"},
   {"id": "kashima-antlers", "name": "Kashima Antlers", "country": "Japan", "league": "J-League", "colors": ["#B71F2E", "#14213D"], "crest": "assets/crests/kashima-antlers.webp", "tier": "Common"},
   {"id": "yokohama-f-marinos", "name": "Yokohama F. Marinos", "country": "Japan", "league": "J-League", "colors": ["#0A2D8C", "#FFFFFF", "#E60012"], "crest": "assets/crests/yokohama-f-marinos.webp", "tier": "Common"},
-  {"id": "sarajevo-derby-2026", "name": "Sarajevo Derby", "country": "Bosnia and Herzegovina", "league": "Limited drop", "colors": ["#7B1C2E", "#003DA5", "#FFFFFF"], "crest": "assets/crests/sarajevo-derby-2026.webp", "tier": "Epic", "max_supply": 100, "drop": {"from": "2026-12-21T00:00:00Z", "until": "2027-01-04T00:00:00Z"}},
-  {"id": "boxing-day-2026", "name": "Boxing Day 2026", "country": "England", "league": "Limited drop", "colors": ["#C8102E", "#FFFFFF", "#00843D"], "crest": "assets/crests/boxing-day-2026.webp", "tier": "Rare", "max_supply": 300, "drop": {"from": "2026-12-24T00:00:00Z", "until": "2026-12-29T00:00:00Z"}}
+  {"id": "boxing-day-2026", "name": "Boxing Day 2026", "country": "England", "league": "Limited drop", "colors": ["#C8102E", "#FFFFFF", "#00843D"], "crest": "assets/crests/boxing-day-2026.webp", "tier": "Rare", "max_supply": 300, "drop": {"until": "2026-12-29T00:00:00Z"}}
  ]
 }

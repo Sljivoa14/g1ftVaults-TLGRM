@@ -26,7 +26,7 @@ Money and ownership can only be changed by the server, never by the browser.
 
 ## Features
 
-- Market tabs: **Scarves, Flags, Trophies, Special** (match balls, clothing badges and special gifts), **Community** and Favorites, with search, price sort and a daily "Featured" gift
+- Market tabs: **Scarves, Flags, Trophies, Special** (match balls and clothing badges), **Community** and Favorites, with search, price sort and a daily "Featured" gift
 - Football look: pitch green, white and gold, with the FV Gifts football logo
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
@@ -53,7 +53,7 @@ All four categories use the same system (one data file each, the same supply, se
 - **Tiers:** Common 1000 copies, Rare 500, Epic 200, Legendary 50. **All collectibles are free** and can only be swapped, never sold, because they show the logos of clubs, federations and brands. Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim
 - **One copy per person per item.** No quick sell for collectibles
 - **Sets:** a full league, a continent of nations, World Champions, all World Cup balls, all Euro balls, all Champions League balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles and the Full Trophy Cabinet. Completing one earns a profile badge (26 sets, see `data/sets.json`). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
-- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Sarajevo Derby scarf, Boxing Day 2026 scarf, Bosnia and Herzegovina Independence Day emblem (late Feb 2027), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
+- **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Boxing Day 2026 scarf (open now, until 29 Dec), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
 - **Showcase:** pin up to 6 collectibles from any category to your profile
 - **Images are never drawn by the app.** Club logos go in `assets/crests/<club-id>.webp`, national emblems in `assets/emblems/<code>.webp`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp` (trophies and balls are cut-outs of freely licensed Wikimedia Commons pictures; the logos are trademarks of their owners; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
 

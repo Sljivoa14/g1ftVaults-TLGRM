@@ -1481,14 +1481,10 @@
   {
    "id": "flag-ba-independence-2027",
    "name": "Bosnia and Herzegovina · Independence Day",
-   "confederation": "Limited drop",
+   "confederation": "Special editions",
    "tier": "Epic",
    "max_supply": 150,
-   "emblem": "assets/emblems/ba.webp", "flag": "assets/flags/ba.svg",
-   "drop": {
-    "from": "2027-02-26T00:00:00Z",
-    "until": "2027-03-03T00:00:00Z"
-   }
+   "emblem": "assets/emblems/ba.webp", "flag": "assets/flags/ba.svg"
   }
  ]
 }
