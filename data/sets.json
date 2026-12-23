@@ -1,5 +1,5 @@
 {
- "_about": "Sets. Collect every item that matches a set's rule to earn its profile badge. A rule matches item fields: kind (scarf, flag, trophy or ball), country, region, confederation, group, tier, or ids (an exact list). Every listed field must match. Limited-drop items are only in a set when listed by ids, so sets stay completable after a drop ends. Run tools/sync_collectibles.py after editing.",
+ "_about": "Sets. Collect every item that matches a set's rule to earn its profile badge. A rule matches item fields: kind (scarf, flag, trophy, ball, patch or jersey), country, region, confederation, group, tier, or ids (an exact list). Every listed field must match. Limited-drop items are only in a set when listed by ids, so sets stay completable after a drop ends. Run tools/sync_collectibles.py after editing.",
  "sets": [
   {"id": "england", "name": "England Clubs", "badge": "🦁", "match": {"kind": "scarf", "country": "England"}},
   {"id": "spain", "name": "Spain Clubs", "badge": "☀️", "match": {"kind": "scarf", "country": "Spain"}},
@@ -53,6 +53,15 @@
   {"id": "world-cup-balls", "name": "World Cup Balls", "badge": "⚽", "match": {"kind": "ball", "group": "World Cup"}},
   {"id": "euro-balls", "name": "Euro Balls", "badge": "🇪🇺", "match": {"kind": "ball", "group": "Euro"}},
   {"id": "champions-league-balls", "name": "Champions League Balls", "badge": "🌟", "match": {"kind": "ball", "group": "Champions League"}},
+  {"id": "womens-cl-balls", "name": "Women's Champions League Balls", "badge": "⭐", "match": {"kind": "ball", "group": "Women's Champions League"}},
+  {"id": "jerseys-full-collection", "name": "Full Jersey Collection", "badge": "👕", "match": {"kind": "jersey"}},
+  {"id": "jerseys-ballon-dor", "name": "Ballon d'Or Winners", "badge": "🏅", "match": {"kind": "jersey", "ballon_dor": true}},
+  {"id": "jerseys-brazil-legends", "name": "Brazil Legends", "badge": "🇧🇷", "match": {"kind": "jersey", "country": "Brazil"}},
+  {"id": "jerseys-argentina-legends", "name": "Argentina Legends", "badge": "🇦🇷", "match": {"kind": "jersey", "country": "Argentina"}},
+  {"id": "jerseys-african-icons", "name": "African Icons", "badge": "🌍", "match": {"kind": "jersey", "ids": ["jersey-milla-cameroon-1990", "jersey-weah-milan-1996", "jersey-etoo-barca-2009", "jersey-drogba-chelsea-2012", "jersey-salah-liverpool-2018"]}},
+  {"id": "jerseys-women-legends", "name": "Women's Game Legends", "badge": "⭐", "match": {"kind": "jersey", "ids": ["jersey-mia-hamm-usa-1999", "jersey-marta-brazil-2007", "jersey-rapinoe-usa-2019", "jersey-alexia-barca-2021"]}},
+  {"id": "jerseys-number-10s", "name": "The Number 10s", "badge": "🔟", "match": {"kind": "jersey", "ids": ["jersey-puskas-hungary-1954", "jersey-pele-brazil-1970", "jersey-zico-flamengo-1981", "jersey-platini-france-1984", "jersey-maradona-argentina-1986", "jersey-matthaus-west-germany-1990", "jersey-valderrama-colombia-1990", "jersey-baggio-italy-1994", "jersey-hagi-romania-1994", "jersey-totti-roma-2001", "jersey-ronaldinho-barca-2006", "jersey-marta-brazil-2007", "jersey-riquelme-boca-2007", "jersey-messi-barca-2011", "jersey-modric-croatia-2018"]}},
+  {"id": "jerseys-golden-age", "name": "Golden Age (1950s-60s)", "badge": "🎞️", "match": {"kind": "jersey", "ids": ["jersey-di-stefano-real-madrid-1957", "jersey-puskas-hungary-1954", "jersey-matthews-blackpool-1953", "jersey-yashin-ussr-1960", "jersey-garrincha-brazil-1962", "jersey-eusebio-portugal-1966", "jersey-charlton-england-1966", "jersey-best-man-utd-1968"]}},
   {"id": "european-trophies", "name": "European Trophies", "badge": "🇪🇺", "match": {"kind": "trophy", "ids": ["trophy-champions-league", "trophy-europa-league", "trophy-euro"]}},
   {"id": "international-trophies", "name": "International Glory", "badge": "🌍", "match": {"kind": "trophy", "group": "International"}},
   {"id": "club-trophies", "name": "Club Competitions", "badge": "🏟️", "match": {"kind": "trophy", "group": "Club competitions"}},

@@ -1,0 +1,24 @@
+{
+ "_about": "The one place that decides rarity and supply. supply: how many copies each tier has (rarer = fewer). Each kind below turns an item's scores into a score, then picks the first tier whose cut-off it reaches (Legendary, then Epic, then Rare; otherwise Common). Flags and clothing badges keep the tier written in their data file. Change a number, run tools/sync_collectibles.py, and the database follows.",
+ "supply": {"Legendary": 50, "Epic": 250, "Rare": 1000, "Common": 5000},
+ "scarf": {
+  "_about": "score = success + cult (each 0-10, in data/clubs.json). success: titles, continental trophies, history. cult: subculture and fan identity, fan-owned or fan-led clubs, strict recruitment policies, cult eras. A cult club with few trophies can still be rare.",
+  "weights": {"success": 1, "cult": 1},
+  "cutoffs": {"Legendary": 16, "Epic": 12, "Rare": 8}
+ },
+ "trophy": {
+  "_about": "score = prestige (0-10, in data/trophies.json). World Cup 10 > Champions League 9 > Euro / Copa America 8 > Libertadores and other continental 7 > top domestic leagues 6 > domestic cups 5 > super cups and shields 4 or less.",
+  "weights": {"prestige": 1},
+  "cutoffs": {"Legendary": 9, "Epic": 7, "Rare": 6}
+ },
+ "ball": {
+  "_about": "score from goals (total goals in that tournament) and year (older = rarer), both in data/balls.json. Goals are scaled 0-10 within the ball's own competition (a Champions League season has far more matches than a World Cup), age is scaled 0-10 from the newest ball (0) to the oldest (10). score = (goals weight x goals + age weight x age) / (sum of weights), so 0-10.",
+  "weights": {"goals": 1, "age": 1},
+  "cutoffs": {"Legendary": 5.9, "Epic": 4.7, "Rare": 3.6}
+ },
+ "jersey": {
+  "_about": "score = greatness + iconic (each 0-10, in data/jerseys.json). greatness: the player's place among the all-time greats. iconic: how famous that exact season and shirt are.",
+  "weights": {"greatness": 1, "iconic": 1},
+  "cutoffs": {"Legendary": 18, "Epic": 15, "Rare": 11}
+ }
+}

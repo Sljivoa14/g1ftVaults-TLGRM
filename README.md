@@ -26,7 +26,7 @@ Money and ownership can only be changed by the server, never by the browser.
 
 ## Features
 
-- Market tabs: **Scarves, Flags, Trophies, Special** (match balls and clothing badges), **Community** and Favorites, with search, price sort and a daily "Featured" gift
+- Market tabs: **Scarves, Flags, Trophies, Jerseys, Special** (match balls and clothing badges), **Community** and Favorites, with search, price sort and a daily "Featured" gift
 - Football look: pitch green, white and gold, with the FV Gifts football logo
 - Tap a card for a detail popup with rarity, price and owner status (buy or sell from there)
 - Every gift has a base rarity (Common, Rare, Epic, Legendary), worked out from its price
@@ -40,22 +40,29 @@ Money and ownership can only be changed by the server, never by the browser.
 - When a community gift sells for the first time, its creator is paid the price minus the 5% fee (as in-app balance)
 - Confetti on buy and sell, haptic feedback, Telegram popups
 
-### Collectibles: scarves, national emblems, trophies and match balls
+### Collectibles: scarves, national emblems, trophies, match balls and jerseys
 
-All four categories use the same system (one data file each, the same supply, serial, tier, set, drop, showcase and trading rules):
+All categories use the same system (one data file each, the same supply, serial, tier, set, drop, showcase and trading rules):
 
-- **Scarves:** 666 clubs from 41 leagues (every club in each league's 2026-27 season, or 2026/2027 for leagues that play in calendar years), in their home-kit colours with their club logo, plus limited drops. The app groups them by country (41 countries; England's Premier League and Championship clubs share one group), each a header you tap to open. Searching a league name still finds its clubs (`data/clubs.json`)
+- **Scarves:** 1834 clubs from 41 countries: each country's top clubs plus about 30 more per league (lower divisions, historic and cult clubs), in their home-kit colours with their club logo, plus limited drops. The app groups them by country, each a header you tap to open. Searching a league name still finds its clubs (`data/clubs.json`)
 - **Flags:** every FIFA nation, shown by its football emblem and grouped by confederation; World Cup winners are Legendary. The country flag only shows if an emblem picture is missing (`data/nations.json`)
-- **Trophies (26 + the UCL Final 2027 drop):** World Cup, Women's World Cup, Euro, Copa América, Africa Cup of Nations, Asian Cup, Nations League; Champions League, Europa League, Super Cup, Copa Libertadores, AFC Champions League, Club World Cup; the top 5 league titles; domestic cups (FA Cup, EFL Cup, Community Shield, DFB-Pokal, Scottish Cup, Taça de Portugal); and the Ballon d'Or and Golden Shoe awards. World Cup (10 copies), Champions League and Ballon d'Or (25) are Legendary (`data/trophies.json`)
-- **Match balls** (in the Special tab): World Cup balls from 1930 to 2026, Euro balls from 2000 to 2020 and Champions League final balls, each showing its year and host country. Older, iconic balls are rarer; Legendary balls slowly spin (`data/balls.json`)
+- **Trophies (26 + the UCL Final 2027 drop):** World Cup, Women's World Cup, Euro, Copa América, Africa Cup of Nations, Asian Cup, Nations League; Champions League, Europa League, Super Cup, Copa Libertadores, AFC Champions League, Club World Cup; the top 5 league titles; domestic cups (FA Cup, EFL Cup, Community Shield, DFB-Pokal, Scottish Cup, Taça de Portugal); and the Ballon d'Or and Golden Shoe awards (`data/trophies.json`)
+- **Match balls** (in the Special tab, 61): World Cup balls from 1930 to 2026, Euro balls from 2000 to 2020, every men's Champions League final ball from 2001 to 2026 and four Women's Champions League final balls, each showing its year and host. Legendary balls slowly spin (`data/balls.json`)
+- **Jerseys (50):** legends in their prime, from Di Stéfano (1957) to Benzema (2022), with player, club or national team, season and shirt number. The app never draws a real kit: until a picture is saved as `assets/jerseys/<id>.png`, it shows a plain shirt in the team's two colours with the name and number on the back. Grouped by decade (`data/jerseys.json`)
 - **Limited supply:** every item has a maximum number of copies, and each copy gets a serial number (`#12 / 500`). The database hands out serials in a single step, so two people claiming at the same moment can never push it over the maximum (tested with 60 simultaneous claims on 50 copies: exactly 50 succeeded)
 - **Badges** (in the Special tab): Stone Island, C.P. Company and Lacoste clothing badges (`data/patches.json`; the code calls them patches, because "badge" already means a set reward). Free, swap only
-- **Tiers:** Common 1000 copies, Rare 500, Epic 200, Legendary 50. **All collectibles are free** and can only be swapped, never sold, because they show the logos of clubs, federations and brands. Big clubs and World Cup winners are rarer. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim
+- **Rarity and supply (one config file: `data/rarity.json`):** the rarer the tier, the fewer copies: **Legendary 50, Epic 250, Rare 1000, Common 5000**. Nobody types a tier by hand for scarves, trophies, balls or jerseys: the sync tool works it out from scores (0-10) stored in the data files, and a score at or above a cut-off gets that tier:
+  - Scarves: `success` (trophies won) + `cult` (strong fan culture and identity, fan ownership, strict signing policies like Athletic Club's, cult eras). Legendary 16+, Epic 12+, Rare 8+. So a cult club with few trophies (St. Pauli, Union Berlin, Queen's Park) can be as rare as a big winner
+  - Trophies: `prestige`, from World Cup and Champions League at the top, down through Euro and Copa América, continental club cups and top league titles to domestic cups. Legendary 9+, Epic 7+, Rare 6+
+  - Balls: the tournament's total `goals` (scaled 0-10 within its group: World Cup, Euro, Champions League or Women's Champions League) and its age (`year`, scaled 0-10 across all balls), averaged. Legendary 5.9+, Epic 4.7+, Rare 3.6+
+  - Jerseys: the player's `greatness` + how `iconic` that season was. Legendary 18+, Epic 15+, Rare 11+
+  - Flags and clothing badges keep a hand-picked tier
+- **All collectibles are free** and can only be swapped, never sold, because they show the logos and names of clubs, federations, brands and players. Rare cards have a coloured edge, Epic cards shimmer, Legendary cards get gold trim
 - **One copy per person per item.** No quick sell for collectibles
-- **Sets:** all clubs of a country (40; Monaco's single club has no set), a continent of nations, World Champions, all World Cup balls, all Euro balls, all Champions League balls, European Trophies, International Glory, Club Competitions, Top 5 League Titles, Domestic Cups, Golden Awards and the Full Trophy Cabinet. Completing one earns a profile badge (59 sets, see `data/sets.json`; the profile lists started sets first). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
+- **Sets:** all clubs of a country (40; Monaco's single club has no set), a continent of nations, World Champions, World Cup, Euro, Champions League and Women's Champions League balls, eight jersey sets (Full Jersey Collection, Ballon d'Or Winners, Brazil Legends, Argentina Legends, African Icons, Women's Game Legends, The Number 10s, Golden Age), European Trophies, International Glory, Club Competitions, Top 5 League Titles, Domestic Cups, Golden Awards and the Full Trophy Cabinet. Completing one earns a profile badge (68 sets, see `data/sets.json`; the profile lists started sets first). Limited-drop items only join a set when it lists them by id, so every set stays completable after a drop ends
 - **Limited-time drops:** an item with a `drop` window can only be claimed between its start and end date (the card shows a countdown). Current drops: Boxing Day 2026 scarf (open now, until 29 Dec), Champions League Final 2027 trophy (late May 2027; adjust the dates in `data/trophies.json` once the final is fixed)
 - **Showcase:** pin up to 6 collectibles from any category to your profile
-- **Images are never drawn by the app.** Club logos go in `assets/crests/<club-id>.webp`, national emblems in `assets/emblems/<code>.webp`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp` (trophies and balls are cut-outs of freely licensed Wikimedia Commons pictures; the logos are trademarks of their owners; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, or a plain ball with its year)
+- **Images are never drawn by the app.** Club logos go in `assets/crests/<club-id>.webp`, national emblems in `assets/emblems/<code>.webp`, trophies in `assets/trophies/<id>.webp`, balls in `assets/balls/<id>.webp`, jerseys in `assets/jerseys/<id>.png` (trophies and balls are cut-outs of freely licensed Wikimedia Commons pictures or photos; the logos are trademarks of their owners; credits in `assets/CREDITS.txt`, linked from the Profile tab). Until a file is there the app shows a neutral placeholder (club colours and initials, a plain cup outline, a plain ball with its year, or a plain shirt with name and number)
 
 ### Payments (Telegram Stars)
 
@@ -76,11 +83,12 @@ All four categories use the same system (one data file each, the same supply, se
 - `index.html` - page structure (header, tabs, popups, bottom nav)
 - `styles.css` - all styling and animations
 - `script.js` - rendering, tab logic, create flow, server calls, payments, Telegram SDK
-- `collectibles.js` - scarves, flags, trophies and balls: market, claim, listings, showcase, sets and badges
+- `collectibles.js` - scarves, flags, trophies, balls and jerseys: market, claim, listings, showcase, sets and badges
 - `trades.js` - swap offers: builder, incoming and outgoing offers, history
-- `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json`, `data/sets.json` - the collectible and set lists (edit these, then sync, see below)
-- `tools/sync_collectibles.py` - checks the data files and writes the SQL that loads them into the database
-- `assets/flags/` - flag images (from flag-icons, MIT licence), the stand-in for `assets/emblems/`; `assets/crests/`, `assets/trophies/`, `assets/balls/` - images you add yourself
+- `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json`, `data/patches.json`, `data/jerseys.json`, `data/sets.json` - the collectible and set lists (edit these, then sync, see below)
+- `data/rarity.json` - the one place for rarity rules: copies per tier, score weights and cut-offs
+- `tools/sync_collectibles.py` - checks the data files, works out every tier and writes the SQL that loads them into the database
+- `assets/flags/` - flag images (from flag-icons, MIT licence), the stand-in for `assets/emblems/`; `assets/crests/`, `assets/trophies/`, `assets/balls/`, `assets/jerseys/` - images you add yourself
 - `logo.svg` - the FV Gifts football mark (also the browser icon); the "FV Gifts" wordmark is text in `index.html`
 - `bot/welcome.png`, `bot/avatar.png` - the bot's welcome banner and profile picture
 - `prepare_gifts.py` - removes backgrounds from raw images and writes `gifts/*.webp` (needs `rembg`, `pillow` and `numpy`); upload the result to the `gift-art` storage bucket
@@ -150,12 +158,12 @@ The `img` value must match the file name in storage exactly (case-sensitive). Th
 
 ## Add or change collectibles and sets
 
-1. Edit `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json` or `data/sets.json`. Leave out `max_supply` to use the tier default. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
-2. Run `python tools/sync_collectibles.py`. It checks the files and writes `supabase/seed_collectibles.sql`.
+1. Edit the files in `data/`. Scarves need `success` and `cult`, trophies `prestige`, balls `goals` and `year`, jerseys `greatness` and `iconic` (all 0-10, except goals and year): the tier comes from these, so don't add a `tier` or `max_supply` to them (the sync tool stops with an error if you do). Flags and clothing badges still take a `tier`. To change how many copies a tier has, or where the cut-offs are, edit `data/rarity.json`. For a limited drop add `"drop": {"from": "...", "until": "..."}` (UTC dates).
+2. Run `python tools/sync_collectibles.py`. It checks the files, prints how many items landed in each tier and writes `supabase/seed_collectibles.sql`.
 3. Run that SQL in the Supabase SQL editor. Items you removed are hidden, not deleted, so nobody loses a copy they own.
 4. Commit and sync (the app reads colours, crests, emblems and images from the data files).
 
-Images: save crests as `assets/crests/<club-id>.webp`, emblems as `assets/emblems/<code>.webp`, trophies as `assets/trophies/<id>.webp` (for example `trophy-world-cup.webp`) and balls as `assets/balls/<id>.webp` (for example `ball-1970-telstar.webp`), square with a transparent background. Only use images you have the rights to, and update `assets/CREDITS.txt` when you replace one.
+Images: save crests as `assets/crests/<club-id>.webp`, emblems as `assets/emblems/<code>.webp`, trophies as `assets/trophies/<id>.webp` (for example `trophy-world-cup.webp`) and balls as `assets/balls/<id>.webp` (for example `ball-1970-telstar.webp`), square with a transparent background. Jersey pictures go in `assets/jerseys/<id>.png` (for example `jersey-pele-brazil-1970.png`); use only pictures you have the rights to (your own drawings or licensed photos), not copied kit designs. Only use images you have the rights to, and update `assets/CREDITS.txt` when you replace one.
 
 ## Bot username
 
@@ -195,6 +203,7 @@ Hosted on Cloudflare (https://g1ftvaults-tlgrm.amarsljivo7.workers.dev/) with Gi
 - [x] Club logos and national team emblems
 - [ ] Save favorites on the server
 - [x] Real payments with Telegram Stars, demo mode removed
+- [x] 1834 clubs, rarity from success + cult scores (one config file), Champions League final balls, 50 legend jerseys
 - [ ] Final style pass
 
 ## Security notes

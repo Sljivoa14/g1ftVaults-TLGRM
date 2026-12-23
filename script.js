@@ -80,6 +80,7 @@ const ICON = {
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4Z"/>',
   scarf: '<path d="M7 3h10v7l-3 3v8l-2-1.5L10 21v-8L7 10Z"/><path d="M7 7h10"/>',
   plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  shirt: '<path d="M9 3L4 5.5 2 10l3 1.5V21h14v-9.5l3-1.5-2-4.5L15 3c-.5 1.5-1.7 2.5-3 2.5S9.5 4.5 9 3Z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
 };
 const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + '</svg>';
@@ -215,6 +216,7 @@ function renderMarket(animate = false) {
   if (tab === "scarves") return renderColMarket("scarf");
   if (tab === "flags") return renderColMarket("flag");
   if (tab === "trophies") return renderColMarket("trophy");
+  if (tab === "jerseys") return renderColMarket("jersey");
 
   let list = state.market.filter(g => g.name.toLowerCase().includes(query.toLowerCase()));
 
@@ -251,7 +253,7 @@ function renderInventory(animate = false) {
 
   const collection = colInventoryHTML();   // scarves and flags you own
   if (state.inventory.length === 0 && !collection) {
-    invGrid.innerHTML = `<div class="empty">Your collection is empty.<br>Claim a scarf, flag, trophy or ball on the Market.</div>`;
+    invGrid.innerHTML = `<div class="empty">Your collection is empty.<br>Claim a scarf, flag, trophy, jersey or ball on the Market.</div>`;
     return;
   }
 

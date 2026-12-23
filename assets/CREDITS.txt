@@ -356,3 +356,39 @@ ball-2019-finale-19
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Changes: background removed, resized
   https://commons.wikimedia.org/wiki/File:Adidas_Finale_2019.jpg
+
+ball-2018-ucl-kyiv: File:Adidas UEFA final footballs, June 2024 01.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_01.jpg
+
+ball-2016-ucl-milan: File:Adidas UEFA final footballs, June 2024 04.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_04.jpg
+
+ball-2013-ucl-london: File:Adidas UEFA final footballs, June 2024 05.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_05.jpg
+
+ball-2020-ucl-lisbon: File:Adidas UEFA final footballs, June 2024 06.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_06.jpg
+
+ball-2023-ucl-istanbul: File:Adidas UEFA final footballs, June 2024 07.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_07.jpg
+
+ball-2009-ucl-rome: File:Adidas UEFA final footballs, June 2024 08.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_08.jpg
+
+ball-2017-ucl-cardiff: File:Adidas UEFA final footballs, June 2024 09.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_09.jpg
+
+ball-2022-ucl-saint-denis: File:Adidas UEFA final footballs, June 2024 11.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_UEFA_final_footballs,_June_2024_11.jpg
+
+ball-2019-ucl-madrid: File:Adidas Finale 19 UEFA Champions League Final match ball at Adidas, 425 Oxford Street, June 2024.jpg
+  by No Swan So Fine, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Adidas_Finale_19_UEFA_Champions_League_Final_match_ball_at_Adidas,_425_Oxford_Street,_June_2024.jpg

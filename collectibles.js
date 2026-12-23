@@ -14,11 +14,12 @@ const COL = { files: {}, loaded: false, error: null };
 async function loadCatalogFiles() {
   try {
     const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-    const [clubs, nations, trophies, balls, patches] = await Promise.all(
-      ["clubs", "nations", "trophies", "balls", "patches"].map(n => get(`data/${n}.json`)));
+    const [clubs, nations, trophies, balls, patches, jerseys] = await Promise.all(
+      ["clubs", "nations", "trophies", "balls", "patches", "jerseys"].map(n => get(`data/${n}.json`)));
     COL.files = {};
     const add = (list, kind) => { for (const x of list) if (COL_ID.test(x.id)) COL.files[x.id] = { ...x, kind }; };
     add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball"); add(patches.patches, "patch");
+    add(jerseys.jerseys, "jersey");
     COL.loaded = true;
     COL.error = null;   // a retry that works clears the old error
   } catch (e) {
@@ -122,7 +123,7 @@ function flagArt(it) {
 
 // Trophies and balls: the picture always comes from assets/ (never drawn here).
 // A missing file shows a neutral stand-in instead, so the app keeps working.
-const IMG_PATH = /^assets\/(trophies|balls|patches)\/[a-z0-9-]+\.(png|webp|svg)$/;
+const IMG_PATH = /^assets\/(trophies|balls|patches|jerseys)\/[a-z0-9-]+\.(png|webp|svg)$/;
 function imageFallback(img) {
   missingCrests.add(img.getAttribute("src"));
   const t = document.createElement("template");
@@ -151,8 +152,33 @@ function pictureArt(it, cls) {
   return `<div class="${cls}${legendary ? " legendary" : ""}">${inner}</div>`;
 }
 
+// Jerseys: a plain shirt in the team's two colours with the name and number on the back (no real kit design).
+// A photo in assets/jerseys/<id>.png replaces it once the file exists.
+function shirtSVG(it) {
+  const a = safeColor(it.colors[0]), b = safeColor(it.colors[1] || "#ffffff");
+  const name = String(it.name).toUpperCase();
+  const fit = name.length > 9 ? ` textLength="62" lengthAdjust="spacingAndGlyphs"` : "";
+  return `
+    <svg class="ph-shirt" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M34 10 L20 15 L6 30 L16 42 L24 36 L24 92 L76 92 L76 36 L84 42 L94 30 L80 15 L66 10 Q50 20 34 10 Z" fill="${a}" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M34 10 Q50 20 66 10" fill="none" stroke="${b}" stroke-width="4"/>
+      <path d="M6 30 L16 42 M94 30 L84 42" stroke="${b}" stroke-width="4"/>
+      <text x="50" y="40" text-anchor="middle" font-size="10" fill="${b}"${fit}>${esc(name)}</text>
+      <text x="50" y="76" text-anchor="middle" font-size="30" fill="${b}">${Number(it.number) || ""}</text>
+    </svg>`;
+}
+function jerseyArt(it) {
+  const src = IMG_PATH.test(it.image || "") ? it.image : "";
+  // the photo sits over the shirt: loaded -> the shirt goes; missing -> the photo goes (and isn't asked for again)
+  const img = src && !missingCrests.has(src)
+    ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy" onload="const s=this.previousElementSibling;if(s)s.remove()" onerror="missingCrests.add(this.getAttribute('src'));this.remove()">`
+    : "";
+  return `<div class="jersey-wrap${it.tier === "Legendary" ? " legendary" : ""}">${shirtSVG(it)}${img}</div>`;
+}
+
 const colArt = it =>
   it.kind === "scarf" ? scarfArt(it)
+  : it.kind === "jersey" ? jerseyArt(it)
   : it.kind === "flag" ? flagArt(it)
   : it.kind === "trophy" ? pictureArt(it, "trophy-wrap")
   : it.kind === "patch" ? pictureArt(it, "patch-wrap")
@@ -161,6 +187,7 @@ const colArt = it =>
 // the small grey line under the name
 const colSubtitle = it =>
   it.kind === "scarf" ? it.country
+  : it.kind === "jersey" ? `${it.team} · ${it.season}`
   : it.kind === "flag" ? it.confederation
   : it.kind === "trophy" ? it.scope
   : it.kind === "patch" ? it.country
@@ -191,7 +218,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
 
   return `
     <div class="card col-card r-${tier.toLowerCase()}" data-col="${it.id}" ${copy ? `data-copy="${Number(copy.id)}"` : ""} ${listing ? `data-listing="${Number(listing.id)}"` : ""}
-         style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#1f9d55")};--d:${(i * 0.04).toFixed(2)}s">
+         style="--c:${safeColor(it.colors ? it.colors[0] : "#1f9d55")};--d:${(i * 0.04).toFixed(2)}s">
       <div class="rarity" style="--r:${RARITY[tier].color}">${tier}</div>
       ${it.until ? `<div class="drop-tag">${esc(ds.text || "Limited")}</div>` : ""}
       <div class="col-art">${colArt(it)}</div>
@@ -217,7 +244,8 @@ function colMarketHTML(kind) {
   if (!COL.loaded) return `<div class="empty">Loading...</div>`;
 
   const q = query.trim().toLowerCase();
-  const hit = it => !q || [it.name, it.country, it.league, it.confederation, it.scope, it.group, it.host, it.year && String(it.year)]
+  const hit = it => !q || [it.name, it.country, it.league, it.confederation, it.scope, it.group, it.host, it.year && String(it.year),
+    it.team, it.season, it.era]
     .some(v => v && v.toLowerCase().includes(q));
   let items = colAll(kind).filter(hit);
   if (!items.length) return "";
@@ -237,11 +265,13 @@ function colMarketHTML(kind) {
     items.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     html += items.map((it, i) => colCardHTML(it, { i })).join("");
   } else {
-    // grouped by country (scarves), confederation (flags), group (trophies); balls by year
+    // grouped by country (scarves), confederation (flags), group (trophies), decade (jerseys); balls by year
     if (kind === "ball") items.sort((a, b) => a.year - b.year);
+    if (kind === "jersey") items.sort((a, b) => String(a.season).localeCompare(String(b.season)));
     const groups = new Map();
     for (const it of items) {
       const g = kind === "scarf" ? it.country
+        : kind === "jersey" ? `👕 ${it.era}`
         : kind === "flag" ? it.confederation
         : kind === "trophy" ? it.group
         : kind === "patch" ? "🧥 Badges"
@@ -361,12 +391,13 @@ function openColDetail(id, copyId = null) {
   }
 
   const where = it.kind === "scarf" ? esc(it.country)
+    : it.kind === "jersey" ? `${esc(it.team)} · ${esc(it.season)} · #${Number(it.number)}`
     : it.kind === "ball" ? `${esc(it.group)} ${Number(it.year)} · ${esc(it.host)}`
     : it.kind === "trophy" ? `${esc(it.group)} · ${esc(it.scope)}`
     : it.kind === "patch" ? `Clothing badge · ${esc(it.country)}`
     : esc(it.confederation);
   document.getElementById("detailBody").innerHTML = `
-    <div class="dt-hero col-hero r-${it.tier.toLowerCase()}" style="--c:${safeColor(it.kind === "scarf" ? it.colors[0] : "#1f9d55")}">${colArt(it)}</div>
+    <div class="dt-hero col-hero r-${it.tier.toLowerCase()}" style="--c:${safeColor(it.colors ? it.colors[0] : "#1f9d55")}">${colArt(it)}</div>
     <h2>${esc(it.name)}</h2>
     <p class="muted">${where}</p>
     <div class="rarity-big" style="--r:${RARITY[it.tier].color}">${it.tier}</div>
