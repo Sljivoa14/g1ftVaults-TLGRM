@@ -1,5 +1,5 @@
 {
- "_about": "Streak medals: earned by doing one real thing a day (claim, buy, list, trade, upgrade, create). Original FV designs, drawn by medalArt() in collectibles.js. Their database rows come from the streaks_leaderboard migration, not from tools/sync_collectibles.py, and they can't be claimed, sold or traded. metal = bronze | silver | gold; ribbon = two stripe colours.",
+ "_about": "Streak medals: earned by doing one real thing a day (claim, buy, list, trade, create). Original FV designs, drawn by medalArt() in collectibles.js. Their database rows come from the streaks_leaderboard migration, not from tools/sync_collectibles.py, and they can't be claimed, sold or traded. metal = bronze | silver | gold; ribbon = two stripe colours.",
  "streaks": [
   {"id": "streak-7",   "name": "Matchday Regular", "days": 7,   "metal": "bronze", "ribbon": ["#1f9d55", "#0c3d22"], "colors": ["#b06a3b"]},
   {"id": "streak-30",  "name": "Season Ticket",    "days": 30,  "metal": "silver", "ribbon": ["#2a6fdb", "#0f2a5c"], "colors": ["#8d9aab"]},

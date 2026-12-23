@@ -103,7 +103,7 @@ Pitch green, white and gold, with glass cards. The header logo is a spinning bal
 <img src="assets/readme/medals.png" width="620" alt="The three streak medals: Matchday Regular (bronze, 7 days), Season Ticket (silver, 30 days) and Ever Present (gold, 100 days)">
 </div>
 
-Do **one real thing a day** (claim, buy, list for sale, send or accept a trade, upgrade, or create) and your streak grows by one. Days end at **midnight UTC** for everyone, and the server counts the days, so changing your phone's clock does nothing.
+Do **one real thing a day** (claim, buy, list for sale, send or accept a trade, or create) and your streak grows by one. Days end at **midnight UTC** for everyone, and the server counts the days, so changing your phone's clock does nothing.
 
 | Streak | Reward |
 |:-:|---|
@@ -119,7 +119,7 @@ Medals land in your inventory and their serial shows how early you got there.
 
 ### 🏆 Leaderboard
 
-See the top 50 players and your own place, on two tabs: **This week** and **All time**.
+Open the **🏆 Ranks** tab to see the top 50 players and your own place, on two tabs: **This week** and **All time**.
 
 | | This week | All time |
 |---|---|---|
@@ -139,7 +139,6 @@ FV Gifts uses **Telegram Stars**. Tap your balance, pick a pack (50, 100, 250, 5
 | 🧣 Scarves, 🛡️ emblems, 🏆 trophies, ⚽ balls, 👕 jerseys, 🏷️ clothing badges | **Free** to claim (swap only) |
 | 🎨 Community gifts | Set by the creator, paid in Stars |
 | 🛒 Reselling a gift on the player market | You choose the price (2 to 10000 Stars) and get **95%** of it (5% fee) |
-| ⬆️ Upgrading a gift | **25 ⭐**, always exactly one rarity up, no luck involved |
 | ❄️ Extra streak freeze | **25 ⭐** |
 
 1 Star = 1 in your balance. Stars can't be cashed out.
@@ -307,9 +306,9 @@ The `img` value must match the file name in storage exactly (case-sensitive). Th
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else goes through the Edge Function using the service role.
 
-**Database functions** (service role only): `get_state`, `buy_gift`, `sell_gift`, `list_gift`, `unlist_gift`, `upgrade_gift`, `submit_gift`, `get_creator`, `credit_stars`, `refund_stars`; for collectibles `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`; for trades `trade_partner`, `create_trade_offer`, `accept_trade_offer`, `decline_trade_offer`, `cancel_trade_offer`, `trade_problem`, `trade_offer_json`; for streaks and ranks `record_activity` and `leaderboard`.
+**Database functions** (service role only): `get_state`, `buy_gift`, `sell_gift`, `list_gift`, `unlist_gift`, `submit_gift`, `get_creator`, `credit_stars`, `refund_stars`; for collectibles `collection_state`, `claim_collectible`, `list_copy`, `unlist_copy`, `buy_copy`, `set_showcase`, `award_badges`; for trades `trade_partner`, `create_trade_offer`, `accept_trade_offer`, `decline_trade_offer`, `cancel_trade_offer`, `trade_problem`, `trade_offer_json`; for streaks and ranks `record_activity` and `leaderboard`.
 
-**Edge Function `smart-action`** (JWT verification off; players are authenticated by Telegram's `initData` signature instead). Actions include `load`, `topup`, `buy`, `sell`, `list`, `unlist`, `upgrade`, `submit`, `creator`; for collectibles `claim`, `clist`, `cunlist`, `cbuy`, `showcase`; for trades `partner`, `offer`, `oaccept`, `odecline`, `ocancel`.
+**Edge Function `smart-action`** (JWT verification off; players are authenticated by Telegram's `initData` signature instead). Actions include `load`, `topup`, `buy`, `sell`, `list`, `unlist`, `submit`, `creator`; for collectibles `claim`, `clist`, `cunlist`, `cbuy`, `showcase`; for trades `partner`, `offer`, `oaccept`, `odecline`, `ocancel`.
 
 **Storage:** public bucket `gift-art` holds uploaded images (PNG or WebP, size-limited and type-checked on the server).
 
@@ -371,7 +370,7 @@ The bot's name ("FV Gifts"), description, commands and menu button ("Open FV Gif
 
 - [x] Card grid, search, favorites, filter sheet
 - [x] Hosted and connected to the bot
-- [x] Tabs: Market, Inventory, Upgrade, Create, Profile
+- [x] Tabs: Market, Inventory, Ranks, Create, Profile
 - [x] Telegram SDK (user name, haptics, popups)
 - [x] Special gifts collection (original designs)
 - [x] Style passes (glass cards), then the FV Gifts football look (pitch green, white, gold)
@@ -395,6 +394,7 @@ The bot's name ("FV Gifts"), description, commands and menu button ("Open FV Gif
 - [x] Daily streaks with freezes, streak-only medals, collection leaderboard
 - [x] Streak freezes for Stars, daily streak reminder from the bot, weekly leaderboard
 - [x] Burning-flare logo and flowing jerseys
+- [x] Upgrade tab removed; the leaderboard got its own Ranks tab
 
 </details>
 

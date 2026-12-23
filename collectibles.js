@@ -312,7 +312,7 @@ function medalArt(it) {
 }
 
 // ---------- DAILY STREAK & LEADERBOARD ----------
-// One real thing a day (claim, buy, list, trade, upgrade, create) keeps the streak; the server counts the days.
+// One real thing a day (claim, buy, list, trade, create) keeps the streak; the server counts the days.
 const STREAK_STEPS = [
   { days: 3, icon: "🔥", name: "Warming Up" },
   { days: 7, icon: "📅", name: "Matchday Regular", medal: "streak-7" },
@@ -401,23 +401,25 @@ function boardPanelHTML() {
         <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set</p></div>
         <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
       </div>
-      <button class="ghost-btn" onclick="openBoard()">🏆 See the leaderboard</button>
+      <button class="ghost-btn" onclick="showView('ranks')">🏆 See the leaderboard</button>
     </div>`;
 }
 
-let boardLoading = false, boardData = null, boardTab = "week";
-async function openBoard() {
+let boardLoading = false, boardData = null, boardTab = "week", boardAt = 0;
+// the Ranks tab: data under 30 s old is reused, so hopping between tabs stays under the server's refresh limit
+async function openBoard(force = false) {
+  const body = document.getElementById("rankBox");
+  if (!force && boardData && Date.now() - boardAt < 30000) { body.innerHTML = boardHTML(boardData); return; }
   if (boardLoading) return;
   boardLoading = true;
-  const body = document.getElementById("detailBody");
-  body.innerHTML = `<h2>Leaderboard</h2><p class="muted">Loading...</p>`;
-  document.getElementById("detail").classList.add("show");
+  if (!boardData) body.innerHTML = `<h2>Leaderboard</h2><p class="muted">Loading...</p>`;   // otherwise the old board stays until the new one arrives
   try {
     const d = await call("rank");
     boardData = d.board || {};
+    boardAt = Date.now();
     body.innerHTML = boardHTML(boardData);
   } catch (e) {
-    body.innerHTML = `<h2>Leaderboard</h2><p class="muted">${esc(e.message || e)}</p><button class="ghost-btn" onclick="closeDetail()">Close</button>`;
+    body.innerHTML = `<h2>Leaderboard</h2><p class="muted">${esc(e.message || e)}</p><button class="ghost-btn" onclick="openBoard(true)">Try again</button>`;
   } finally {
     boardLoading = false;
   }
@@ -427,7 +429,7 @@ async function openBoard() {
 function setBoardTab(t) {
   boardTab = t === "all" ? "all" : "week";
   haptic("select");
-  if (boardData) document.getElementById("detailBody").innerHTML = boardHTML(boardData);
+  if (boardData) document.getElementById("rankBox").innerHTML = boardHTML(boardData);
 }
 
 // "2d 5h" until the weekly board resets (Monday 00:00 UTC)
@@ -471,13 +473,12 @@ function boardHTML(b) {
       : `Collection score · ${players} player${players === 1 ? "" : "s"}`}</p>
     <div class="board">${top.length ? top.map(row).join("") + meRow : `<p class="muted">${empty}</p>`}</div>
     <p class="muted b-note">${hidden ? "You're hidden: other players don't see you here." : "Other players see your first name, score and streak. Nothing else."}</p>
-    <button class="ghost-btn" onclick="toggleRankHide(${hidden ? "false" : "true"})">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button>
-    <button class="ghost-btn" onclick="closeDetail()">Close</button>`;
+    <button class="ghost-btn" onclick="toggleRankHide(${hidden ? "false" : "true"})">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button>`;
 }
 
 function toggleRankHide(hide) {
   run("rankhide", null, { hide: hide === true })
-    .then(d => { applyState(d.state); haptic("success"); openBoard(); })
+    .then(d => { applyState(d.state); haptic("success"); openBoard(true); })
     .catch(fail);
 }
 

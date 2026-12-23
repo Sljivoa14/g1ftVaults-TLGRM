@@ -10,7 +10,6 @@ try {
 const user = tg.initDataUnsafe && tg.initDataUnsafe.user; // undefined in a normal browser
 
 // ---------- SETTINGS ----------
-let UPGRADE_FEE = 25;         // the server sends the real value
 const STAR_PACKS = [50, 100, 250, 500, 1000, 2500];   // same list in the Edge Functions
 
 const RARITY = {
@@ -38,14 +37,13 @@ async function call(action, giftId, extra = {}) {
   return d;
 }
 
-const norm = g => ({ upgraded: false, rarity: null, ...g, price: Number(g.price) });
+const norm = g => ({ ...g, price: Number(g.price) });
 
 function applyState(s) {
   state.balance = Number(s.balance);
   state.market = s.market.map(norm);
   state.inventory = s.inventory.map(norm);
   state.mine = s.mine || [];
-  if (s.upgrade_fee) UPGRADE_FEE = Number(s.upgrade_fee);
   state.col = s.col || null;   // scarves and flags (collectibles.js)
   renderAll();
 }
@@ -67,7 +65,7 @@ const fail = e => {
 const ICON = {
   market:    '<path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   inventory: '<path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/>',
-  upgrade: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
+  bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
   gem: '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
@@ -120,7 +118,6 @@ const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#1f9d55");
 const quickSellable = g => g.category !== "community";
 const isListed = g => g.listed_price != null;
 const afterFee = p => Math.floor(p * 95 / 100);   // whole Stars, same as the server
-const nextRarity = g => ({ Common: "Rare", Rare: "Epic", Epic: "Legendary" })[g.rarity ? rar(g.rarity) : tierOf(g)];
 
 
 function haptic(kind) {
@@ -173,7 +170,6 @@ let state = load();
 let tab = "scarves";
 let sort = "default";
 let query = "";
-let upgradeId = null;
 let loading = true;
 let loadError = null;   // set if the first server load fails
 
@@ -189,11 +185,11 @@ document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.da
 // Every value from the server goes through esc(), Number() or safeColor() before it
 // reaches the HTML, so a gift name or serial can never inject code into the page.
 function cardHTML(g, actions, i = 0, animate = false) {
-  const tier = g.rarity ? rar(g.rarity) : tierOf(g);
+  const tier = tierOf(g);
   const tag = `<div class="rarity" style="--r:${RARITY[tier].color}">${tier}</div>`;
   // --fd: each character floats out of sync with the others
   return `
-      <div data-id="${Number(g.id)}" class="card${animate ? " pop" : ""}${g.rarity ? " r-" + tier.toLowerCase() : ""}${g.category === "special" ? " special" : ""}" style="--c:${safeColor(g.color)};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
+      <div data-id="${Number(g.id)}" class="card${animate ? " pop" : ""}${g.category === "special" ? " special" : ""}" style="--c:${safeColor(g.color)};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
       <div class="serial">${esc(g.serial)}</div>
       ${tag}
       <div class="art"><div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div><div class="shadow"></div>${art(g)}</div>
@@ -260,47 +256,7 @@ function renderInventory(animate = false) {
 
   invGrid.innerHTML = state.inventory.map((g, i) => cardHTML(g, `
     <button class="price sell" onclick="openDetail(${Number(g.id)})">${isListed(g) ? "Edit listing" : "Sell"}</button>
-    ${!nextRarity(g) || isListed(g) ? "" : `<button class="heart" onclick="goUpgrade(${Number(g.id)})">${ico("upgrade")}</button>`}
   `, i, animate)).join("") + collection;
-}
-
-// ---------- RENDER: UPGRADE ----------
-function renderUpgrade() {
-  const box = document.getElementById("upgradeBox");
-  if (loading || loadError) { box.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your gifts."}</div>`; return; }
-  const eligible = state.inventory.filter(g => nextRarity(g) && !isListed(g));   // listed gifts are locked
-
-  if (eligible.length === 0) {
-    box.innerHTML = `<div class="empty">Nothing to upgrade.<br>Gifts below Legendary can be raised one rarity at a time.</div>`;
-    return;
-  }
-
-  const sel = eligible.find(g => g.id === upgradeId) || eligible[0];
-  upgradeId = sel.id;
-  const now = sel.rarity ? rar(sel.rarity) : tierOf(sel), next = nextRarity(sel);
-
-  box.innerHTML = `
-    <div class="up-hero" style="--c:${safeColor(sel.color)}">
-      <div class="up-art">${art(sel)}</div>
-      <h2>${esc(sel.name)}</h2>
-      <p class="muted">${esc(sel.serial)} · worth ${sel.price} Stars</p>
-    </div>
-
-    <div class="picker">
-      ${eligible.map(g => `
-        <button class="pick ${g.id === sel.id ? "on" : ""}" style="--c:${safeColor(g.color)}" onclick="pickUpgrade(${Number(g.id)})">${art(g)}</button>
-      `).join("")}
-    </div>
-
-    <div class="panel">
-      <h4>What you get</h4>
-      <div class="odd"><span>Rarity</span><span><span style="color:${RARITY[now].color}">● ${now}</span> → <span style="color:${RARITY[next].color}">● ${next}</span></span></div>
-      <div class="odd"><span>Value</span><span>${sel.price} → ${sel.price + UPGRADE_FEE} Stars</span></div>
-      <p class="muted">Always this result, no luck involved.</p>
-    </div>
-
-    <button class="big-btn" onclick="upgrade()">${ico("upgrade")}Upgrade for ${UPGRADE_FEE} Stars</button>
-  `;
 }
 
 // ---------- RENDER: PROFILE ----------
@@ -346,7 +302,7 @@ function renderFeatured() {
     <div class="feat-card" style="--c:${safeColor(g.color)}" onclick="openDetail(${Number(g.id)})">
       <div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="feat-text">
-        <span class="feat-tag">${ico("upgrade")}Featured drop</span>
+        <span class="feat-tag">${ico("bolt")}Featured drop</span>
         <h3>${esc(g.name)}</h3>
         <p class="muted">${esc(g.serial)}</p>
         <span class="feat-price">${ico("gem")}${g.price}</span>
@@ -373,7 +329,6 @@ function renderAll() {
   updateTradeDot();
   renderMarket();
   renderInventory();
-  renderUpgrade();
   renderProfile();
   updateBalance();
   renderFeatured();
@@ -394,7 +349,7 @@ function showView(name) {
   // cards pop in each time you open a tab
   if (name === "market") renderMarket(true);
   if (name === "inventory") renderInventory(true);
-  if (name === "upgrade") renderUpgrade();
+  if (name === "ranks") openBoard();
   if (name === "profile") renderProfile();
   if (name === "create") renderCreate();
 }
@@ -531,96 +486,11 @@ function unlistGift(id) {
     .catch(fail);
 }
 
-function goUpgrade(id) {
-  upgradeId = id;
-  renderUpgrade();
-  showView("upgrade");
-}
-
-function pickUpgrade(id) {
-  upgradeId = id;
-  haptic("light");
-  renderUpgrade();
-}
-
-function upgrade() {
-  const g = state.inventory.find(x => x.id === upgradeId);
-  if (!g) return;
-
-  if (state.balance < UPGRADE_FEE) {
-    return needStars(UPGRADE_FEE);
-  }
-
-  ask("Upgrade " + g.name, "Cost: " + UPGRADE_FEE + " Stars\nIt becomes " + nextRarity(g) + ".",
-    [{ id: "go", type: "default", text: "Upgrade" }, { type: "cancel" }],
-    btn => {
-      if (btn !== "go") return;
-
-      run("upgrade", g.id).then(d => {
-        applyState(d.state);
-        const up = state.inventory.find(x => x.id === g.id);
-        setTimeout(() => showReveal(up, d.result.rarity), 350);
-      }).catch(fail);
-    });
-}
-
-// ---------- UPGRADE REVEAL (spin, burst, flash) ----------
-function showReveal(g, rarity) {
-  const rv = document.getElementById("reveal");
-  const box = document.getElementById("revArt");
-  const color = RARITY[rarity].color;
-
-  rv.style.setProperty("--rc", color);
-  rv.className = "reveal show";
-  box.className = "reveal-art";
-  box.innerHTML = art(g);
-  document.getElementById("revRarity").textContent = rarity;
-  document.getElementById("revName").textContent = g.name;
-  document.getElementById("revValue").innerHTML = ico("gem") + g.price + " Stars";
-
-  void box.offsetWidth;          // restart the animation
-  box.classList.add("spin");
-  haptic("light");
-
-  setTimeout(() => {
-    box.classList.remove("spin");
-    box.classList.add("pop");
-    rv.classList.add("done", "glow");
-
-    const big = rarity === "Epic" || rarity === "Legendary";
-    if (big) rv.classList.add("flash");
-
-    burst(box, rarity === "Legendary" ? 46 : rarity === "Epic" ? 32 : 20);
-    haptic(rarity === "Legendary" ? "heavy" : big ? "medium" : "light");
-    setTimeout(() => haptic("success"), 120);
-  }, 1300);
-}
-
-function burst(box, count) {
-  const wrap = document.createElement("div");
-  wrap.className = "burst";
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement("span");
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 90 + Math.random() * 120;
-    p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
-    p.style.setProperty("--dy", Math.sin(angle) * dist + "px");
-    p.style.animationDelay = (Math.random() * 0.15) + "s";
-    if (i % 3 === 0) p.style.background = "#fff";
-    wrap.appendChild(p);
-  }
-  box.appendChild(wrap);
-}
-
 //  CARD DETAILL POPUP 
 function openDetail(id) {
   const g = state.market.find(x => x.id === id) || state.inventory.find(x => x.id === id);
   if (!g) return;
   const owned = state.inventory.some(x => x.id === id);
-  const up = g.rarity ? rar(g.rarity) : null;
-  const tag = up
-    ? `<div class="rarity-big" style="--r:${RARITY[up].color}">${up}</div>`
-    : "";
   const gid = Number(g.id);
   const listed = owned && isListed(g);
   const status = owned
@@ -650,7 +520,6 @@ function openDetail(id) {
     </div>
     <h2>${esc(g.name)}</h2>
     <p class="muted">${esc(g.serial)} · ${esc(g.category)}</p>
-    ${tag}
     ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${Number(g.creator_id)}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
       <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:#fff">${ico("gem")} ${g.price} Stars</span></div>
@@ -769,7 +638,7 @@ function renderCreate() {
         <input class="search" id="cName" maxlength="24" placeholder="Name (2-24 characters)">
         <input class="search" id="cPrice" type="number" inputmode="numeric" min="2" max="1000" step="1" placeholder="Price in Stars (2-1000)">
         <label class="rules"><input type="checkbox" id="cRules"> It's about football, I made it myself and I have the right to sell it. No real club or brand logos, no real players or people, no adult content, weapons or drugs. My Telegram name and @username will be shown on items I publish.</label>
-        <button class="big-btn" id="cSubmit">${ico("upgrade")}Submit for review</button>
+        <button class="big-btn" id="cSubmit">${ico("bolt")}Submit for review</button>
       </div>
       <div class="panel"><h4>My creations</h4><div id="myList"></div></div>`;
     document.getElementById("cFile").addEventListener("change", onPickFile);
@@ -927,10 +796,6 @@ document.getElementById("detail").addEventListener("click", e => {
   if (e.target.id === "detail") closeDetail();
 });
 
-document.getElementById("revClose").addEventListener("click", () => {
-  document.getElementById("reveal").className = "reveal";
-  renderAll();
-});
 
 
 
@@ -961,4 +826,4 @@ start();
 
 // open a tab straight away when the bot links to one, e.g. ?view=create
 const startView = new URLSearchParams(location.search).get("view");
-if (["market", "inventory", "upgrade", "create", "profile"].includes(startView)) showView(startView);
+if (["market", "inventory", "ranks", "create", "profile"].includes(startView)) showView(startView);
