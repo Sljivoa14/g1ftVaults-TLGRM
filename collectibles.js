@@ -89,24 +89,48 @@ function crestFallback(img) {
 function scarfArt(it) {
   const [a, b, x] = [safeColor(it.colors[0]), safeColor(it.colors[1] || "#ffffff"), safeColor(it.colors[2] || it.colors[1] || "#ffffff")];
   const uid = "s" + Math.random().toString(36).slice(2, 8);
+  const body = "M10 44 Q65 30 120 44 T230 44 L230 86 Q175 100 120 86 T10 86 Z";
   // 8 block stripes alternating the two main colours, thin accent lines between
   let stripes = "";
   for (let i = 0; i < 8; i++) {
     stripes += `<rect x="${10 + i * 27.5}" y="20" width="27.5" height="80" fill="${i % 2 ? b : a}"/>`;
     if (i) stripes += `<rect x="${9 + i * 27.5}" y="20" width="2" height="80" fill="${x}" opacity=".8"/>`;
   }
+  // tassels: a knot at the edge and two loose strands, alternating the two colours
   let fringe = "";
-  for (let y = 44; y <= 86; y += 6) {
-    fringe += `<line x1="4" y1="${y}" x2="10" y2="${y + 1}"/><line x1="230" y1="${y + 1}" x2="236" y2="${y}"/>`;
+  for (let k = 0, y = 46; y <= 84; y += 5.4, k++) {
+    const c = k % 2 ? b : a;
+    fringe += `<g stroke="${c}" fill="${c}">
+      <path d="M10 ${y} q-5 .6 -8.5 2.4M10 ${y + 1.2} q-5 1.2 -8 3.6M230 ${y} q5 .6 8.5 2.4M230 ${y + 1.2} q5 1.2 8 3.6" fill="none"/>
+      <circle cx="10.6" cy="${y + .6}" r="1.4" stroke="none"/><circle cx="229.4" cy="${y + .6}" r="1.4" stroke="none"/></g>`;
   }
   const crest = /^assets\/crests\/[a-z0-9-]+\.(png|webp|svg)$/.test(it.crest || "") ? it.crest : `assets/crests/${it.id}.webp`;
   return `
     <div class="scarf" style="--a:${a};--b:${b}">
       <svg class="scarf-svg" viewBox="0 0 240 120" aria-hidden="true">
-        <defs><clipPath id="${uid}"><path d="M10 44 Q65 30 120 44 T230 44 L230 86 Q175 100 120 86 T10 86 Z"/></clipPath></defs>
-        <g clip-path="url(#${uid})">${stripes}</g>
-        <path d="M10 44 Q65 30 120 44 T230 44 L230 86 Q175 100 120 86 T10 86 Z" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
-        <g stroke="${a}" stroke-width="2.5" stroke-linecap="round">${fringe}</g>
+        <defs>
+          <clipPath id="${uid}"><path d="${body}"/></clipPath>
+          <pattern id="${uid}k" width="4" height="3.4" patternUnits="userSpaceOnUse">
+            <path d="M0 0 L2 2.6 L4 0" fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".8"/>
+            <path d="M0 .9 L2 3.4 L4 .9" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".55"/>
+          </pattern>
+          <linearGradient id="${uid}f" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="230" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".14" stop-color="#000" stop-opacity="0"/>
+            <stop offset=".26" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".55" stop-color="#000" stop-opacity=".06"/><stop offset=".72" stop-color="#000" stop-opacity=".26"/>
+            <stop offset=".86" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".3"/>
+          </linearGradient>
+        </defs>
+        <g clip-path="url(#${uid})">
+          ${stripes}
+          <path d="M10 49.5 Q65 35.5 120 49.5 T230 49.5M10 80.5 Q65 66.5 120 80.5 T230 80.5" fill="none" stroke="${x}" stroke-width="2.2" opacity=".85"/>
+          <rect x="0" y="20" width="240" height="85" fill="url(#${uid}k)"/>
+          <rect x="0" y="20" width="240" height="85" fill="url(#${uid}f)"/>
+          <path d="M10 45 Q65 31 120 45 T230 45" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
+          <path d="M10 85 Q65 71 120 85 T230 85" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.6"/>
+        </g>
+        <path d="${body}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/>
+        <g stroke-width="1.6" stroke-linecap="round">${fringe}</g>
       </svg>
       <div class="crest">${missingCrests.has(crest)
         ? `<div class="crest-ph">${esc(initials(it.name))}</div>`
@@ -154,17 +178,58 @@ function pictureArt(it, cls) {
 
 // Jerseys: a plain shirt in the team's two colours with the name and number on the back (no real kit design).
 // A photo in assets/jerseys/<id>.png replaces it once the file exists.
+// The back of a shirt on a hanger: light from the top left, mesh fabric, folds, stitched hems.
 function shirtSVG(it) {
   const a = safeColor(it.colors[0]), b = safeColor(it.colors[1] || "#ffffff");
+  const u = "j" + Math.random().toString(36).slice(2, 8);
   const name = String(it.name).toUpperCase();
-  const fit = name.length > 9 ? ` textLength="62" lengthAdjust="spacingAndGlyphs"` : "";
+  const num = Number(it.number) || "";
+  // print colour: the second team colour, unless it's too close to the shirt (maroon on blue), then white or black
+  const lum = c => { const h = c.slice(1).length === 3 ? [...c.slice(1)].map(x => x + x).join("") : c.slice(1, 7);
+    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };
+  const ink = Math.abs(lum(a) - lum(b)) < .25 ? (lum(a) > .5 ? "#111111" : "#ffffff") : b;
+  const fit = name.length > 9 ? ` textLength="40" lengthAdjust="spacingAndGlyphs"` : "";
+  const body = "M38 13 Q50 16.5 62 13 L76 16.5 Q86 21 93 31 L85 41.5 Q80 38.5 75.5 36.5 Q73.5 50 74.5 62 Q75.5 76 74 90.5 Q50 95 26 90.5 Q24.5 76 25.5 62 Q26.5 50 24.5 36.5 Q20 38.5 15 41.5 L7 31 Q14 21 24 16.5 Z";
+  const sleeves = "M76 16.5 Q86 21 93 31 L85 41.5 Q80 38.5 75.5 36.5 Q75 26 76 16.5Z M24 16.5 Q14 21 7 31 L15 41.5 Q20 38.5 24.5 36.5 Q25 26 24 16.5Z";
+  const stitch = `fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".45" stroke-dasharray="1.1 .9"`;
   return `
     <svg class="ph-shirt" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M34 10 L20 15 L6 30 L16 42 L24 36 L24 92 L76 92 L76 36 L84 42 L94 30 L80 15 L66 10 Q50 20 34 10 Z" fill="${a}" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M34 10 Q50 20 66 10" fill="none" stroke="${b}" stroke-width="4"/>
-      <path d="M6 30 L16 42 M94 30 L84 42" stroke="${b}" stroke-width="4"/>
-      <text x="50" y="40" text-anchor="middle" font-size="10" fill="${b}"${fit}>${esc(name)}</text>
-      <text x="50" y="76" text-anchor="middle" font-size="30" fill="${b}">${Number(it.number) || ""}</text>
+      <defs>
+        <clipPath id="${u}c"><path d="${body}"/></clipPath>
+        <pattern id="${u}m" width="2.6" height="2.6" patternUnits="userSpaceOnUse">
+          <circle cx="1.3" cy="1.3" r=".55" fill="#000" fill-opacity=".16"/>
+        </pattern>
+        <linearGradient id="${u}x" gradientUnits="userSpaceOnUse" x1="7" y1="0" x2="93" y2="0">
+          <stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".2" stop-color="#000" stop-opacity="0"/>
+          <stop offset=".4" stop-color="#fff" stop-opacity=".18"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/>
+        </linearGradient>
+        <linearGradient id="${u}y" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="94">
+          <stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
+        </linearGradient>
+        <path id="${u}p" d="M31 35 Q50 30.5 69 35" fill="none"/>
+      </defs>
+      <path d="M50 9.6 V6.8 Q50 3 53.2 3 Q56.3 3 56.3 5.9" fill="none" stroke="#c9cdd5" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M33 14.6 L50 9.2 L67 14.6" fill="none" stroke="#7a4a2a" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="${body}" fill="${a}"/>
+      <g clip-path="url(#${u}c)">
+        <path d="M75.2 40 Q73.8 52 74.6 62 Q75.4 76 74 89 M24.8 40 Q26.2 52 25.4 62 Q24.6 76 26 89" fill="none" stroke="${b}" stroke-width="1.6" opacity=".9"/>
+        <path d="M90.6 28.6 L82.8 39.3 M9.4 28.6 L17.2 39.3" stroke="${b}" stroke-width="3.2"/>
+        <text x="50.7" y="74.8" text-anchor="middle" font-size="31" class="num" fill="#000" fill-opacity=".2">${num}</text>
+        <text x="50" y="74" text-anchor="middle" font-size="31" class="num" fill="${ink}" stroke="#000" stroke-opacity=".25" stroke-width=".6" paint-order="stroke">${num}</text>
+        <text font-size="7.4" fill="${ink}"><textPath href="#${u}p" startOffset="50%" text-anchor="middle"${fit}>${esc(name)}</textPath></text>
+        <path d="${sleeves}" fill="#000" fill-opacity=".1"/>
+        <rect width="100" height="100" fill="url(#${u}m)"/>
+        <rect width="100" height="100" fill="url(#${u}x)"/>
+        <rect width="100" height="100" fill="url(#${u}y)"/>
+        <path d="M30 42 Q37 51 35 65 M70 42 Q63 51 65 65 M42 85 Q44 79 41 72 M59 86 Q57 80 60 74" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M31.3 42 Q38.3 51 36.3 65 M71.3 42 Q64.3 51 66.3 65 M43.2 85 Q45.2 79 42.2 72" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M26.3 87.6 Q50 92 73.7 87.6 M88.4 27 L80.7 37.6 M11.6 27 L19.3 37.6 M24 16.5 Q25 26 24.5 36.5 M76 16.5 Q75 26 75.5 36.5" ${stitch}/>
+      </g>
+      <path d="M38 13 Q50 16.5 62 13" fill="none" stroke="${b}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M38.4 14.8 Q50 18.2 61.6 14.8" ${stitch}/>
+      <path d="${body}" fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".8" stroke-linejoin="round"/>
     </svg>`;
 }
 function jerseyArt(it) {

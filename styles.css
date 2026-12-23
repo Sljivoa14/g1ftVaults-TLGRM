@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&family=Barlow+Condensed:wght@600;700;800&display=swap");
 
 /* - BASE - */
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -1182,12 +1182,13 @@ body::after {
   position: absolute; left: 50%; top: 50%;
   width: 54px; height: 54px; margin: -27px 0 0 -27px;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 50%;
-  background: rgba(255,255,255,.92);
-  box-shadow: 0 2px 8px rgba(0,0,0,.4);
   animation: floaty 3.6s ease-in-out infinite;
 }
-.scarf .crest img { width: 40px; height: 40px; object-fit: contain; }
+/* just the logo, sewn on: a thin light edge keeps dark crests readable on dark stripes */
+.scarf .crest img {
+  width: 46px; height: 46px; object-fit: contain;
+  filter: drop-shadow(0 0 .6px rgba(255,255,255,.7)) drop-shadow(0 2px 2px rgba(0,0,0,.45));
+}
 .crest-ph {
   width: 100%; height: 100%;
   display: flex; align-items: center; justify-content: center;
@@ -1325,13 +1326,14 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 /* ===== JERSEYS (a photo from assets/jerseys, else a plain shirt in the team colours) ===== */
 .jersey-wrap {
   position: relative; z-index: 1;
-  width: 104px; height: 104px;
+  width: 122px; height: 122px;
   filter: drop-shadow(0 8px 10px rgba(0,0,0,.45));
   animation: floaty 3.6s ease-in-out infinite;
 }
 .jersey-wrap > svg, .jersey-wrap > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .jersey-wrap.legendary { filter: drop-shadow(0 0 14px rgba(242,193,78,.7)) drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
-.ph-shirt text { font-family: "Titan One", "Fredoka", sans-serif; }
+.ph-shirt text { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: .04em; }
+.ph-shirt .num { font-weight: 800; letter-spacing: -.02em; }
 .col-hero .jersey-wrap { width: 190px; height: 190px; }
 .pin-art .jersey-wrap, .t-art .jersey-wrap { width: 100%; height: auto; aspect-ratio: 1; animation: none; }
 
@@ -1387,3 +1389,93 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 .balance .ico { color: var(--gold); }
 .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
 a.big-btn { text-decoration: none; }
+
+/* ===== COLLECTIBLE CARDS: a matte printed card instead of a glass bubble ===== */
+.card.col-card, .dt-hero.col-hero {
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+.card.col-card {
+  --tier: rgba(170, 178, 190, .45);
+  border-radius: 14px;
+  padding: 10px 10px 12px;
+  background: #15171d;
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #15171d) 0%, #15171d 62%);
+  border: 1px solid rgba(255, 255, 255, .07);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 3px 0 var(--tier), 0 8px 18px rgba(0, 0, 0, .45);
+  animation: none;
+}
+.card.col-card::before { display: none; }
+.card.col-card:not(.r-epic):not(.r-legendary)::after { display: none; }
+.card.col-card.r-epic::after,
+.card.col-card.r-legendary::after { background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .13) 50%, transparent 62%); }
+.card.col-card.r-rare { --tier: #3dc7ff; }
+.card.col-card.r-epic { --tier: #b266ff; }
+.card.col-card.r-legendary {
+  --tier: #e2b448;
+  border: 1px solid rgba(226, 180, 72, .5);
+  outline: none;
+  box-shadow: inset 0 3px 0 var(--tier), inset 0 0 0 4px rgba(226, 180, 72, .07), 0 8px 18px rgba(0, 0, 0, .45);
+}
+
+/* the item stands on the card: a soft contact shadow under it */
+.card.col-card .col-art::after {
+  content: ""; position: absolute; z-index: -1;
+  left: 18%; right: 18%; bottom: 0; height: 12px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+}
+
+.card.col-card .rarity {
+  top: 11px; right: 11px; padding: 0;
+  background: none; box-shadow: none; border-radius: 0;
+  color: var(--r);
+  font: 700 11px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.card.col-card .drop-tag {
+  top: 10px; left: 10px; border-radius: 4px; box-shadow: none;
+  font: 700 10.5px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+}
+.card.col-card h3 {
+  margin: 6px 0 2px;
+  font: 700 17px/1.1 "Barlow Condensed", sans-serif;
+  letter-spacing: .02em; text-transform: uppercase;
+  text-shadow: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card.col-card.r-legendary h3 { color: #f0c862; }
+.card.col-card .col-sub { margin-top: 0; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.card.col-card .col-line {
+  margin: 8px 0 10px; padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  font: 600 13px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: .05em; font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .75);
+}
+.card.col-card .price {
+  height: 36px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  background: #1f9d55;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25);
+}
+.card.col-card .price.sell { color: #fff; background: #2a2e38; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.card.col-card .price.sold { background: rgba(255, 255, 255, .06); box-shadow: none; color: rgba(255, 255, 255, .7); opacity: 1; }
+.card.col-card .price::after { display: none; }
+.card.col-card .price .ico { width: 15px; height: 15px; }
+
+/* detail popup: same matte surface, item standing on a shadow */
+.dt-hero.col-hero {
+  border-radius: 16px;
+  background: #15171d;
+  background: var(--grain), radial-gradient(120% 85% at 50% 0%, color-mix(in srgb, var(--c) 34%, #15171d), #121419 72%);
+  border: 1px solid rgba(255, 255, 255, .07);
+}
+.dt-hero.col-hero::before { display: none; }
+.dt-hero.col-hero::after {
+  content: ""; position: absolute; z-index: 0;
+  left: 25%; right: 25%; bottom: 18px; height: 18px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+}
+.dt-hero.col-hero.r-legendary { border: 1px solid rgba(226, 180, 72, .55); box-shadow: inset 0 3px 0 #e2b448; }
