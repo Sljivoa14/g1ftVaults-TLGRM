@@ -212,6 +212,7 @@ function shirtSVG(it) {
       </defs>
       <path d="M50 9.6 V6.8 Q50 3 53.2 3 Q56.3 3 56.3 5.9" fill="none" stroke="#c9cdd5" stroke-width="1.3" stroke-linecap="round"/>
       <path d="M33 14.6 L50 9.2 L67 14.6" fill="none" stroke="#7a4a2a" stroke-width="2.8" stroke-linejoin="round"/>
+      <g class="cloth">
       <path d="${body}" fill="${a}"/>
       <g clip-path="url(#${u}c)">
         <path d="M75.2 40 Q73.8 52 74.6 62 Q75.4 76 74 89 M24.8 40 Q26.2 52 25.4 62 Q24.6 76 26 89" fill="none" stroke="${b}" stroke-width="1.6" opacity=".9"/>
@@ -230,6 +231,7 @@ function shirtSVG(it) {
       <path d="M38 13 Q50 16.5 62 13" fill="none" stroke="${b}" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M38.4 14.8 Q50 18.2 61.6 14.8" ${stitch}/>
       <path d="${body}" fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".8" stroke-linejoin="round"/>
+      </g>
     </svg>`;
 }
 function jerseyArt(it) {
@@ -238,7 +240,8 @@ function jerseyArt(it) {
   const img = src && !missingCrests.has(src)
     ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy" onload="const s=this.previousElementSibling;if(s)s.remove()" onerror="missingCrests.add(this.getAttribute('src'));this.remove()">`
     : "";
-  return `<div class="jersey-wrap${it.tier === "Legendary" ? " legendary" : ""}">${shirtSVG(it)}${img}</div>`;
+  // a random start point in the swing, so a grid of shirts doesn't move in lockstep
+  return `<div class="jersey-wrap${it.tier === "Legendary" ? " legendary" : ""}" style="--ph:-${(Math.random() * 3.6).toFixed(2)}s">${shirtSVG(it)}${img}</div>`;
 }
 
 const colArt = it =>

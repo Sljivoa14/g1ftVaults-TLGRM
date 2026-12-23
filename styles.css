@@ -1328,14 +1328,28 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
   position: relative; z-index: 1;
   width: 122px; height: 122px;
   filter: drop-shadow(0 8px 10px rgba(0,0,0,.45));
-  animation: floaty 3.6s ease-in-out infinite;
 }
 .jersey-wrap > svg, .jersey-wrap > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* swings from the hook like a clock pendulum (same 3.6s beat as the scarves).
+   The shadow stays on the wrapper, so it doesn't swing with the shirt. */
+.jersey-wrap > svg, .jersey-wrap > img {
+  transform-origin: 53% 3%;
+  animation: pendulum 1.8s ease-in-out var(--ph, 0s) infinite alternate;
+}
+/* the fabric trails the hanger by a quarter swing, so the hem drags behind and then catches up */
+.ph-shirt .cloth {
+  transform-box: view-box;
+  transform-origin: 50px 12px;
+  animation: clothSway 1.8s ease-in-out calc(var(--ph, 0s) - 2.7s) infinite alternate;
+}
+@keyframes pendulum { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes clothSway { from { transform: skewX(2.2deg); } to { transform: skewX(-2.2deg); } }
 .jersey-wrap.legendary { filter: drop-shadow(0 0 14px rgba(242,193,78,.7)) drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
 .ph-shirt text { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: .04em; }
 .ph-shirt .num { font-weight: 800; letter-spacing: -.02em; }
 .col-hero .jersey-wrap { width: 190px; height: 190px; }
 .pin-art .jersey-wrap, .t-art .jersey-wrap { width: 100%; height: auto; aspect-ratio: 1; animation: none; }
+.pin-art .jersey-wrap > *, .t-art .jersey-wrap > *, .pin-art .cloth, .t-art .cloth { animation: none; }
 
 /* ===== TRADES ===== */
 .tab { position: relative; }
@@ -1381,7 +1395,7 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 .t-history { margin-top: 12px; }
 .t-history summary { cursor: pointer; font-weight: 700; color: var(--mint); }
 @media (prefers-reduced-motion: reduce) {
-  .trophy-wrap, .ball-wrap, .patch-wrap, .jersey-wrap, .ball-wrap.spin img, .ball-wrap.spin .ph-ball { animation: none; }
+  .trophy-wrap, .ball-wrap, .patch-wrap, .jersey-wrap, .jersey-wrap > svg, .jersey-wrap > img, .ph-shirt .cloth, .ball-wrap.spin img, .ball-wrap.spin .ph-ball { animation: none; }
 }
 
 /* ===== ADD STARS ===== */
