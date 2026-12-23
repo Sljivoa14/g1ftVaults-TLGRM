@@ -189,13 +189,31 @@ function shirtSVG(it) {
     return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };
   const ink = Math.abs(lum(a) - lum(b)) < .25 ? (lum(a) > .5 ? "#111111" : "#ffffff") : b;
   const fit = name.length > 9 ? ` textLength="40" lengthAdjust="spacingAndGlyphs"` : "";
-  const body = "M38 13 Q50 16.5 62 13 L76 16.5 Q86 21 93 31 L85 41.5 Q80 38.5 75.5 36.5 Q73.5 50 74.5 62 Q75.5 76 74 90.5 Q50 95 26 90.5 Q24.5 76 25.5 62 Q26.5 50 24.5 36.5 Q20 38.5 15 41.5 L7 31 Q14 21 24 16.5 Z";
-  const sleeves = "M76 16.5 Q86 21 93 31 L85 41.5 Q80 38.5 75.5 36.5 Q75 26 76 16.5Z M24 16.5 Q14 21 7 31 L15 41.5 Q20 38.5 24.5 36.5 Q25 26 24 16.5Z";
+  // three pieces, so the sleeves can trail the swing on their own (styles.css .slv). Each sleeve reaches a few
+  // units in under the torso, where it's hidden, so no gap opens at the armhole while it moves.
+  const torso = "M38 13 Q50 16.5 62 13 L76 16.5 Q75 26 75.5 36.5 Q73.5 50 74.5 62 Q75.5 76 74 90.5 Q50 95 26 90.5 Q24.5 76 25.5 62 Q26.5 50 24.5 36.5 Q25 26 24 16.5 Z";
+  const slvR = "M76 16.5 Q86 21 93 31 L85 41.5 Q80 38.5 75.5 36.5 L72.5 35.6 L73 17.2 Z";
+  const slvL = "M24 16.5 Q14 21 7 31 L15 41.5 Q20 38.5 24.5 36.5 L27.5 35.6 L27 17.2 Z";
   const stitch = `fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".45" stroke-dasharray="1.1 .9"`;
+  const edge = `fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"`;
+  // one sleeve: fill, cuff band, shade, fabric, cuff stitch, outline (open on the armhole side, tucked under the torso)
+  const sleeve = (s, d, band, hem, line) => `
+      <g class="slv slv-${s}">
+        <path d="${d}" fill="${a}"/>
+        <g clip-path="url(#${u}${s})">
+          <path d="${band}" stroke="${b}" stroke-width="3.2"/>
+          <path d="${d}" fill="#000" fill-opacity=".1"/>
+          <use href="#${u}f"/>
+          <path d="${hem}" ${stitch}/>
+        </g>
+        <path d="${line}" ${edge}/>
+      </g>`;
   return `
     <svg class="ph-shirt" viewBox="0 0 100 100" aria-hidden="true">
       <defs>
-        <clipPath id="${u}c"><path d="${body}"/></clipPath>
+        <clipPath id="${u}c"><path d="${torso}"/></clipPath>
+        <clipPath id="${u}r"><path d="${slvR}"/></clipPath>
+        <clipPath id="${u}l"><path d="${slvL}"/></clipPath>
         <pattern id="${u}m" width="2.6" height="2.6" patternUnits="userSpaceOnUse">
           <circle cx="1.3" cy="1.3" r=".55" fill="#000" fill-opacity=".16"/>
         </pattern>
@@ -209,29 +227,31 @@ function shirtSVG(it) {
           <stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
         </linearGradient>
         <path id="${u}p" d="M31 35 Q50 30.5 69 35" fill="none"/>
+        <g id="${u}f"><rect width="100" height="100" fill="url(#${u}m)"/><rect width="100" height="100" fill="url(#${u}x)"/><rect width="100" height="100" fill="url(#${u}y)"/></g>
       </defs>
       <path d="M50 9.6 V6.8 Q50 3 53.2 3 Q56.3 3 56.3 5.9" fill="none" stroke="#c9cdd5" stroke-width="1.3" stroke-linecap="round"/>
       <path d="M33 14.6 L50 9.2 L67 14.6" fill="none" stroke="#7a4a2a" stroke-width="2.8" stroke-linejoin="round"/>
-      <g class="cloth">
-      <path d="${body}" fill="${a}"/>
+      <g class="cloth"><g class="ripple"><g class="billow">
+      ${sleeve("r", slvR, "M90.6 28.6 L82.8 39.3", "M88.4 27 L80.7 37.6", "M76 16.5 Q86 21 93 31 L85 41.5 Q80 38.5 75.5 36.5 L73.5 35.9")}
+      ${sleeve("l", slvL, "M9.4 28.6 L17.2 39.3", "M11.6 27 L19.3 37.6", "M24 16.5 Q14 21 7 31 L15 41.5 Q20 38.5 24.5 36.5 L26.5 35.9")}
+      <path d="${torso}" fill="${a}"/>
       <g clip-path="url(#${u}c)">
         <path d="M75.2 40 Q73.8 52 74.6 62 Q75.4 76 74 89 M24.8 40 Q26.2 52 25.4 62 Q24.6 76 26 89" fill="none" stroke="${b}" stroke-width="1.6" opacity=".9"/>
-        <path d="M90.6 28.6 L82.8 39.3 M9.4 28.6 L17.2 39.3" stroke="${b}" stroke-width="3.2"/>
         <text x="50.7" y="74.8" text-anchor="middle" font-size="31" class="num" fill="#000" fill-opacity=".2">${num}</text>
         <text x="50" y="74" text-anchor="middle" font-size="31" class="num" fill="${ink}" stroke="#000" stroke-opacity=".25" stroke-width=".6" paint-order="stroke">${num}</text>
         <text font-size="7.4" fill="${ink}"><textPath href="#${u}p" startOffset="50%" text-anchor="middle"${fit}>${esc(name)}</textPath></text>
-        <path d="${sleeves}" fill="#000" fill-opacity=".1"/>
-        <rect width="100" height="100" fill="url(#${u}m)"/>
-        <rect width="100" height="100" fill="url(#${u}x)"/>
-        <rect width="100" height="100" fill="url(#${u}y)"/>
-        <path d="M30 42 Q37 51 35 65 M70 42 Q63 51 65 65 M42 85 Q44 79 41 72 M59 86 Q57 80 60 74" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M31.3 42 Q38.3 51 36.3 65 M71.3 42 Q64.3 51 66.3 65 M43.2 85 Q45.2 79 42.2 72" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M26.3 87.6 Q50 92 73.7 87.6 M88.4 27 L80.7 37.6 M11.6 27 L19.3 37.6 M24 16.5 Q25 26 24.5 36.5 M76 16.5 Q75 26 75.5 36.5" ${stitch}/>
+        <use href="#${u}f"/>
+        <g class="folds">
+          <path d="M30 42 Q37 51 35 65 M70 42 Q63 51 65 65 M42 85 Q44 79 41 72 M59 86 Q57 80 60 74" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M31.3 42 Q38.3 51 36.3 65 M71.3 42 Q64.3 51 66.3 65 M43.2 85 Q45.2 79 42.2 72" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.1" stroke-linecap="round"/>
+        </g>
+        <path d="M26.3 87.6 Q50 92 73.7 87.6" ${stitch}/>
       </g>
+      <path d="M24 16.5 Q25 26 24.5 36.5 M76 16.5 Q75 26 75.5 36.5" ${stitch}/>
       <path d="M38 13 Q50 16.5 62 13" fill="none" stroke="${b}" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M38.4 14.8 Q50 18.2 61.6 14.8" ${stitch}/>
-      <path d="${body}" fill="none" stroke="#000" stroke-opacity=".38" stroke-width=".8" stroke-linejoin="round"/>
-      </g>
+      <path d="M24 16.5 L38 13 Q50 16.5 62 13 L76 16.5 M75.5 36.5 Q73.5 50 74.5 62 Q75.5 76 74 90.5 Q50 95 26 90.5 Q24.5 76 25.5 62 Q26.5 50 24.5 36.5" ${edge}/>
+      </g></g></g>
     </svg>`;
 }
 function jerseyArt(it) {
@@ -300,7 +320,8 @@ const STREAK_STEPS = [
   { days: 100, icon: "👑", name: "Ever Present", medal: "streak-100" }
 ];
 const TIER_POINTS = { Common: 1, Rare: 3, Epic: 10, Legendary: 40 };   // same as leaderboard() in the database
-const colStreak = () => (state.col && state.col.streak) || { current: 0, best: 0, done_today: false, freezes: 1, freezes_needed: 0 };
+const colStreak = () => (state.col && state.col.streak) || { current: 0, best: 0, done_today: false, freezes: 1, freezes_needed: 0, remind: true, freeze_price: 25 };
+const MAX_FREEZES = 2;   // same cap as the database
 const myScore = () => myCopies().reduce((sum, c) => {
   const it = colItem(c.item);
   return sum + (it ? TIER_POINTS[it.tier] || 0 : 0);
@@ -343,22 +364,48 @@ function streakCardHTML() {
       ${next ? `<div class="st-bar"><i style="width:${pct}%"></i></div>
       <p class="st-next">${next.days - cur} more day${next.days - cur > 1 ? "s" : ""} to ${esc(next.name)}</p>` : ""}
       <div class="st-steps">${steps}</div>
-      <p class="st-freeze">❄️ ${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max 2).</p>
+      <p class="st-freeze">❄️ ${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max ${MAX_FREEZES}).</p>
+      <div class="st-actions">
+        ${fr < MAX_FREEZES ? `<button class="st-btn buy" onclick="buyFreeze()">❄️ Buy a freeze · ${Number(s.freeze_price) || 25} ⭐</button>` : ""}
+        <button class="st-btn${s.remind === false ? "" : " on"}" onclick="toggleRemind(${s.remind === false})" aria-pressed="${s.remind !== false}">
+          ${s.remind === false ? "🔕 Reminder off" : "🔔 Reminder on"}<small>20:00 UTC</small>
+        </button>
+      </div>
     </div>`;
+}
+
+// an extra freeze from the FV Gifts balance; the server checks the price, the balance and the cap again
+function buyFreeze() {
+  const s = colStreak(), price = Number(s.freeze_price) || 25;
+  if ((Number(s.freezes) || 0) >= MAX_FREEZES) return;
+  if (state.balance < price) return needStars(price);
+  ask("Buy a streak freeze", `Price: ${price} Stars\nIf you miss a day, a freeze keeps your streak alive by itself. You can hold ${MAX_FREEZES}.`,
+    [{ id: "buy", type: "default", text: "Buy" }, { type: "cancel" }],
+    btn => {
+      if (btn !== "buy") return;
+      run("buyfreeze").then(d => { applyState(d.state); haptic("success"); }).catch(fail);
+    });
+}
+
+// the bot's daily message when the streak is still open at 20:00 UTC
+function toggleRemind(on) {
+  run("remind", null, { on: on === true })
+    .then(d => { applyState(d.state); haptic("select"); })
+    .catch(fail);
 }
 
 function boardPanelHTML() {
   return `
     <div class="panel board-panel">
       <div class="bp-row">
-        <div><h4>Leaderboard</h4><p class="muted">Collection score: Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set</p></div>
+        <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set</p></div>
         <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
       </div>
       <button class="ghost-btn" onclick="openBoard()">🏆 See the leaderboard</button>
     </div>`;
 }
 
-let boardLoading = false;
+let boardLoading = false, boardData = null, boardTab = "week";
 async function openBoard() {
   if (boardLoading) return;
   boardLoading = true;
@@ -367,7 +414,8 @@ async function openBoard() {
   document.getElementById("detail").classList.add("show");
   try {
     const d = await call("rank");
-    body.innerHTML = boardHTML(d.board || {});
+    boardData = d.board || {};
+    body.innerHTML = boardHTML(boardData);
   } catch (e) {
     body.innerHTML = `<h2>Leaderboard</h2><p class="muted">${esc(e.message || e)}</p><button class="ghost-btn" onclick="closeDetail()">Close</button>`;
   } finally {
@@ -375,11 +423,31 @@ async function openBoard() {
   }
 }
 
+// switching tabs redraws from the data already loaded, no extra server call
+function setBoardTab(t) {
+  boardTab = t === "all" ? "all" : "week";
+  haptic("select");
+  if (boardData) document.getElementById("detailBody").innerHTML = boardHTML(boardData);
+}
+
+// "2d 5h" until the weekly board resets (Monday 00:00 UTC)
+function untilWeekEnds(ends) {
+  let t = Date.parse(ends);
+  if (!Number.isFinite(t)) {
+    const n = new Date();
+    t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + ((8 - n.getUTCDay()) % 7 || 7));
+  }
+  const h = Math.max(0, Math.floor((t - Date.now()) / 3600000));
+  return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h`;
+}
+
 // names come from other players: always escaped, and never their Telegram id
 function boardHTML(b) {
-  const top = Array.isArray(b.top) ? b.top : [];
-  const me = b.me || null;
-  const players = Number(b.players) || 0;
+  const week = boardTab === "week";
+  const v = week ? (b.week || {}) : b;
+  const top = Array.isArray(v.top) ? v.top : [];
+  const me = v.me || null;
+  const players = Number(v.players) || 0;
   const row = x => `
     <div class="b-row${x.me ? " me" : ""}${Number(x.rank) <= 3 ? " p" + Number(x.rank) : ""}">
       <span class="b-rank">${Number(x.rank)}</span>
@@ -391,10 +459,17 @@ function boardHTML(b) {
   const meRow = me && Number(me.score) > 0 && !top.some(x => x.me)
     ? `<div class="b-gap">···</div>` + row({ rank: me.rank, name: (user && user.first_name) || "You", score: me.score, streak: colStreak().current, me: true })
     : "";
+  const empty = week ? "Nobody has scored this week yet. Claim something to take the lead." : "Nobody has scored yet. Claim something to be first.";
   return `
     <h2>Leaderboard</h2>
-    <p class="muted">Collection score · ${players} player${players === 1 ? "" : "s"}</p>
-    <div class="board">${top.length ? top.map(row).join("") + meRow : `<p class="muted">Nobody has scored yet. Claim something to be first.</p>`}</div>
+    <div class="b-tabs" role="tablist">
+      <button role="tab" aria-selected="${week}" class="${week ? "on" : ""}" onclick="setBoardTab('week')">This week</button>
+      <button role="tab" aria-selected="${!week}" class="${week ? "" : "on"}" onclick="setBoardTab('all')">All time</button>
+    </div>
+    <p class="muted">${week
+      ? `Items claimed since Monday + 10 per set finished · resets in ${untilWeekEnds(v.ends)} · ${players} player${players === 1 ? "" : "s"}`
+      : `Collection score · ${players} player${players === 1 ? "" : "s"}`}</p>
+    <div class="board">${top.length ? top.map(row).join("") + meRow : `<p class="muted">${empty}</p>`}</div>
     <p class="muted b-note">${hidden ? "You're hidden: other players don't see you here." : "Other players see your first name, score and streak. Nothing else."}</p>
     <button class="ghost-btn" onclick="toggleRankHide(${hidden ? "false" : "true"})">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button>
     <button class="ghost-btn" onclick="closeDetail()">Close</button>`;

@@ -1344,12 +1344,30 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 }
 @keyframes pendulum { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes clothSway { from { transform: skewX(2.2deg); } to { transform: skewX(-2.2deg); } }
+/* on top of that, so the fabric never looks like a loop:
+   - a slow second sway on a 4.7s beat (doesn't divide into the 3.6s swing, so every swing comes out a bit different);
+   - the hem lifts and fills out a touch just after the middle of each swing, and hangs straight again at the ends;
+   - the sleeves trail the body by another eighth of a swing;
+   - the creases drift a little, on a third beat.
+   Transforms only (no filters, no script), so a full Market grid stays smooth. */
+.ph-shirt .ripple, .ph-shirt .billow, .ph-shirt .slv, .ph-shirt .folds { transform-box: view-box; }
+.ph-shirt .ripple { transform-origin: 50px 13px; animation: clothRipple 2.35s ease-in-out calc(var(--ph, 0s) * 1.3) infinite alternate; }
+.ph-shirt .billow { transform-origin: 50px 13px; animation: clothBillow .9s ease-in-out calc(var(--ph, 0s) - 1.6s) infinite alternate; }
+.ph-shirt .slv { animation: sleeveTrail 1.8s ease-in-out calc(var(--ph, 0s) - 2.25s) infinite alternate; }
+.ph-shirt .slv-r { transform-origin: 76px 16.5px; }
+.ph-shirt .slv-l { transform-origin: 24px 16.5px; }
+.ph-shirt .folds { transform-origin: 50px 60px; animation: foldDrift 1.55s ease-in-out calc(var(--ph, 0s) * 1.7) infinite alternate; }
+@keyframes clothRipple { from { transform: skewX(-.9deg); } to { transform: skewX(.9deg); } }
+@keyframes clothBillow { from { transform: none; } to { transform: scale(1.012, .988); } }
+@keyframes sleeveTrail { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes foldDrift { from { transform: translateX(-.6px) scaleX(1.02); } to { transform: translateX(.6px) scaleX(.98); } }
 .jersey-wrap.legendary { filter: drop-shadow(0 0 14px rgba(242,193,78,.7)) drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
 .ph-shirt text { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: .04em; }
 .ph-shirt .num { font-weight: 800; letter-spacing: -.02em; }
 .col-hero .jersey-wrap { width: 190px; height: 190px; }
 .pin-art .jersey-wrap, .t-art .jersey-wrap { width: 100%; height: auto; aspect-ratio: 1; animation: none; }
-.pin-art .jersey-wrap > *, .t-art .jersey-wrap > *, .pin-art .cloth, .t-art .cloth { animation: none; }
+.pin-art .jersey-wrap > *, .t-art .jersey-wrap > *, .pin-art .ph-shirt g, .t-art .ph-shirt g { animation: none; }
+@media (prefers-reduced-motion: reduce) { .jersey-wrap .ph-shirt g { animation: none; } }
 
 /* ===== TRADES ===== */
 .tab { position: relative; }
@@ -1558,6 +1576,18 @@ a.big-btn { text-decoration: none; }
 .st-art.locked { filter: grayscale(1) brightness(.6); opacity: .7; }
 .st-icon { font-size: 28px; }
 .st-freeze { margin-top: 10px; font-size: 11.5px; line-height: 1.35; color: rgba(255, 255, 255, .5); }
+.st-actions { display: flex; gap: 6px; margin-top: 10px; }
+.st-btn {
+  flex: 1; min-height: 38px; padding: 6px 10px; border: 0; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: #1b1d24; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  color: rgba(255, 255, 255, .6); font: 700 13px/1.1 "Barlow Condensed", sans-serif; letter-spacing: .04em; text-transform: uppercase;
+  cursor: pointer;
+}
+.st-btn small { font: 500 9.5px/1 system-ui, sans-serif; letter-spacing: .06em; color: rgba(255, 255, 255, .4); }
+.st-btn.on { color: #fff; box-shadow: inset 0 0 0 1px rgba(31, 157, 85, .55); background: rgba(31, 157, 85, .12); }
+.st-btn.buy { color: #cfe8ff; background: rgba(86, 170, 255, .1); box-shadow: inset 0 0 0 1px rgba(86, 170, 255, .4); }
+.st-btn:active { transform: scale(.97); }
 
 /* ===== LEADERBOARD ===== */
 .board-panel { text-align: left; }
@@ -1582,6 +1612,12 @@ a.big-btn { text-decoration: none; }
 .b-row.me { background: rgba(255, 138, 61, .08); box-shadow: inset 3px 0 0 #ff8a3d; }
 .b-gap { text-align: center; padding: 2px; color: rgba(255, 255, 255, .3); border-top: 1px solid rgba(255, 255, 255, .05); }
 .b-note { font-size: 12px; margin-bottom: 4px; }
+.b-tabs { display: flex; gap: 4px; margin: 2px 0 10px; padding: 3px; border-radius: 10px; background: #15171d; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.b-tabs button {
+  flex: 1; padding: 8px 0; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  color: rgba(255, 255, 255, .55); font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase;
+}
+.b-tabs button.on { background: #262a33; color: #fff; box-shadow: inset 0 -2px 0 #ff8a3d; }
 
 /* ===== STREAK BANNER (after an action that counted) ===== */
 .streak-toast {
