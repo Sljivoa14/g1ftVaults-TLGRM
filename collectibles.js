@@ -14,12 +14,12 @@ const COL = { files: {}, loaded: false, error: null };
 async function loadCatalogFiles() {
   try {
     const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
-    const [clubs, nations, trophies, balls, patches, jerseys] = await Promise.all(
-      ["clubs", "nations", "trophies", "balls", "patches", "jerseys"].map(n => get(`data/${n}.json`)));
+    const [clubs, nations, trophies, balls, patches, jerseys, streaks] = await Promise.all(
+      ["clubs", "nations", "trophies", "balls", "patches", "jerseys", "streaks"].map(n => get(`data/${n}.json`)));
     COL.files = {};
     const add = (list, kind) => { for (const x of list) if (COL_ID.test(x.id)) COL.files[x.id] = { ...x, kind }; };
     add(clubs.clubs, "scarf"); add(nations.nations, "flag"); add(trophies.trophies, "trophy"); add(balls.balls, "ball"); add(patches.patches, "patch");
-    add(jerseys.jerseys, "jersey");
+    add(jerseys.jerseys, "jersey"); add(streaks.streaks, "streak");
     COL.loaded = true;
     COL.error = null;   // a retry that works clears the old error
   } catch (e) {
@@ -244,8 +244,209 @@ function jerseyArt(it) {
   return `<div class="jersey-wrap${it.tier === "Legendary" ? " legendary" : ""}" style="--ph:-${(Math.random() * 3.6).toFixed(2)}s">${shirtSVG(it)}${img}</div>`;
 }
 
+// ---------- STREAK MEDALS (original FV designs, earned at 7 / 30 / 100 days) ----------
+const METAL = {   // light, mid, dark
+  bronze: ["#f6c79a", "#b9743f", "#5e3216"],
+  silver: ["#ffffff", "#b4bfcc", "#56616f"],
+  gold:   ["#fff2b0", "#e2b448", "#7a4c0c"]
+};
+// a medal on a striped ribbon: milled rim, enamel centre, a flame and the number of days
+function medalArt(it) {
+  const u = "m" + Math.random().toString(36).slice(2, 8);
+  const [hi, mid, lo] = METAL[it.metal] || METAL.bronze;
+  const r1 = safeColor((it.ribbon || [])[0]), r2 = safeColor((it.ribbon || [])[1]);
+  const days = Number(it.days) || "";
+  return `<div class="medal-wrap${it.tier === "Legendary" ? " legendary" : ""}" style="--ph:-${(Math.random() * 3.6).toFixed(2)}s">
+    <svg class="medal" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+        <linearGradient id="${u}i" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+        <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+          <stop offset=".42" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".38"/>
+        </linearGradient>
+        <radialGradient id="${u}e" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <clipPath id="${u}c"><path d="M36 2 H64 L58.5 47 H41.5 Z"/></clipPath>
+      </defs>
+      <g clip-path="url(#${u}c)">
+        <rect x="30" y="0" width="40" height="50" fill="${r1}"/>
+        <rect x="45.5" y="0" width="9" height="50" fill="${r2}"/>
+        <rect x="40" y="0" width="2" height="50" fill="#fff" opacity=".8"/><rect x="58" y="0" width="2" height="50" fill="#fff" opacity=".8"/>
+        <rect x="30" y="0" width="40" height="50" fill="url(#${u}r)"/>
+        <path d="M30 0 H70" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
+        <rect x="30" y="39" width="40" height="9" fill="#000" opacity=".22"/>
+      </g>
+      <circle cx="50" cy="51.6" r="2.7" fill="none" stroke="url(#${u}m)" stroke-width="1.7"/>
+      <rect x="40" y="44" width="20" height="5" rx="1.6" fill="url(#${u}m)" stroke="${lo}" stroke-width=".6"/>
+      <circle cx="50" cy="75" r="23" fill="url(#${u}m)" stroke="${lo}" stroke-width=".8"/>
+      <circle cx="50" cy="75" r="21.3" fill="none" stroke="${lo}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray=".7 .9"/>
+      <circle cx="50" cy="75" r="18.2" fill="url(#${u}i)"/>
+      <circle cx="50" cy="75" r="16.4" fill="${r2}" stroke="#000" stroke-opacity=".35" stroke-width=".6"/>
+      <path d="M50 59.6 C53.8 62.8 55.6 65.6 54 68.6 C53.1 70.3 51.7 71.1 50 71.1 C47.3 71.1 45.5 69.3 45.7 67 C45.9 65.3 47.1 64.2 47.6 62.8 C48.5 64.3 48.7 65.4 48.5 66.5 C49.9 65 50.7 62.6 50 59.6 Z" fill="url(#${u}m)"/>
+      <text x="50" y="84" text-anchor="middle" font-size="${days >= 100 ? 12.5 : 15}" class="num" fill="url(#${u}m)">${days}</text>
+      <text x="50" y="89" text-anchor="middle" font-size="3.5" class="lbl" fill="${hi}" fill-opacity=".85">DAYS</text>
+      <circle cx="50" cy="75" r="16.4" fill="url(#${u}e)"/>
+      <path d="M31.5 67 A20 20 0 0 1 57 54.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>
+    </svg></div>`;
+}
+
+// ---------- DAILY STREAK & LEADERBOARD ----------
+// One real thing a day (claim, buy, list, trade, upgrade, create) keeps the streak; the server counts the days.
+const STREAK_STEPS = [
+  { days: 3, icon: "🔥", name: "Warming Up" },
+  { days: 7, icon: "📅", name: "Matchday Regular", medal: "streak-7" },
+  { days: 30, icon: "🎟️", name: "Season Ticket", medal: "streak-30" },
+  { days: 100, icon: "👑", name: "Ever Present", medal: "streak-100" }
+];
+const TIER_POINTS = { Common: 1, Rare: 3, Epic: 10, Legendary: 40 };   // same as leaderboard() in the database
+const colStreak = () => (state.col && state.col.streak) || { current: 0, best: 0, done_today: false, freezes: 1, freezes_needed: 0 };
+const myScore = () => myCopies().reduce((sum, c) => {
+  const it = colItem(c.item);
+  return sum + (it ? TIER_POINTS[it.tier] || 0 : 0);
+}, 0) + 10 * colBadges().length;
+
+// days end at midnight UTC for everyone, so nobody gains a day by changing their phone's clock
+function untilUtcMidnight() {
+  const now = new Date();
+  const m = Math.max(0, Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now) / 60000));
+  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+}
+
+function streakCardHTML() {
+  const s = colStreak();
+  const cur = Number(s.current) || 0, best = Number(s.best) || 0, fr = Number(s.freezes) || 0, need = Number(s.freezes_needed) || 0;
+  const status = s.done_today ? "Done for today. Come back tomorrow to keep it going."
+    : cur ? `Claim, trade, list or buy something today to keep it. ${untilUtcMidnight()} left.`
+      + (need ? ` ${need} freeze${need > 1 ? "s" : ""} will cover the day${need > 1 ? "s" : ""} you missed.` : "")
+    : best ? "Your streak ended. Do one thing today to start a new one."
+    : "Claim, trade, list or buy something every day to build a streak.";
+  const next = STREAK_STEPS.find(st => st.days > cur);
+  const from = ([...STREAK_STEPS].reverse().find(st => st.days <= cur) || { days: 0 }).days;
+  const pct = next ? Math.round(((cur - from) / (next.days - from)) * 100) : 100;
+  const steps = STREAK_STEPS.map(st => {
+    const it = st.medal ? colItem(st.medal) : null;
+    const own = st.medal ? myCopyOf(st.medal) : null;
+    return `
+      <div class="st-step${best >= st.days ? " got" : ""}"${it ? ` onclick="openColDetail('${st.medal}', ${own ? Number(own.id) : "null"})"` : ""}>
+        <div class="st-art${best >= st.days ? "" : " locked"}">${it ? medalArt(it) : `<span class="st-icon">${st.icon}</span>`}</div>
+        <b>${st.days}</b><small>${esc(st.name)}</small>
+      </div>`;
+  }).join("");
+  return `
+    <div class="panel streak-card${s.done_today ? " done" : cur ? " risk" : ""}">
+      <div class="st-top">
+        <div class="st-flame"><span>🔥</span><b>${cur}</b></div>
+        <div class="st-text"><h4>${cur ? cur + "-day streak" : "Daily streak"}</h4><p>${status}</p></div>
+        <div class="st-best"><b>${best}</b><span>Best</span></div>
+      </div>
+      ${next ? `<div class="st-bar"><i style="width:${pct}%"></i></div>
+      <p class="st-next">${next.days - cur} more day${next.days - cur > 1 ? "s" : ""} to ${esc(next.name)}</p>` : ""}
+      <div class="st-steps">${steps}</div>
+      <p class="st-freeze">❄️ ${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max 2).</p>
+    </div>`;
+}
+
+function boardPanelHTML() {
+  return `
+    <div class="panel board-panel">
+      <div class="bp-row">
+        <div><h4>Leaderboard</h4><p class="muted">Collection score: Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set</p></div>
+        <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
+      </div>
+      <button class="ghost-btn" onclick="openBoard()">🏆 See the leaderboard</button>
+    </div>`;
+}
+
+let boardLoading = false;
+async function openBoard() {
+  if (boardLoading) return;
+  boardLoading = true;
+  const body = document.getElementById("detailBody");
+  body.innerHTML = `<h2>Leaderboard</h2><p class="muted">Loading...</p>`;
+  document.getElementById("detail").classList.add("show");
+  try {
+    const d = await call("rank");
+    body.innerHTML = boardHTML(d.board || {});
+  } catch (e) {
+    body.innerHTML = `<h2>Leaderboard</h2><p class="muted">${esc(e.message || e)}</p><button class="ghost-btn" onclick="closeDetail()">Close</button>`;
+  } finally {
+    boardLoading = false;
+  }
+}
+
+// names come from other players: always escaped, and never their Telegram id
+function boardHTML(b) {
+  const top = Array.isArray(b.top) ? b.top : [];
+  const me = b.me || null;
+  const players = Number(b.players) || 0;
+  const row = x => `
+    <div class="b-row${x.me ? " me" : ""}${Number(x.rank) <= 3 ? " p" + Number(x.rank) : ""}">
+      <span class="b-rank">${Number(x.rank)}</span>
+      <span class="b-name">${esc(x.name)}${x.me ? " <em>you</em>" : ""}</span>
+      ${Number(x.streak) > 0 ? `<span class="b-streak">🔥${Number(x.streak)}</span>` : ""}
+      <span class="b-score">${Number(x.score) || 0}</span>
+    </div>`;
+  const hidden = !!(state.col && state.col.rank_hidden);
+  const meRow = me && Number(me.score) > 0 && !top.some(x => x.me)
+    ? `<div class="b-gap">···</div>` + row({ rank: me.rank, name: (user && user.first_name) || "You", score: me.score, streak: colStreak().current, me: true })
+    : "";
+  return `
+    <h2>Leaderboard</h2>
+    <p class="muted">Collection score · ${players} player${players === 1 ? "" : "s"}</p>
+    <div class="board">${top.length ? top.map(row).join("") + meRow : `<p class="muted">Nobody has scored yet. Claim something to be first.</p>`}</div>
+    <p class="muted b-note">${hidden ? "You're hidden: other players don't see you here." : "Other players see your first name, score and streak. Nothing else."}</p>
+    <button class="ghost-btn" onclick="toggleRankHide(${hidden ? "false" : "true"})">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button>
+    <button class="ghost-btn" onclick="closeDetail()">Close</button>`;
+}
+
+function toggleRankHide(hide) {
+  run("rankhide", null, { hide: hide === true })
+    .then(d => { applyState(d.state); haptic("success"); openBoard(); })
+    .catch(fail);
+}
+
+// a banner after an action that counted for today: "Day 5", or a milestone with its medal
+let streakTimer = null;
+function streakNews(s) {
+  if (!s || !s.extended) return;
+  const day = Number(s.day) || 0;
+  const r = Array.isArray(s.rewards) && s.rewards[0];
+  const it = r && COL_ID.test(String(r.id)) ? colItem(r.id) : null;
+  const step = STREAK_STEPS.find(st => st.days === Number(s.badge));
+  const big = !!(step || it);
+  let title = day === 1 ? "Streak started" : "Streak extended";
+  let sub = `Day ${day}`;
+  if (big) {
+    title = `${day}-day streak!`;
+    sub = it ? `${esc(it.name)} #${Number(r.serial)} is yours` : `New badge: ${esc(step.name)}`;
+  }
+  const used = Number(s.used_freezes) || 0;
+  if (used) sub += ` · ❄️ ${used} freeze${used > 1 ? "s" : ""} used`;
+
+  let el = document.getElementById("streakToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "streakToast";
+    document.body.appendChild(el);
+  }
+  const hide = () => el.classList.remove("show");
+  el.className = "streak-toast" + (big ? " big" : "");
+  el.innerHTML = `${it ? `<div class="stt-art">${medalArt(it)}</div>` : `<span class="stt-flame">🔥</span>`}
+    <div class="stt-text"><b>${title}</b><small>${sub}</small></div>`;
+  el.onclick = () => {
+    hide();
+    if (it) { const c = myCopyOf(it.id); openColDetail(it.id, c ? c.id : null); }
+  };
+  requestAnimationFrame(() => el.classList.add("show"));
+  if (big) haptic("success");
+  clearTimeout(streakTimer);
+  streakTimer = setTimeout(hide, big ? 6500 : 3200);
+}
+
 const colArt = it =>
-  it.kind === "scarf" ? scarfArt(it)
+  it.kind === "streak" ? medalArt(it)
+  : it.kind === "scarf" ? scarfArt(it)
   : it.kind === "jersey" ? jerseyArt(it)
   : it.kind === "flag" ? flagArt(it)
   : it.kind === "trophy" ? pictureArt(it, "trophy-wrap")
@@ -254,7 +455,8 @@ const colArt = it =>
 
 // the small grey line under the name
 const colSubtitle = it =>
-  it.kind === "scarf" ? it.country
+  it.kind === "streak" ? `${Number(it.days)}-day streak medal`
+  : it.kind === "scarf" ? it.country
   : it.kind === "jersey" ? `${it.team} · ${it.season}`
   : it.kind === "flag" ? it.confederation
   : it.kind === "trophy" ? it.scope
@@ -271,7 +473,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
 
   let line, btn;
   if (copy) {
-    line = `#${Number(copy.serial)} / ${Number(it.max)}`;
+    line = it.kind === "streak" ? `Earned #${Number(copy.serial)}` : `#${Number(copy.serial)} / ${Number(it.max)}`;
     btn = `<button class="price sell" onclick="openColDetail('${it.id}', ${Number(copy.id)})">${!it.price ? "View" : copy.listed_price != null ? "Edit listing" : "Sell"}</button>`;
   } else if (listing) {
     line = `#${Number(listing.serial)} · ${esc(listing.seller_name)}`;
@@ -409,13 +611,17 @@ function colProfileHTML() {
   }).join("");
 
   const badges = colSets().filter(s => earned.has(s.id));
+  const streakBadges = STREAK_STEPS.filter(st => (Number(colStreak().best) || 0) >= st.days);
   return `
+    ${streakCardHTML()}
+    ${boardPanelHTML()}
     <div class="panel">
       <h4>Showcase</h4>
       <p class="muted">Pin up to 6 collectibles: open one in your Inventory and tap Pin.</p>
       <div class="showcase">${slots}</div>
     </div>
-    ${badges.length ? `<div class="panel"><h4>Badges</h4><div class="badges">${badges.map(s =>
+    ${badges.length || streakBadges.length ? `<div class="panel"><h4>Badges</h4><div class="badges">${streakBadges.map(st =>
+      `<span class="badge" title="${st.days}-day streak">${st.icon}<small>${esc(st.name)}</small></span>`).join("")}${badges.map(s =>
       `<span class="badge" title="${esc(s.name)}">${esc(s.badge)}<small>${esc(s.name)}</small></span>`).join("")}</div></div>` : ""}
     <div class="panel"><h4>Sets</h4>${sets}${progress.length > 8
       ? `<button class="ghost-btn" onclick="showAllSets = !showAllSets; renderProfile()">${showAllSets ? "Show fewer" : `Show all ${progress.length} sets`}</button>` : ""}</div>`;
@@ -435,7 +641,8 @@ function openColDetail(id, copyId = null) {
 
   let actions;
   if (copy) {
-    actions = (!it.price ? `<p class="muted">Free items can't be sold. You can swap them: send a trade offer from your Profile.</p>` : `
+    actions = (it.kind === "streak" ? `<p class="muted">Streak medals can't be sold or traded. They show you kept it going.</p>`
+      : !it.price ? `<p class="muted">Free items can't be sold. You can swap them: send a trade offer from your Profile.</p>` : `
       <div class="panel">
         <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
         <input class="search list-price" id="lPrice" type="number" inputmode="numeric" min="2" max="10000" step="1"
@@ -450,6 +657,8 @@ function openColDetail(id, copyId = null) {
       <button class="ghost-btn" onclick="closeDetail(); openTradeBuilder({ copyId: ${Number(listing.id)} })">🤝 Offer ${esc(listing.seller_name)} a trade instead</button>`;
   } else if (myCopyOf(id)) {
     actions = `<button class="big-btn" disabled>You own #${Number(myCopyOf(id).serial)}</button>`;
+  } else if (it.kind === "streak") {
+    actions = `<button class="big-btn" disabled>Keep a ${Number(it.days)}-day streak to earn it</button>`;
   } else if (left === 0) {
     actions = `<button class="big-btn" disabled>Sold out</button>`;
   } else if (!ds.open) {
@@ -458,7 +667,8 @@ function openColDetail(id, copyId = null) {
     actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${ico("gem")}${it.price ? "Claim for " + it.price : "Claim for free"}</button>`;
   }
 
-  const where = it.kind === "scarf" ? esc(it.country)
+  const where = it.kind === "streak" ? `Earned by doing one thing a day for ${Number(it.days)} days`
+    : it.kind === "scarf" ? esc(it.country)
     : it.kind === "jersey" ? `${esc(it.team)} · ${esc(it.season)} · #${Number(it.number)}`
     : it.kind === "ball" ? `${esc(it.group)} ${Number(it.year)} · ${esc(it.host)}`
     : it.kind === "trophy" ? `${esc(it.group)} · ${esc(it.scope)}`
@@ -470,10 +680,13 @@ function openColDetail(id, copyId = null) {
     <p class="muted">${where}</p>
     <div class="rarity-big" style="--r:${RARITY[it.tier].color}">${it.tier}</div>
     <div class="panel">
-      ${copy ? `<div class="odd"><span>Your copy</span><span style="color:#fff">#${Number(copy.serial)} / ${Number(it.max)}</span></div>` : ""}
+      ${copy ? `<div class="odd"><span>Your copy</span><span style="color:#fff">#${Number(copy.serial)}${it.kind === "streak" ? "" : " / " + Number(it.max)}</span></div>` : ""}
       ${listing ? `<div class="odd"><span>Copy</span><span style="color:#fff">#${Number(listing.serial)} / ${Number(it.max)} · by ${esc(listing.seller_name)}</span></div>` : ""}
+      ${it.kind === "streak" ? `
+      <div class="odd"><span>How to get it</span><span style="color:#fff">${Number(it.days)}-day streak</span></div>
+      <div class="odd"><span>Earned by</span><span style="color:#fff">${Number(it.minted)} player${Number(it.minted) === 1 ? "" : "s"}</span></div>` : `
       <div class="odd"><span>Claim price</span><span style="color:#fff">${it.price ? ico("gem") + " " + it.price + " Stars" : "Free"}</span></div>
-      <div class="odd"><span>Supply</span><span style="color:#fff">${left == null ? it.max + " copies" : (it.minted + " claimed · " + left + " left")}</span></div>
+      <div class="odd"><span>Supply</span><span style="color:#fff">${left == null ? it.max + " copies" : (it.minted + " claimed · " + left + " left")}</span></div>`}
       ${it.until ? `<div class="odd"><span>Limited drop</span><span style="color:#ffd23f">${esc(ds.text)}</span></div>` : ""}
     </div>
     ${actions}

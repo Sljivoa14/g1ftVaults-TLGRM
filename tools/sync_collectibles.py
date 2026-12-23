@@ -195,7 +195,7 @@ on conflict (id) do update set
   available_until = excluded.available_until, active = true, updated_at = now();
 
 update public.collectibles set active = false, updated_at = now()
- where active and id not in ({ids});
+ where active and kind <> 'streak' and id not in ({ids});   -- streak medals live in the database only
 
 insert into public.collectible_sets (id, name, badge, items, sort)
 values

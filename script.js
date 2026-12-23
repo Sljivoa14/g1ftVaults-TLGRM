@@ -34,6 +34,7 @@ async function call(action, giftId, extra = {}) {
   let d = null;
   try { d = await r.json(); } catch (e) {}   // an error page may not be JSON
   if (!r.ok || !d) throw new Error((d && d.error) || "Server error (" + r.status + "), try again");
+  if (d.streak) setTimeout(() => streakNews(d.streak), 450);   // after the caller has drawn the new state
   return d;
 }
 

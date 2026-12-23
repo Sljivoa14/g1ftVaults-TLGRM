@@ -108,7 +108,9 @@ function toggleTradePick(side, copyId) {
 function renderBuilder() {
   const p = builder.partner;
   // copies of removed items can't be shown properly, so they stay out of trades
-  const mine = myCopies().filter(c => colItem(c.item)), theirs = (p.copies || []).filter(c => colItem(c.item));
+  // streak medals can't be traded (the server refuses too)
+  const tradeable = c => { const it = colItem(c.item); return it && it.kind !== "streak"; };
+  const mine = myCopies().filter(tradeable), theirs = (p.copies || []).filter(tradeable);
   const pick = (side, c) => tradeTile(c.item, c.serial,
     `onclick="toggleTradePick('${side}', ${Number(c.id)})" data-on="${builder[side].has(c.id) ? 1 : 0}"`);
   const n = builder.give.size + builder.get.size;

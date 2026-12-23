@@ -78,6 +78,13 @@ All categories use the same system (one data file each, the same supply, serial,
 - **All or nothing:** accepting runs as one database transaction. It re-checks that both players still own everything and that nobody would end up with two copies of the same item, then swaps everything at once. If anything fails, nothing changes, even if the server crashes halfway (Postgres undoes an unfinished transaction). Offers that can no longer happen are marked expired
 - **History:** every offer is kept (accepted, declined, cancelled, expired) and the last 30 show on your Profile
 
+### Daily streaks and the leaderboard (Profile tab)
+
+- **Streak:** do one real thing a day (claim, buy, list for sale, send or accept a trade, upgrade, create) and your 🔥 streak grows by one. Days end at midnight UTC for everyone. The server counts the days (`record_activity` in the database), so changing the phone's clock does nothing. A second action on the same day doesn't count twice
+- **Freezes:** everyone gets one free freeze each Monday and can save up to two. A missed day uses one automatically, so the streak survives
+- **Rewards:** badges at 3, 7, 30 and 100 days, and at 7, 30 and 100 days an FV-made medal (Matchday Regular, Season Ticket, Ever Present) lands in your inventory. Medals can only be earned this way: they can't be claimed, sold or traded, and the serial shows how early you got there. Their look is in `data/streaks.json`; their database rows come from the streaks migration, not the sync tool
+- **Leaderboard:** ranked by collection score: Common 1, Rare 3, Epic 10, Legendary 40 points per item, plus 10 per finished set. It shows the top 50 and your own place. Other players only see a first name, score and streak, never a Telegram id, and "Hide me from the leaderboard" takes you off it
+
 ## Files
 
 - `index.html` - page structure (header, tabs, popups, bottom nav)
@@ -86,6 +93,7 @@ All categories use the same system (one data file each, the same supply, serial,
 - `collectibles.js` - scarves, flags, trophies, balls and jerseys: market, claim, listings, showcase, sets and badges
 - `trades.js` - swap offers: builder, incoming and outgoing offers, history
 - `data/clubs.json`, `data/nations.json`, `data/trophies.json`, `data/balls.json`, `data/patches.json`, `data/jerseys.json`, `data/sets.json` - the collectible and set lists (edit these, then sync, see below)
+- `data/streaks.json` - how the three streak medals look (metal, ribbon colours, days)
 - `data/rarity.json` - the one place for rarity rules: copies per tier, score weights and cut-offs
 - `tools/sync_collectibles.py` - checks the data files, works out every tier and writes the SQL that loads them into the database
 - `assets/flags/` - flag images (from flag-icons, MIT licence), the stand-in for `assets/emblems/`; `assets/crests/`, `assets/trophies/`, `assets/balls/`, `assets/jerseys/` - images you add yourself
@@ -204,6 +212,8 @@ Hosted on Cloudflare (https://g1ftvaults-tlgrm.amarsljivo7.workers.dev/) with Gi
 - [ ] Save favorites on the server
 - [x] Real payments with Telegram Stars, demo mode removed
 - [x] 1834 clubs, rarity from success + cult scores (one config file), Champions League final balls, 50 legend jerseys
+- [x] Swinging jerseys, knitted scarves, matte collectible cards
+- [x] Daily streaks with freezes, streak-only medals, collection leaderboard
 - [ ] Final style pass
 
 ## Security notes
