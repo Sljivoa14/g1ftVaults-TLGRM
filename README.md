@@ -24,8 +24,8 @@ Every copy has its own serial number. Finish sets, keep your daily streak and cl
   <img src="https://img.shields.io/badge/national_emblems-211-F2C14E?style=flat-square&labelColor=0B2E1A" alt="211 national emblems">
   <img src="https://img.shields.io/badge/trophies-27-F2C14E?style=flat-square&labelColor=0B2E1A" alt="27 trophies">
   <img src="https://img.shields.io/badge/match_balls-61-F2C14E?style=flat-square&labelColor=0B2E1A" alt="61 match balls">
-  <img src="https://img.shields.io/badge/legend_jerseys-50-F2C14E?style=flat-square&labelColor=0B2E1A" alt="50 legend jerseys">
-  <img src="https://img.shields.io/badge/sets-68-F2C14E?style=flat-square&labelColor=0B2E1A" alt="68 sets">
+  <img src="https://img.shields.io/badge/legend_jerseys-150-F2C14E?style=flat-square&labelColor=0B2E1A" alt="150 legend jerseys">
+  <img src="https://img.shields.io/badge/sets-72-F2C14E?style=flat-square&labelColor=0B2E1A" alt="72 sets">
 </p>
 
 <a href="#-what-you-can-collect">Collect</a> ·
@@ -52,7 +52,7 @@ FV Gifts is a football collecting game that lives inside Telegram. Open the bot,
 
 - 🆓 **Free to collect.** Scarves, emblems, trophies, balls and jerseys cost nothing to claim.
 - 🔢 **Truly limited.** Every item has a fixed number of copies, and each copy gets a serial like `#12 / 50`.
-- 🧩 **Built for completing.** 68 sets give you profile badges when you finish them.
+- 🧩 **Built for completing.** 72 sets give you profile badges when you finish them.
 - 🤝 **Made for trading.** Swap with other players, all or nothing, so nobody gets cheated.
 - 🔥 **Worth coming back.** Daily streaks, medals you can only earn, and a weekly leaderboard.
 
@@ -67,7 +67,7 @@ FV Gifts is a football collecting game that lives inside Telegram. Open the bot,
 | 🛡️ | **National emblems** | Every FIFA nation (211) by its football emblem, grouped by confederation. World Cup winners are Legendary |
 | 🏆 | **Trophies** | 26 trophies, from the World Cup and Champions League to the FA Cup, plus the Ballon d'Or and Golden Shoe. A limited Champions League Final 2027 trophy is on the way |
 | ⚽ | **Match balls** | 61 balls: every World Cup ball from 1930 to 2026, Euro balls from 2000 to 2020, every Champions League final ball from 2001 to 2026 and four Women's Champions League final balls. Legendary balls slowly spin |
-| 👕 | **Legend jerseys** | 50 legends in their prime, from Di Stéfano (1957) to Benzema (2022). The shirts hang on hangers and swing gently while the fabric flows |
+| 👕 | **Legend jerseys** | 150 players in their prime, from Puskás and Pelé to cult heroes like Yeboah, Kinkladze and Campos. Each shirt has its team's traditional pattern (stripes, hoops, sash, checks...) and the fabric and collar of its decade, with no crests or sponsors. The shirts hang on hangers and swing gently while the fabric flows |
 | 🏷️ | **Clothing badges** | Terrace classics: Stone Island, C.P. Company and Lacoste (Special tab) |
 | 🎨 | **Community gifts** | Football artwork made by players, checked by a reviewer before it goes live, bought with Stars |
 | 🏅 | **Streak medals** | FV-made medals you can only earn by keeping a daily streak. They can't be bought, sold or traded |
@@ -143,7 +143,7 @@ FV Gifts uses **Telegram Stars**. Tap your balance, pick a pack (50, 100, 250, 5
 
 1 Star = 1 in your balance. Stars can't be cashed out.
 
-**🤝 Swap offers.** Pick a player (by @username, or from one of their listings), choose up to 6 of your items and up to 6 of theirs, and send the offer. They accept or decline, and the bot tells you both. Accepting is **all or nothing**: everything swaps at once, or nothing changes at all. Your last 30 offers stay in your history.
+**🤝 Swap offers.** At the top of your **Inventory**, pick a player (by @username, or from one of their listings), choose up to 6 of your items and up to 6 of theirs, and send the offer. They accept or decline, and the bot tells you both. Accepting is **all or nothing**: everything swaps at once, or nothing changes at all. Your last 30 offers stay in your history.
 
 **🎨 Create your own.** In the Create tab, upload your own football artwork (PNG or WebP with a transparent background), give it a name and a price, and send it for review. Once approved it appears in the Community tab, and when it sells for the first time you get the price minus the 5% fee.
 
@@ -394,6 +394,7 @@ The bot's name ("FV Gifts"), description, commands and menu button ("Open FV Gif
 - [x] Daily streaks with freezes, streak-only medals, collection leaderboard
 - [x] Streak freezes for Stars, daily streak reminder from the bot, weekly leaderboard
 - [x] Burning-flare logo and flowing jerseys
+- [x] 100 more jerseys (150 in total) with club patterns, era fabric and four new sets; trading moved to the top of Inventory
 - [x] Upgrade tab removed; the leaderboard got its own Ranks tab
 
 </details>

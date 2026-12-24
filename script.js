@@ -238,6 +238,8 @@ function renderMarket(animate = false) {
 
 // ---------- RENDER: INVENTORY ----------
 function renderInventory(animate = false) {
+  const tradeBox = document.getElementById("tradeBox");
+  tradeBox.innerHTML = loading || loadError ? "" : tradesPanelHTML();   // first thing on the page, also when you own nothing yet
   if (loading || loadError) {
     document.getElementById("invStats").innerHTML = "";
     invGrid.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your inventory."}</div>`;
@@ -285,7 +287,7 @@ function renderProfile() {
       <div class="panel stat"><b>${ico("gem")}${num(total)}</b><span>Portfolio value</span></div>
     </div>
 
-    ${ready ? colProfileHTML() + tradesPanelHTML() : ""}
+    ${ready ? colProfileHTML() : ""}
 
     <button class="big-btn" onclick="openTopUp()">${ico("gem")}Add Stars</button>
     <p class="muted note">Your balance is for items in FV Gifts and can't be cashed out.<br>Terms and payment help: send /terms or /paysupport to the bot.<br><a href="assets/CREDITS.txt" target="_blank" rel="noopener" style="color:inherit">Picture credits</a></p>

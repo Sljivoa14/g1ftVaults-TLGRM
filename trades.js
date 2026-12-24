@@ -12,9 +12,9 @@ const incomingOffers = () => trades().open.filter(o => !o.mine);
 const outgoingOffers = () => trades().open.filter(o => o.mine);
 const inOpenOffer = copyId => outgoingOffers().some(o => o.give.some(x => x.copy === copyId));
 
-// a red number on the Profile tab while offers are waiting for you
+// a red number on the Inventory tab while offers are waiting for you
 function updateTradeDot() {
-  const tab = document.querySelector('nav .tab[data-view="profile"]');
+  const tab = document.querySelector('nav .tab[data-view="inventory"]');
   if (!tab) return;
   let dot = tab.querySelector(".tab-dot");
   const n = incomingOffers().length;
@@ -59,20 +59,22 @@ function offerCard(o) {
     </div>`;
 }
 
-// the Trades panel on the Profile tab
+// the Trades panel at the top of the Inventory tab
 function tradesPanelHTML() {
   if (!ONLINE) return `<div class="panel"><h4>Trades</h4><p class="muted">Swap collectibles with other players inside Telegram.</p></div>`;
   const inc = incomingOffers(), out = outgoingOffers(), hist = trades().history.slice(0, 10);
   return `
     <div class="panel trades">
-      <h4>🤝 Trades</h4>
+      <h4>🤝 Trade with a player</h4>
+      <p class="muted t-lead">Type their @username, pick what you swap, send the offer.</p>
       <div class="t-start">
-        <input class="search" id="tradeUser" placeholder="@username" maxlength="40" autocomplete="off">
+        <input class="search" id="tradeUser" placeholder="@username" aria-label="Player's @username" maxlength="40" autocomplete="off"
+          autocapitalize="off" spellcheck="false" enterkeyhint="go" onkeydown="if (event.key === 'Enter') startTradeByName()">
         <button class="big-btn" onclick="startTradeByName()">Trade</button>
       </div>
       ${inc.length ? `<h5>Offers for you · ${inc.length}</h5>` + inc.map(offerCard).join("") : ""}
       ${out.length ? `<h5>Your open offers · ${out.length}</h5>` + out.map(offerCard).join("") : ""}
-      ${!inc.length && !out.length ? `<p class="muted">No open offers. Type a player's @username, or open one of their listings and tap "Offer a trade".</p>` : ""}
+      ${!inc.length && !out.length ? `<p class="muted">No open offers yet. You can also open a player's listing on the Market and tap "Offer a trade".</p>` : ""}
       ${hist.length ? `<details class="t-history"><summary>Trade history · ${trades().history.length}</summary>${hist.map(offerCard).join("")}</details>` : ""}
     </div>`;
 }

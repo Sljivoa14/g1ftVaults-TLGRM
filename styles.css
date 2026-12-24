@@ -1286,6 +1286,8 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 @keyframes clothBillow { from { transform: none; } to { transform: scale(1.012, .988); } }
 @keyframes sleeveTrail { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 @keyframes foldDrift { from { transform: translateX(-.6px) scaleX(1.02); } to { transform: translateX(.6px) scaleX(.98); } }
+/* 150 swinging shirts: the browser skips drawing and animating the cards that are off screen */
+.card:has(.jersey-wrap) { content-visibility: auto; contain-intrinsic-size: auto 270px; }
 .jersey-wrap.legendary { filter: drop-shadow(0 0 14px rgba(242,193,78,.7)) drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
 .ph-shirt text { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: .04em; }
 .ph-shirt .num { font-weight: 800; letter-spacing: -.02em; }
@@ -1297,14 +1299,19 @@ header h1.brand { display: flex; align-items: center; gap: 10px; animation: none
 /* ===== TRADES ===== */
 .tab { position: relative; }
 .tab-dot {
-  position: absolute; top: 2px; right: 50%; margin-right: -22px;
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  position: absolute; top: -6px; right: 50%; margin-right: -26px; z-index: 1;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; box-sizing: border-box;
   font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
   color: #fff; background: #e5484d; box-shadow: 0 0 8px rgba(229,72,77,.7);
 }
 .trades h5 { font-size: 13px; margin: 14px 0 6px; color: var(--gold); text-transform: uppercase; letter-spacing: .05em; }
+/* the main way to trade, so it stands out above the item grid */
+#tradeBox { padding: 0 14px; }
+#tradeBox .trades { margin: 6px 0 14px; border: 1px solid var(--gold); box-shadow: 0 0 18px rgba(242,193,78,.18); }
+#tradeBox h4 { font-size: 19px; margin-bottom: 2px; }
+.t-lead { margin: 0 0 10px; font-size: 13px; }
 .t-start { display: flex; gap: 8px; align-items: center; }
-.t-start .search { margin: 0; flex: 1; }
+.t-start .search { margin: 0; flex: 1; min-width: 0; }
 .t-start .big-btn { width: auto; margin: 0; padding: 12px 18px; }
 .t-offer { border-radius: 16px; padding: 10px; margin-top: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
 .t-offer.incoming { border-color: var(--gold); box-shadow: 0 0 12px rgba(242,193,78,.25); }

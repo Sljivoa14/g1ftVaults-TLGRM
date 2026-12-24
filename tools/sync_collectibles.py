@@ -82,6 +82,7 @@ for b in load("balls.json")["balls"]:
     items.append(dict(b, kind="ball"))
 for p in load("patches.json")["patches"]:
     items.append(dict(p, kind="patch"))
+PATTERNS = ("solid", "stripes", "hoops", "halves", "sash", "band", "sleeves", "checks", "zigzag")   # drawn by shirtSVG() in collectibles.js
 for j in load("jerseys.json")["jerseys"]:
     if not all(isinstance(j.get(k), str) and j[k] for k in ("player", "team", "season", "country", "era")):
         errors.append(f"{j.get('id')}: a jersey needs player, team, season, country and era")
@@ -93,6 +94,12 @@ for j in load("jerseys.json")["jerseys"]:
         errors.append(f"{j.get('id')}: ballon_dor must be true or false")
     if not isinstance(j.get("colors"), list) or len(j["colors"]) != 2 or not all(HEX.match(x) for x in j["colors"]):
         errors.append(f"{j.get('id')}: colors must be 2 colours like #A50044")
+    if not isinstance(j.get("print"), str) or not 1 <= len(j["print"]) <= 12:
+        errors.append(f"{j.get('id')}: print (the name on the back) must be 1-12 characters")
+    if j.get("pattern") not in PATTERNS:
+        errors.append(f"{j.get('id')}: pattern must be one of {', '.join(PATTERNS)}")
+    if "ink" in j and not HEX.match(str(j["ink"])):
+        errors.append(f"{j.get('id')}: ink must be a colour like #FFFFFF")
     items.append(dict(j, kind="jersey"))
 FOLDER = {"trophy": "trophies", "ball": "balls", "patch": "patches", "jersey": "jerseys"}
 IMG = re.compile(r"^assets/(trophies|balls|patches|jerseys)/[a-z0-9-]+\.(png|webp|svg)$")

@@ -179,16 +179,41 @@ function pictureArt(it, cls) {
 // Jerseys: a plain shirt in the team's two colours with the name and number on the back (no real kit design).
 // A photo in assets/jerseys/<id>.png replaces it once the file exists.
 // The back of a shirt on a hanger: light from the top left, mesh fabric, folds, stitched hems.
+// Traditional club patterns only: no crest, maker's mark or sponsor. Drawn on a 100x100 canvas, then cut to the shirt.
+const SHIRT_PATTERNS = {
+  stripes: b => [14, 28, 42, 56, 70, 84].map(x => `<rect x="${x - 1}" width="7" height="100" fill="${b}"/>`).join(""),
+  hoops: b => [22, 38, 54, 70, 86].map(y => `<path d="M0 ${y} Q50 ${y + 4} 100 ${y}" fill="none" stroke="${b}" stroke-width="8"/>`).join(""),
+  halves: b => `<rect x="50" width="50" height="100" fill="${b}"/>`,
+  sash: b => `<path d="M72 8 L84 20 L30 98 L14 90 Z" fill="${b}"/>`,
+  band: b => `<path d="M0 43 Q50 47 100 43 V61 Q50 65 0 61 Z" fill="${b}"/>`,
+  checks: b => { let d = ""; for (let r = 0; r < 10; r++) for (let c = r % 2; c < 10; c += 2) d += `M${c * 10} ${r * 10}h10v10h-10z`; return `<path d="${d}" fill="${b}"/>`; },
+  zigzag: b => [12, 32, 52, 72, 92].map(y => `<path d="M0 ${y} L12.5 ${y + 10} L25 ${y} L37.5 ${y + 10} L50 ${y} L62.5 ${y + 10} L75 ${y} L87.5 ${y + 10} L100 ${y}" fill="none" stroke="${b}" stroke-width="7"/>`).join("")
+};
 function shirtSVG(it) {
   const a = safeColor(it.colors[0]), b = safeColor(it.colors[1] || "#ffffff");
   const u = "j" + Math.random().toString(36).slice(2, 8);
-  const name = String(it.name).toUpperCase();
+  const name = String(it.print || it.name).toUpperCase();
   const num = Number(it.number) || "";
   // print colour: the second team colour, unless it's too close to the shirt (maroon on blue), then white or black
   const lum = c => { const h = c.slice(1).length === 3 ? [...c.slice(1)].map(x => x + x).join("") : c.slice(1, 7);
     return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };
-  const ink = Math.abs(lum(a) - lum(b)) < .25 ? (lum(a) > .5 ? "#111111" : "#ffffff") : b;
-  const fit = name.length > 9 ? ` textLength="40" lengthAdjust="spacingAndGlyphs"` : "";
+  const ink = it.ink ? safeColor(it.ink) : Math.abs(lum(a) - lum(b)) < .25 ? (lum(a) > .5 ? "#111111" : "#ffffff") : b;
+  const size = Math.min(8.6, 82 / name.length).toFixed(1);   // long names get smaller letters, so none are cut off
+  const year = parseInt(it.era, 10) || 2000;
+  const pat = Object.hasOwn(SHIRT_PATTERNS, it.pattern) ? SHIRT_PATTERNS[it.pattern](b) : "";
+  const armA = it.pattern === "sleeves" ? b : a, armB = it.pattern === "sleeves" ? a : b;
+  // on a patterned shirt the print gets a dark or light edge, like a real one, so it stays readable
+  const rim = pat ? `stroke="${lum(ink) > .45 ? "#101318" : "#ffffff"}" stroke-width="2.2" stroke-linejoin="round"` : `stroke="#000" stroke-opacity=".25" stroke-width=".6"`;
+  // the cloth of its time: heavy cotton weave, then shiny shadow stripes, then breathable mesh
+  const weave = year < 1980
+    ? `<pattern id="${u}m" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><path d="M0 .35H1.4M.35 0V1.4" stroke="#000" stroke-opacity=".1" stroke-width=".3"/></pattern>`
+    : year < 2000
+    ? `<pattern id="${u}m" width="5" height="1.6" patternUnits="userSpaceOnUse"><rect width="2.5" height="1.6" fill="#fff" fill-opacity=".09"/><path d="M0 .8H5" stroke="#000" stroke-opacity=".09" stroke-width=".35"/></pattern>`
+    : `<pattern id="${u}m" width="1.7" height="1.7" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".32" fill="#000" fill-opacity=".2"/><circle cx="1.35" cy="1.35" r=".32" fill="#000" fill-opacity=".2"/></pattern>`;
+  // one of three crease pictures (assets/jerseys/cloth-N.webp), always the same one for the same shirt
+  const cloth = `<image href="assets/jerseys/cloth-${[...String(it.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 3 + 1}.webp" width="100" height="100"/>`;
+  const thick = year < 1970 ? 4.4 : year < 2000 ? 3.6 : 2.6;   // collars got thinner
+  const polo = year === 1970 || year === 1990;   // big 70s wings and the 90s polo, seen from behind
   // three pieces, so the sleeves can trail the swing on their own (styles.css .slv). Each sleeve reaches a few
   // units in under the torso, where it's hidden, so no gap opens at the armhole while it moves.
   const torso = "M38 13 Q50 16.5 62 13 L76 16.5 Q75 26 75.5 36.5 Q73.5 50 74.5 62 Q75.5 76 74 90.5 Q50 95 26 90.5 Q24.5 76 25.5 62 Q26.5 50 24.5 36.5 Q25 26 24 16.5 Z";
@@ -199,9 +224,10 @@ function shirtSVG(it) {
   // one sleeve: fill, cuff band, shade, fabric, cuff stitch, outline (open on the armhole side, tucked under the torso)
   const sleeve = (s, d, band, hem, line) => `
       <g class="slv slv-${s}">
-        <path d="${d}" fill="${a}"/>
+        <path d="${d}" fill="${armA}"/>
         <g clip-path="url(#${u}${s})">
-          <path d="${band}" stroke="${b}" stroke-width="3.2"/>
+          ${pat && it.pattern !== "sash" && it.pattern !== "band" ? `<g transform="rotate(${s === "r" ? -38 : 38} ${s === "r" ? 76 : 24} 16.5)">${pat}</g>` : ""}
+          <path d="${band}" stroke="${armB}" stroke-width="3.2"/>
           <path d="${d}" fill="#000" fill-opacity=".1"/>
           <use href="#${u}f"/>
           <path d="${hem}" ${stitch}/>
@@ -214,9 +240,7 @@ function shirtSVG(it) {
         <clipPath id="${u}c"><path d="${torso}"/></clipPath>
         <clipPath id="${u}r"><path d="${slvR}"/></clipPath>
         <clipPath id="${u}l"><path d="${slvL}"/></clipPath>
-        <pattern id="${u}m" width="2.6" height="2.6" patternUnits="userSpaceOnUse">
-          <circle cx="1.3" cy="1.3" r=".55" fill="#000" fill-opacity=".16"/>
-        </pattern>
+        ${weave}
         <linearGradient id="${u}x" gradientUnits="userSpaceOnUse" x1="7" y1="0" x2="93" y2="0">
           <stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".2" stop-color="#000" stop-opacity="0"/>
           <stop offset=".4" stop-color="#fff" stop-opacity=".18"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/>
@@ -226,8 +250,8 @@ function shirtSVG(it) {
           <stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/>
           <stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
         </linearGradient>
-        <path id="${u}p" d="M31 35 Q50 30.5 69 35" fill="none"/>
-        <g id="${u}f"><rect width="100" height="100" fill="url(#${u}m)"/><rect width="100" height="100" fill="url(#${u}x)"/><rect width="100" height="100" fill="url(#${u}y)"/></g>
+        <path id="${u}p" d="M25 36 Q50 30 75 36" fill="none"/>
+        <g id="${u}f"><rect width="100" height="100" fill="url(#${u}m)"/><rect width="100" height="100" fill="url(#${u}x)"/><rect width="100" height="100" fill="url(#${u}y)"/>${cloth}</g>
       </defs>
       <path d="M50 9.6 V6.8 Q50 3 53.2 3 Q56.3 3 56.3 5.9" fill="none" stroke="#c9cdd5" stroke-width="1.3" stroke-linecap="round"/>
       <path d="M33 14.6 L50 9.2 L67 14.6" fill="none" stroke="#7a4a2a" stroke-width="2.8" stroke-linejoin="round"/>
@@ -236,20 +260,20 @@ function shirtSVG(it) {
       ${sleeve("l", slvL, "M9.4 28.6 L17.2 39.3", "M11.6 27 L19.3 37.6", "M24 16.5 Q14 21 7 31 L15 41.5 Q20 38.5 24.5 36.5 L26.5 35.9")}
       <path d="${torso}" fill="${a}"/>
       <g clip-path="url(#${u}c)">
-        <path d="M75.2 40 Q73.8 52 74.6 62 Q75.4 76 74 89 M24.8 40 Q26.2 52 25.4 62 Q24.6 76 26 89" fill="none" stroke="${b}" stroke-width="1.6" opacity=".9"/>
+        ${pat}
+        ${year < 2000 || pat ? "" : `<path d="M75.2 40 Q73.8 52 74.6 62 Q75.4 76 74 89 M24.8 40 Q26.2 52 25.4 62 Q24.6 76 26 89" fill="none" stroke="${b}" stroke-width="1.6" opacity=".9"/>`}
         <text x="50.7" y="74.8" text-anchor="middle" font-size="31" class="num" fill="#000" fill-opacity=".2">${num}</text>
-        <text x="50" y="74" text-anchor="middle" font-size="31" class="num" fill="${ink}" stroke="#000" stroke-opacity=".25" stroke-width=".6" paint-order="stroke">${num}</text>
-        <text font-size="7.4" fill="${ink}"><textPath href="#${u}p" startOffset="50%" text-anchor="middle"${fit}>${esc(name)}</textPath></text>
-        <use href="#${u}f"/>
-        <g class="folds">
-          <path d="M30 42 Q37 51 35 65 M70 42 Q63 51 65 65 M42 85 Q44 79 41 72 M59 86 Q57 80 60 74" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M31.3 42 Q38.3 51 36.3 65 M71.3 42 Q64.3 51 66.3 65 M43.2 85 Q45.2 79 42.2 72" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.1" stroke-linecap="round"/>
-        </g>
+        <text x="50" y="74" text-anchor="middle" font-size="31" class="num" fill="${ink}" ${rim} paint-order="stroke">${num}</text>
+        <text font-size="${size}" fill="${ink}" ${pat ? rim.replace("2.2", "1.5") : ""} paint-order="stroke"><textPath href="#${u}p" startOffset="50%" text-anchor="middle">${esc(name)}</textPath></text>
+        <g class="folds"><use href="#${u}f"/></g>
         <path d="M26.3 87.6 Q50 92 73.7 87.6" ${stitch}/>
       </g>
       <path d="M24 16.5 Q25 26 24.5 36.5 M76 16.5 Q75 26 75.5 36.5" ${stitch}/>
-      <path d="M38 13 Q50 16.5 62 13" fill="none" stroke="${b}" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M38.4 14.8 Q50 18.2 61.6 14.8" ${stitch}/>
+      ${polo
+        ? `<path d="M37 13.4 Q50 7.6 63 13.4 L65.4 17.6 Q57 21 50 20.6 Q43 21 34.6 17.6 Z" fill="${b}" stroke="#000" stroke-opacity=".35" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M36.4 16.8 Q43.5 19.6 50 19.3 Q56.5 19.6 63.6 16.8" ${stitch}/><path d="M38.5 13.6 Q50 9.4 61.5 13.6" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>`
+        : `<path d="M38 13 Q50 16.5 62 13" fill="none" stroke="${b}" stroke-width="${thick}" stroke-linecap="round"/>
+      <path d="M38.4 ${12.6 + thick * .7} Q50 ${16 + thick * .7} 61.6 ${12.6 + thick * .7}" ${stitch}/>`}
       <path d="M24 16.5 L38 13 Q50 16.5 62 13 L76 16.5 M75.5 36.5 Q73.5 50 74.5 62 Q75.5 76 74 90.5 Q50 95 26 90.5 Q24.5 76 25.5 62 Q26.5 50 24.5 36.5" ${edge}/>
       </g></g></g>
     </svg>`;
@@ -718,7 +742,7 @@ function openColDetail(id, copyId = null) {
   let actions;
   if (copy) {
     actions = (it.kind === "streak" ? `<p class="muted">Streak medals can't be sold or traded. They show you kept it going.</p>`
-      : !it.price ? `<p class="muted">Free items can't be sold. You can swap them: send a trade offer from your Profile.</p>` : `
+      : !it.price ? `<p class="muted">Free items can't be sold. You can swap them: send a trade offer from the top of your Inventory.</p>` : `
       <div class="panel">
         <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
         <input class="search list-price" id="lPrice" type="number" inputmode="numeric" min="2" max="10000" step="1"
