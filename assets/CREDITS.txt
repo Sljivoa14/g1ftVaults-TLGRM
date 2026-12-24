@@ -9,6 +9,11 @@ federations. The picture files come from Wikipedia; Botswana's and Madagascar's 
 Brann, FK Skopje, Defensor Sporting, Asyut Petroleum) come from TheSportsDB.
 They only identify the team, and the items that show them are free and can't be sold.
 
+The share cards (assets/share) and the pictures in assets/readme are made from the pictures listed here, under the same licences.
+
+Match fixtures and results in the Matches tab: data from OpenLigaDB (https://www.openligadb.de),
+licensed under ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
+
 ball-1970-telstar
   "1970 - Telstar (Mexico) (4171467668).jpg" by 2010 World Cup - Shine 2010 from Johannesburg, South Africa
   Licence: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)

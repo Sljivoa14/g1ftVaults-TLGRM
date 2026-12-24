@@ -81,6 +81,8 @@ const ICON = {
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4Z"/>',
   scarf: '<path d="M7 3h10v7l-3 3v8l-2-1.5L10 21v-8L7 10Z"/><path d="M7 7h10"/>',
   plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  share: '<path d="M12 15V4"/><path d="M8 7.5L12 3.5l4 4"/><path d="M6 11H5v9h14v-9h-1"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4Z"/><path d="M12 8V3.2M15.8 10.8l4.6-1.5M14.3 15.2l2.8 3.9M9.7 15.2l-2.8 3.9M8.2 10.8L3.6 9.3"/>',
   shirt: '<path d="M9 3L4 5.5 2 10l3 1.5V21h14v-9.5l3-1.5-2-4.5L15 3c-.5 1.5-1.7 2.5-3 2.5S9.5 4.5 9 3Z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
 };
@@ -331,8 +333,10 @@ function updateBalance() {
 
 function renderAll() {
   updateTradeDot();
+  renderInviteNote();
   renderMarket();
   renderInventory();
+  renderMatches();
   renderProfile();
   updateBalance();
   renderFeatured();
@@ -357,6 +361,7 @@ function showView(name) {
   // cards pop in each time you open a tab
   if (name === "market") renderMarket(true);
   if (name === "inventory") renderInventory(true);
+  if (name === "matches") renderMatches();
   if (name === "ranks") openBoard();
   if (name === "profile") renderProfile();
   if (name === "create") renderCreate();
@@ -828,4 +833,4 @@ start();
 
 // open a tab straight away when the bot links to one, e.g. ?view=create
 const startView = new URLSearchParams(location.search).get("view");
-if (["market", "inventory", "ranks", "create", "profile"].includes(startView)) showView(startView);
+if (["market", "inventory", "matches", "ranks", "create", "profile"].includes(startView)) showView(startView);

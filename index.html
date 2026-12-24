@@ -35,6 +35,7 @@
 
   <!-- ========== MARKET ========== -->
   <section class="view active" id="view-market">
+    <div id="inviteNote"></div>
     <div class="featured" id="featured"></div>
     <input class="search" id="search" aria-label="Search the market" placeholder="Search clubs, nations, trophies...">
 
@@ -66,6 +67,11 @@
     <div id="invGrid"></div>
   </section>
 
+  <!-- ========== MATCHES (guess the score) ========== -->
+  <section class="view" id="view-matches">
+    <div id="matchBox"></div>
+  </section>
+
   <!-- ========== RANKS (leaderboard) ========== -->
   <section class="view" id="view-ranks">
     <div id="rankBox"></div>
@@ -92,6 +98,7 @@
   <nav>
     <button class="tab active" data-view="market" aria-current="page"><span data-ico="market"></span>Market</button>
     <button class="tab" data-view="inventory"><span data-ico="inventory"></span>Inventory</button>
+    <button class="tab" data-view="matches"><span data-ico="ball"></span>Matches</button>
     <button class="tab" data-view="ranks"><span data-ico="trophy"></span>Ranks</button>
     <button class="tab" data-view="create"><span data-ico="plus"></span>Create</button>
     <button class="tab" data-view="profile"><span data-ico="profile"></span>Profile</button>
@@ -99,6 +106,8 @@
 
   <script src="collectibles.js"></script>
   <script src="trades.js"></script>
+  <script src="invites.js"></script>
+  <script src="matches.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

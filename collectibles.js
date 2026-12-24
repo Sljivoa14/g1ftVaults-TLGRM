@@ -349,7 +349,7 @@ const MAX_FREEZES = 2;   // same cap as the database
 const myScore = () => myCopies().reduce((sum, c) => {
   const it = colItem(c.item);
   return sum + (it ? TIER_POINTS[it.tier] || 0 : 0);
-}, 0) + 10 * colBadges().length;
+}, 0) + 10 * colBadges().length + (Number((matchesState().stats || {}).points) || 0);
 
 // days end at midnight UTC for everyone, so nobody gains a day by changing their phone's clock
 function untilUtcMidnight() {
@@ -361,6 +361,7 @@ function untilUtcMidnight() {
 function streakCardHTML() {
   const s = colStreak();
   const cur = Number(s.current) || 0, best = Number(s.best) || 0, fr = Number(s.freezes) || 0, need = Number(s.freezes_needed) || 0;
+  const bonus = Number(s.bonus) || 0;   // from invites, waiting for room
   const status = s.done_today ? "Done for today. Come back tomorrow to keep it going."
     : cur ? `Claim, trade, list or buy something today to keep it. ${untilUtcMidnight()} left.`
       + (need ? ` ${need} freeze${need > 1 ? "s" : ""} will cover the day${need > 1 ? "s" : ""} you missed.` : "")
@@ -388,7 +389,7 @@ function streakCardHTML() {
       ${next ? `<div class="st-bar"><i style="width:${pct}%"></i></div>
       <p class="st-next">${next.days - cur} more day${next.days - cur > 1 ? "s" : ""} to ${esc(next.name)}</p>` : ""}
       <div class="st-steps">${steps}</div>
-      <p class="st-freeze">${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max ${MAX_FREEZES}).</p>
+      <p class="st-freeze">${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max ${MAX_FREEZES}).${bonus ? ` ${bonus} more from invites will move in when you have room.` : ""}</p>
       <div class="st-actions">
         ${fr < MAX_FREEZES ? `<button class="st-btn buy" onclick="buyFreeze()"><span>${ico("snow")} Buy a freeze · ${Number(s.freeze_price) || 25} ${ico("gem")}</span></button>` : ""}
         <button class="st-btn${s.remind === false ? "" : " on"}" onclick="toggleRemind(${s.remind === false})" aria-pressed="${s.remind !== false}">
@@ -422,7 +423,7 @@ function boardPanelHTML() {
   return `
     <div class="panel board-panel">
       <div class="bp-row">
-        <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set</p></div>
+        <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set · match guesses 3 or 10</p></div>
         <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
       </div>
       <button class="ghost-btn" onclick="showView('ranks')">${ico("trophy")}See the leaderboard</button>
@@ -493,9 +494,10 @@ function boardHTML(b) {
       <button role="tab" aria-selected="${!week}" class="${week ? "" : "on"}" onclick="setBoardTab('all')">All time</button>
     </div>
     <p class="muted">${week
-      ? `Items claimed since Monday + 10 per set finished · resets in ${untilWeekEnds(v.ends)} · ${players} player${players === 1 ? "" : "s"}`
+      ? `Items claimed since Monday, +10 per set finished, plus match guesses · resets in ${untilWeekEnds(v.ends)} · ${players} player${players === 1 ? "" : "s"}`
       : `Collection score · ${players} player${players === 1 ? "" : "s"}`}</p>
     <div class="board">${top.length ? top.map(row).join("") + meRow : `<p class="muted">${empty}</p>`}</div>
+    ${me && Number(me.score) > 0 ? `<button class="big-btn" onclick="share('rank', '${week ? "week" : "all"}')">${ico("share")}Share my rank</button>` : ""}
     <p class="muted b-note">${hidden ? "You're hidden: other players don't see you here." : "Other players see your first name, score and streak. Nothing else."}</p>
     <button class="ghost-btn" onclick="toggleRankHide(${hidden ? "false" : "true"})">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button>`;
 }
@@ -707,6 +709,7 @@ function colProfileHTML() {
           <div class="set-name"><span>${esc(s.name)}</span><span>${done ? "Badge earned" : have + " / " + s.items.length}</span></div>
           <div class="set-bar"><i style="width:${done ? 100 : pct}%"></i></div>
         </div>
+        ${done && COL_ID.test(s.id) ? `<button class="set-share" onclick="share('set', '${s.id}')" aria-label="Share ${esc(s.name)}">${ico("share")}</button>` : ""}
       </div>`;
   }).join("");
 
@@ -714,6 +717,7 @@ function colProfileHTML() {
   const streakBadges = STREAK_STEPS.filter(st => (Number(colStreak().best) || 0) >= st.days);
   return `
     ${streakCardHTML()}
+    ${invitePanelHTML()}
     ${boardPanelHTML()}
     <div class="panel">
       <h4>Showcase</h4>
@@ -751,6 +755,7 @@ function openColDetail(id, copyId = null) {
         <button class="big-btn" onclick="colList(${Number(copy.id)})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
         ${listed ? `<button class="ghost-btn" onclick="colUnlist(${Number(copy.id)})">Cancel listing</button>` : ""}
       </div>`) + `
+      <button class="big-btn" onclick="share('item', ${Number(copy.id)})">${ico("share")}Share</button>
       <button class="ghost-btn" onclick="togglePin(${Number(copy.id)})">${pinned ? "Unpin from profile" : ico("pin") + "Pin to profile"}</button>`;
   } else if (listing) {
     actions = `<button class="big-btn" onclick="colBuy(${Number(listing.id)})">Buy #${Number(listing.serial)} for ${Number(listing.price)}</button>
@@ -817,7 +822,11 @@ function colClaim(id) {
           applyState(d.state);
           haptic("success");
           confetti();
-          ask("It's yours!", it.name + " #" + d.result.serial + " / " + d.result.max + badgeNote(d.result.badges), [{ type: "close" }]);
+          const mine = myCopyOf(id);
+          ask("It's yours!", it.name + " #" + d.result.serial + " / " + d.result.max + badgeNote(d.result.badges)
+            + (d.result.invited ? "\n\n❄️ You and the friend who invited you both got a streak freeze." : ""),
+            mine ? [{ id: "share", type: "default", text: "Share" }, { type: "close" }] : [{ type: "close" }],
+            btn => { if (btn === "share") share("item", mine.id); });
         })
         .catch(fail);
     });
