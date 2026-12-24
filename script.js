@@ -3,8 +3,8 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
 try {
-  tg.setHeaderColor("#07060f");
-  tg.setBackgroundColor("#07060f");
+  tg.setHeaderColor("#0a3a1f");
+  tg.setBackgroundColor("#04170c");
 } catch (e) {}
 
 const user = tg.initDataUnsafe && tg.initDataUnsafe.user; // undefined in a normal browser
@@ -12,11 +12,11 @@ const user = tg.initDataUnsafe && tg.initDataUnsafe.user; // undefined in a norm
 // ---------- SETTINGS ----------
 const STAR_PACKS = [50, 100, 250, 500, 1000, 2500];   // same list in the Edge Functions
 
-const RARITY = {
-  Common:    { color: "#b9bcc0" },
-  Rare:      { color: "#56cfff" },
-  Epic:      { color: "#a34dfa" },
-  Legendary: { color: "#fcb91d" }
+const RARITY = {   // the colours themselves are in styles.css, :root
+  Common:    { color: "var(--common)" },
+  Rare:      { color: "var(--rare)" },
+  Epic:      { color: "var(--epic)" },
+  Legendary: { color: "var(--legendary)" }
 };
 
 // ---------- SERVER ----------
@@ -63,6 +63,11 @@ const fail = e => {
 
 // ---------- ICONS (simple line icons, 24x24) ----------
 const ICON = {
+  trade: '<path d="M4 8h14l-3.5-3.5"/><path d="M20 16H6l3.5 3.5"/>',
+  snow:  '<path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/>',
+  bell:  '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/>',
+  bellOff: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/><path d="M4 4l16 16"/>',
+  pin:   '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z"/><path d="M12 13v7"/>',
   market:    '<path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   inventory: '<path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/>',
   bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
@@ -70,10 +75,7 @@ const ICON = {
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
   gem: '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   filter: '<path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/>',
-  gift: '<rect x="4" y="10" width="16" height="10" rx="1"/><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M12 7v13"/><path d="M12 7C9 7 7 6 7 4.5S9.5 2.5 11 4l1 3Z"/><path d="M12 7c3 0 5-1 5-2.5S14.5 2.5 13 4l-1 3Z"/>',
-  wallet: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7l12-3v3"/><path d="M17 14h2"/>',
   reset:  '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4Z"/>',
@@ -189,10 +191,10 @@ function cardHTML(g, actions, i = 0, animate = false) {
   const tag = `<div class="rarity" style="--r:${RARITY[tier].color}">${tier}</div>`;
   // --fd: each character floats out of sync with the others
   return `
-      <div data-id="${Number(g.id)}" class="card${animate ? " pop" : ""}${g.category === "special" ? " special" : ""}" style="--c:${safeColor(g.color)};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
+      <div data-id="${Number(g.id)}" class="card r-${tier.toLowerCase()}${animate ? " pop" : ""}" style="--c:${safeColor(g.color)};--d:${(i * 0.06).toFixed(2)}s;--fd:${(-i * 0.7).toFixed(1)}s">
       <div class="serial">${esc(g.serial)}</div>
       ${tag}
-      <div class="art"><div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div><div class="shadow"></div>${art(g)}</div>
+      <div class="art"><div class="shadow"></div>${art(g)}</div>
       <h3>${esc(g.name)}</h3>
       ${g.creator_id ? `<div class="by" data-creator="${Number(g.creator_id)}">by ${esc(g.creator_name)}</div>` : ""}
       ${g.listed ? `<div class="sale-tag">Resale · ${esc(g.seller_name)}</div>` : ""}
@@ -203,6 +205,7 @@ function cardHTML(g, actions, i = 0, animate = false) {
 
 // ---------- RENDER: MARKET ----------
 function renderMarket(animate = false) {
+  document.getElementById("openFilter").hidden = !["special", "community", "fav"].includes(tab);   // only these have prices to sort by
   if (loading) return;
   if (loadError) {
     grid.innerHTML = `<div class="empty">Couldn't reach the server.<br>${esc(loadError)}<br><br><button class="ghost-btn" onclick="start()">${ico("reset")}Try again</button></div>`;
@@ -230,9 +233,9 @@ function renderMarket(animate = false) {
     return;
   }
 
-  grid.innerHTML = balls + (balls && list.length ? colHead("✨ Special gifts") : "") + list.map((g, i) => cardHTML(g, `
+  grid.innerHTML = balls + (balls && list.length ? colHead("Special gifts") : "") + list.map((g, i) => cardHTML(g, `
     <button class="price" onclick="buy(${Number(g.id)})">${ico("gem")}${g.price}</button>
-    <button class="heart ${state.favorites.includes(g.id) ? "on" : ""}" onclick="toggleFav(${Number(g.id)})">${ico("heart")}</button>
+    <button class="heart ${state.favorites.includes(g.id) ? "on" : ""}" onclick="toggleFav(${Number(g.id)})" aria-label="Favorite" aria-pressed="${state.favorites.includes(g.id)}">${ico("heart")}</button>
   `, i, animate)).join("");
 }
 
@@ -248,7 +251,7 @@ function renderInventory(animate = false) {
   const total = state.inventory.reduce((sum, g) => sum + g.price, 0);
   const listedCount = state.inventory.filter(isListed).length;
   document.getElementById("invStats").innerHTML =
-    `<span>${ico("inventory")}${state.inventory.length} gifts${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total}</span>`;
+    `<span>${ico("inventory")}${state.inventory.length} gift${state.inventory.length === 1 ? "" : "s"}${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total}</span>`;
 
   const collection = colInventoryHTML();   // scarves and flags you own
   if (state.inventory.length === 0 && !collection) {
@@ -284,13 +287,13 @@ function renderProfile() {
       <div class="panel stat"><b>${ico("gem")}${num(state.balance)}</b><span>Balance</span></div>
       <div class="panel stat"><b>${num(state.inventory.length + myCopies().filter(c => colItem(c.item)).length)}</b><span>Items owned</span></div>
       <div class="panel stat"><b>${state.favorites.length}</b><span>Favorites</span></div>
-      <div class="panel stat"><b>${ico("gem")}${num(total)}</b><span>Portfolio value</span></div>
+      <div class="panel stat"><b>${ico("gem")}${num(total)}</b><span>Gift value</span></div>
     </div>
 
     ${ready ? colProfileHTML() : ""}
 
     <button class="big-btn" onclick="openTopUp()">${ico("gem")}Add Stars</button>
-    <p class="muted note">Your balance is for items in FV Gifts and can't be cashed out.<br>Terms and payment help: send /terms or /paysupport to the bot.<br><a href="assets/CREDITS.txt" target="_blank" rel="noopener" style="color:inherit">Picture credits</a></p>
+    <p class="muted note">Your balance is for items in FV Gifts and can't be cashed out.<br>Terms and payment help: send /terms or /paysupport to the bot.<br><a href="assets/CREDITS.txt" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:14px 8px">Picture credits</a></p>
   `;
 }
 
@@ -302,7 +305,6 @@ function renderFeatured() {
   const g = pool[Math.floor(Date.now() / 86400000) % pool.length];
   el.innerHTML = `
     <div class="feat-card" style="--c:${safeColor(g.color)}" onclick="openDetail(${Number(g.id)})">
-      <div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="feat-text">
         <span class="feat-tag">${ico("bolt")}Featured drop</span>
         <h3>${esc(g.name)}</h3>
@@ -343,7 +345,11 @@ function showView(name) {
     renderFeatured();
   }
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
-  document.querySelectorAll("nav .tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  document.querySelectorAll("nav .tab").forEach(t => {
+    const on = t.dataset.view === name;
+    t.classList.toggle("active", on);
+    if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+  });
   sheet.classList.remove("open");
   window.scrollTo(0, 0);
   haptic("select");
@@ -504,7 +510,7 @@ function openDetail(id) {
   const action = owned ? `
     <div class="panel">
       <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
-      <input class="search list-price" id="lPrice" type="number" inputmode="numeric" min="2" max="10000" step="1"
+      <input class="search list-price" id="lPrice" aria-label="Price in Stars" type="number" inputmode="numeric" min="2" max="10000" step="1"
         value="${listed ? Number(g.listed_price) : g.price}" oninput="updateListGet()">
       <p class="muted" id="lGet"></p>
       <button class="big-btn" onclick="listGift(${gid})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
@@ -517,11 +523,10 @@ function openDetail(id) {
 
   document.getElementById("detailBody").innerHTML = `
     <div class="dt-hero" style="--c:${safeColor(g.color)}">
-      <div class="sparkles"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="dt-art">${art(g)}</div>
     </div>
     <h2>${esc(g.name)}</h2>
-    <p class="muted">${esc(g.serial)} · ${esc(g.category)}</p>
+    <p class="muted">${esc(g.serial)} · ${g.category === "community" ? "Community gift" : "Special gift"}</p>
     ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${Number(g.creator_id)}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
       <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:#fff">${ico("gem")} ${g.price} Stars</span></div>
@@ -630,15 +635,15 @@ function renderCreate() {
     box.innerHTML = `
       <div class="panel">
         <h4>Create a football gift</h4>
-        <p class="muted">⚽ <b>Football only.</b> Upload artwork you made yourself that is about football: a ball, boots, a kit or scarf you designed, a stadium, a mascot, a fan moment. Anything that isn't football is rejected.</p>
+        <p class="muted"><b>Football only.</b> Upload artwork you made yourself that is about football: a ball, boots, a kit or scarf you designed, a stadium, a mascot, a fan moment. Anything that isn't football is rejected.</p>
         <p class="muted">PNG or WebP with a transparent background. It goes live after review.</p>
         <label class="upload">
           <input type="file" id="cFile" accept="image/png,image/webp" hidden>
           <img id="cPreview" alt="" hidden>
           <span id="cHint">${ico("plus")}<br>Tap to choose an image</span>
         </label>
-        <input class="search" id="cName" maxlength="24" placeholder="Name (2-24 characters)">
-        <input class="search" id="cPrice" type="number" inputmode="numeric" min="2" max="1000" step="1" placeholder="Price in Stars (2-1000)">
+        <input class="search" id="cName" aria-label="Gift name" maxlength="24" placeholder="Name (2-24 characters)">
+        <input class="search" id="cPrice" aria-label="Price in Stars" type="number" inputmode="numeric" min="2" max="1000" step="1" placeholder="Price in Stars (2-1000)">
         <label class="rules"><input type="checkbox" id="cRules"> It's about football, I made it myself and I have the right to sell it. No real club or brand logos, no real players or people, no adult content, weapons or drugs. My Telegram name and @username will be shown on items I publish.</label>
         <button class="big-btn" id="cSubmit">${ico("bolt")}Submit for review</button>
       </div>
@@ -647,14 +652,15 @@ function renderCreate() {
     document.getElementById("cSubmit").addEventListener("click", submitCreation);
   }
 
-  const colors = { approved: "#5dffb8", pending: "#ffc233", rejected: "#ff8aa0" };
+  const colors = { approved: "#5dffb8", pending: "var(--legendary)", rejected: "#ff8aa0" };
+  const labels = { approved: "Live", pending: "In review", rejected: "Not approved" };
   const mine = state.mine || [];
   document.getElementById("myList").innerHTML = mine.length
     ? mine.map(m => `
         <div class="odd">
           <span>${esc(m.name)}</span>
           <span>${Number(m.price)} Stars</span>
-          <span style="color:${colors[m.status] || "#fff"}">${esc(m.status)}</span>
+          <span style="color:${colors[m.status] || "#fff"}">${esc(labels[m.status] || m.status)}</span>
         </div>`).join("")
     : `<p class="muted">Nothing yet.</p>`;
 }
@@ -737,18 +743,12 @@ document.getElementById("search").addEventListener("input", e => {
   searchTimer = setTimeout(() => { query = e.target.value; renderMarket(); }, 180);
 });
 
-document.querySelectorAll(".chip.locked").forEach(btn => {
-  btn.addEventListener("click", () => {
-    haptic("light");
-    ask("Coming soon", "New collections are on the way.", [{ type: "close" }]);
-  });
-});
-
-document.querySelectorAll(".chip:not(.locked)").forEach(btn => {
+document.querySelectorAll(".chip").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     tab = btn.dataset.tab;
+    sheet.classList.remove("open");
     haptic("select");
     renderMarket(true);
   });

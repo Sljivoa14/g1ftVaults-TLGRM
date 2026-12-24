@@ -37,7 +37,7 @@ const tileRow = list => list.length
   ? `<div class="t-row">${list.map(x => tradeTile(x.item, x.serial)).join("")}</div>`
   : `<p class="muted t-none">nothing</p>`;
 
-const STATUS = { accepted: "✅ Accepted", declined: "❌ Declined", cancelled: "↩️ Cancelled", expired: "⌛ Expired" };
+const STATUS = { accepted: "Accepted", declined: "Declined", cancelled: "Cancelled", expired: "Expired" };
 const when = t => t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
 
 function offerCard(o) {
@@ -65,7 +65,7 @@ function tradesPanelHTML() {
   const inc = incomingOffers(), out = outgoingOffers(), hist = trades().history.slice(0, 10);
   return `
     <div class="panel trades">
-      <h4>🤝 Trade with a player</h4>
+      <h4>Trade with a player</h4>
       <p class="muted t-lead">Type their @username, pick what you swap, send the offer.</p>
       <div class="t-start">
         <input class="search" id="tradeUser" placeholder="@username" aria-label="Player's @username" maxlength="40" autocomplete="off"
@@ -127,7 +127,7 @@ function renderBuilder() {
       <h4>You get · ${builder.get.size}/6</h4>
       ${theirs.length ? `<div class="t-pick">${theirs.map(c => pick("get", c)).join("")}</div>` : `<p class="muted">${esc(p.name)} has no collectibles yet.</p>`}
     </div>
-    <button class="big-btn" ${n ? "" : "disabled"} onclick="sendOffer()">🤝 Send offer</button>
+    <button class="big-btn" ${n ? "" : "disabled"} onclick="sendOffer()">${ico("trade")}Send offer</button>
     <button class="ghost-btn" onclick="closeDetail()">Close</button>`;
 }
 

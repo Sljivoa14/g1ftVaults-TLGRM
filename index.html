@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>FV Gifts – FootyGifts Vault</title>
-  <meta name="description" content="FV Gifts (FootyGifts Vault): collect and trade football scarves, flags, trophies and World Cup balls.">
+  <meta name="description" content="FV Gifts (FootyGifts Vault): collect and trade football scarves, jerseys, national emblems, trophies and match balls.">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -36,7 +36,7 @@
   <!-- ========== MARKET ========== -->
   <section class="view active" id="view-market">
     <div class="featured" id="featured"></div>
-    <input class="search" id="search" placeholder="Search clubs, nations, trophies...">
+    <input class="search" id="search" aria-label="Search the market" placeholder="Search clubs, nations, trophies...">
 
     <div class="chips">
       <button class="chip active" data-tab="scarves"><span data-ico="scarf"></span>Scarves</button>
@@ -51,7 +51,7 @@
 
     <div id="grid"></div>
 
-    <button class="filter-btn" id="openFilter"><span data-ico="filter"></span>Filter</button>
+    <button class="filter-btn" id="openFilter"><span data-ico="filter"></span>Sort</button>
   </section>
 
     <!-- ========== CREATE ========== -->
@@ -84,17 +84,17 @@
     <button class="opt" data-sort="high">Price: high to low</button>
   </div>
 
-  <div class="detail" id="detail">
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Details">
     <div class="detail-inner" id="detailBody"></div>
   </div>
 
   <!-- bottom nav -->
   <nav>
-    <div class="tab active" data-view="market"><span data-ico="market"></span>Market</div>
-    <div class="tab" data-view="inventory"><span data-ico="inventory"></span>Inventory</div>
-    <div class="tab" data-view="ranks"><span data-ico="trophy"></span>Ranks</div>
-    <div class="tab" data-view="create"><span data-ico="plus"></span>Create</div>
-    <div class="tab" data-view="profile"><span data-ico="profile"></span>Profile</div>
+    <button class="tab active" data-view="market" aria-current="page"><span data-ico="market"></span>Market</button>
+    <button class="tab" data-view="inventory"><span data-ico="inventory"></span>Inventory</button>
+    <button class="tab" data-view="ranks"><span data-ico="trophy"></span>Ranks</button>
+    <button class="tab" data-view="create"><span data-ico="plus"></span>Create</button>
+    <button class="tab" data-view="profile"><span data-ico="profile"></span>Profile</button>
   </nav>
 
   <script src="collectibles.js"></script>

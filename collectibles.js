@@ -388,11 +388,11 @@ function streakCardHTML() {
       ${next ? `<div class="st-bar"><i style="width:${pct}%"></i></div>
       <p class="st-next">${next.days - cur} more day${next.days - cur > 1 ? "s" : ""} to ${esc(next.name)}</p>` : ""}
       <div class="st-steps">${steps}</div>
-      <p class="st-freeze">❄️ ${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max ${MAX_FREEZES}).</p>
+      <p class="st-freeze">${fr} freeze${fr === 1 ? "" : "s"} saved. A missed day uses one by itself. You get 1 free every Monday (max ${MAX_FREEZES}).</p>
       <div class="st-actions">
-        ${fr < MAX_FREEZES ? `<button class="st-btn buy" onclick="buyFreeze()">❄️ Buy a freeze · ${Number(s.freeze_price) || 25} ⭐</button>` : ""}
+        ${fr < MAX_FREEZES ? `<button class="st-btn buy" onclick="buyFreeze()"><span>${ico("snow")} Buy a freeze · ${Number(s.freeze_price) || 25} ${ico("gem")}</span></button>` : ""}
         <button class="st-btn${s.remind === false ? "" : " on"}" onclick="toggleRemind(${s.remind === false})" aria-pressed="${s.remind !== false}">
-          ${s.remind === false ? "🔕 Reminder off" : "🔔 Reminder on"}<small>20:00 UTC</small>
+          <span>${s.remind === false ? ico("bellOff") + " Reminder off" : ico("bell") + " Reminder on"}</span><small>20:00 UTC</small>
         </button>
       </div>
     </div>`;
@@ -425,7 +425,7 @@ function boardPanelHTML() {
         <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set</p></div>
         <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
       </div>
-      <button class="ghost-btn" onclick="showView('ranks')">🏆 See the leaderboard</button>
+      <button class="ghost-btn" onclick="showView('ranks')">${ico("trophy")}See the leaderboard</button>
     </div>`;
 }
 
@@ -522,7 +522,7 @@ function streakNews(s) {
     sub = it ? `${esc(it.name)} #${Number(r.serial)} is yours` : `New badge: ${esc(step.name)}`;
   }
   const used = Number(s.used_freezes) || 0;
-  if (used) sub += ` · ❄️ ${used} freeze${used > 1 ? "s" : ""} used`;
+  if (used) sub += ` · ${used} freeze${used > 1 ? "s" : ""} used`;
 
   let el = document.getElementById("streakToast");
   if (!el) {
@@ -583,7 +583,7 @@ function colCardHTML(it, { copy = null, listing = null, i = 0 } = {}) {
     btn = owned ? `<span class="price sold">Owned #${Number(owned.serial)}</span>`
       : left === 0 ? `<span class="price sold">Sold out</span>`
       : !ds.open ? `<span class="price sold">${it.from && Date.now() < Date.parse(it.from) ? "Soon" : "Ended"}</span>`
-      : `<button class="price" onclick="colClaim('${it.id}')">${ico("gem")}${it.price || "Free"}</button>`;
+      : `<button class="price" onclick="colClaim('${it.id}')">${it.price ? ico("gem") + it.price : "Free"}</button>`;
   }
 
   return `
@@ -623,15 +623,15 @@ function colMarketHTML(kind) {
   let html = "";
   // limited-time drops first
   const drops = items.filter(it => it.until);
-  if (drops.length) html += colHead("⏳ Limited drops") + drops.map((it, i) => colCardHTML(it, { i })).join("");
+  if (drops.length) html += colHead("Limited drops") + drops.map((it, i) => colCardHTML(it, { i })).join("");
 
   // other players' copies for sale
   const sales = colListings().map(l => ({ l, it: colItem(l.item) })).filter(x => x.it && x.it.kind === kind && hit(x.it));
-  if (sales.length) html += colHead("💱 From players") + sales.map((x, i) => colCardHTML(x.it, { listing: x.l, i })).join("");
+  if (sales.length) html += colHead("From players") + sales.map((x, i) => colCardHTML(x.it, { listing: x.l, i })).join("");
 
   items = items.filter(it => !it.until);
-  // scarves are all free, so a price sort would only flatten 600+ cards into one list
-  if ((sort === "low" || sort === "high") && kind !== "scarf") {
+  // free items have no price to sort by: keep their headings
+  if ((sort === "low" || sort === "high") && items.some(it => it.price)) {
     items.sort((a, b) => (sort === "low" ? a.price - b.price : b.price - a.price));
     html += items.map((it, i) => colCardHTML(it, { i })).join("");
   } else {
@@ -641,11 +641,11 @@ function colMarketHTML(kind) {
     const groups = new Map();
     for (const it of items) {
       const g = kind === "scarf" ? it.country
-        : kind === "jersey" ? `👕 ${it.era}`
+        : kind === "jersey" ? it.era
         : kind === "flag" ? it.confederation
         : kind === "trophy" ? it.group
-        : kind === "patch" ? "🧥 Badges"
-        : `⚽ ${it.group} balls`;
+        : kind === "patch" ? "Badges"
+        : `${it.group} balls`;
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
@@ -676,7 +676,7 @@ function toggleGroup(i) {
 function colInventoryHTML() {
   const copies = myCopies().map(c => ({ c, it: colItem(c.item) })).filter(x => x.it);
   if (!copies.length) return "";
-  return colHead(`⚽ Collection · ${copies.length}`) +
+  return colHead(`Collection · ${copies.length}`) +
     copies.map((x, i) => colCardHTML(x.it, { copy: x.c, i })).join("");
 }
 
@@ -745,16 +745,16 @@ function openColDetail(id, copyId = null) {
       : !it.price ? `<p class="muted">Free items can't be sold. You can swap them: send a trade offer from the top of your Inventory.</p>` : `
       <div class="panel">
         <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
-        <input class="search list-price" id="lPrice" type="number" inputmode="numeric" min="2" max="10000" step="1"
+        <input class="search list-price" id="lPrice" aria-label="Price in Stars" type="number" inputmode="numeric" min="2" max="10000" step="1"
           value="${listed ? Number(copy.listed_price) : it.price}" oninput="updateListGet()">
         <p class="muted" id="lGet"></p>
         <button class="big-btn" onclick="colList(${Number(copy.id)})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
         ${listed ? `<button class="ghost-btn" onclick="colUnlist(${Number(copy.id)})">Cancel listing</button>` : ""}
       </div>`) + `
-      <button class="ghost-btn" onclick="togglePin(${Number(copy.id)})">${pinned ? "Unpin from profile" : "📌 Pin to profile"}</button>`;
+      <button class="ghost-btn" onclick="togglePin(${Number(copy.id)})">${pinned ? "Unpin from profile" : ico("pin") + "Pin to profile"}</button>`;
   } else if (listing) {
     actions = `<button class="big-btn" onclick="colBuy(${Number(listing.id)})">Buy #${Number(listing.serial)} for ${Number(listing.price)}</button>
-      <button class="ghost-btn" onclick="closeDetail(); openTradeBuilder({ copyId: ${Number(listing.id)} })">🤝 Offer ${esc(listing.seller_name)} a trade instead</button>`;
+      <button class="ghost-btn" onclick="closeDetail(); openTradeBuilder({ copyId: ${Number(listing.id)} })">${ico("trade")}Offer ${esc(listing.seller_name)} a trade instead</button>`;
   } else if (myCopyOf(id)) {
     actions = `<button class="big-btn" disabled>You own #${Number(myCopyOf(id).serial)}</button>`;
   } else if (it.kind === "streak") {
@@ -764,7 +764,7 @@ function openColDetail(id, copyId = null) {
   } else if (!ds.open) {
     actions = `<button class="big-btn" disabled>${esc(ds.text)}</button>`;
   } else {
-    actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${ico("gem")}${it.price ? "Claim for " + it.price : "Claim for free"}</button>`;
+    actions = `<button class="big-btn" onclick="colClaim('${it.id}')">${it.price ? ico("gem") + "Claim for " + it.price : "Claim for free"}</button>`;
   }
 
   const where = it.kind === "streak" ? `Earned by doing one thing a day for ${Number(it.days)} days`
