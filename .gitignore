@@ -19,3 +19,5 @@ make_prompts.py
 Thumbs.db
 # database SQL (kept local, not published)
 supabase/
+# notes for Claude Code (kept private; synced between devices by OneDrive)
+CLAUDE.md
