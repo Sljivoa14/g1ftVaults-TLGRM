@@ -423,7 +423,7 @@ function boardPanelHTML() {
   return `
     <div class="panel board-panel">
       <div class="bp-row">
-        <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set · match guesses 3 or 10</p></div>
+        <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set · right match guess 3, +7 with the exact score</p></div>
         <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
       </div>
       <button class="ghost-btn" onclick="showView('ranks')">${ico("trophy")}See the leaderboard</button>

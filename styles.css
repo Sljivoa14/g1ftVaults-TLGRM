@@ -1326,21 +1326,32 @@ a.big-btn { text-decoration: none; }
 .mt-lead { margin: 4px 0 14px; line-height: 1.4; }
 .mt-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .mt-top span { color: var(--muted); }
-.mt-teams { display: flex; align-items: flex-end; gap: 6px; margin: 16px 0; }
-.mt-team { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.mt-team > b { font-size: 16px; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; }
-.mt-crest { --a: var(--control); --b: var(--text); width: 64px; height: 64px; }
+.mt-picks { display: grid; grid-template-columns: 1fr 64px 1fr; gap: 8px; margin: 14px 0 0; }
+.mt-pick {
+  min-width: 0; padding: 14px 6px 10px; border: 0; border-radius: 12px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: var(--control); color: var(--text); font: inherit; transition: transform 0.12s ease;
+}
+.mt-pick:active { transform: scale(0.96); }
+.mt-pick b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.mt-crest + b { min-height: 2.4em; display: flex; align-items: center; }
+.mt-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold); }
+.mt-pick[aria-pressed="true"] b { color: var(--gold); }
+.mt-crest { --a: var(--surface-2); --b: var(--text); width: 60px; height: 60px; }
 .mt-crest img { width: 100%; height: 100%; object-fit: contain; }
 .mt-crest .crest-ph { font-size: 17px; }
 .mt-vs { flex: none; height: 48px; line-height: 48px; color: var(--muted); font-size: 22px; }
+.match .mt-bonus { margin: 8px 0 0; }
+.mt-score { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.mt-score[hidden] { display: none; }
 .mt-step { display: flex; align-items: center; border-radius: 12px; background: var(--surface-2); }
 .mt-step button {
   width: 44px; height: 48px; border: 0; border-radius: 12px; cursor: pointer;
   background: var(--control); color: var(--text); font-size: 22px; font-weight: 600; line-height: 1;
 }
 .mt-step button:active { transform: scale(0.96); }
-.mt-step output { width: 44px; font: 800 30px/1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
-.match .big-btn { margin: 0; }
+.mt-step output { width: 44px; text-align: center; font: 800 30px/1 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
+.match .big-btn { margin: 14px 0 0; height: auto; min-height: 56px; padding: 8px 12px; line-height: 1.2; }   /* two lines for long club names */
 #saveGuess:disabled { opacity: 1; background: var(--control); color: var(--text); box-shadow: none; }   /* a saved guess is news, not a dead button */
 .mt-info { margin-top: 10px; font-size: 13px; line-height: 1.4; text-align: center; }
 .mt-prize { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--gold); }
@@ -1355,7 +1366,11 @@ a.big-btn { text-decoration: none; }
 .mr-pts { flex: none; font: 800 20px/1 "Barlow Condensed", sans-serif; color: var(--muted); }
 .mr-pts.won { color: var(--mint); }
 #view-matches .note a { color: inherit; display: inline-block; padding: 15px 0; margin: -10px 0; }
-@media (max-width: 359px) { .mt-step output { width: 34px; } }
+@media (max-width: 359px) {
+  .mt-score { gap: 3px; }
+  .mt-step output { width: 30px; }
+  .mt-picks { grid-template-columns: 1fr 52px 1fr; }
+}
 
 /* ===== STREAK BANNER (after an action that counted) ===== */
 .streak-toast {

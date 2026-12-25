@@ -7,7 +7,7 @@
 ### FootyGifts Vault · collect, complete and trade football's greatest treasures
 
 A **Telegram Mini App** for football fans: club scarves, national team emblems, trophies, match balls and legend jerseys.<br>
-Every copy has its own serial number. Finish sets, keep your daily streak, guess the score of real matches and climb the leaderboard.
+Every copy has its own serial number. Finish sets, keep your daily streak, guess who wins real matches and climb the leaderboard.
 
 <p>
   <a href="https://t.me/giftVaultTG_bot"><img src="https://img.shields.io/badge/Telegram-Mini_App-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Mini App"></a>
@@ -31,7 +31,7 @@ Every copy has its own serial number. Finish sets, keep your daily streak, guess
 <a href="#-what-you-can-collect">Collect</a> ·
 <a href="#-how-to-play">How to play</a> ·
 <a href="#-daily-streaks-medals-and-the-leaderboard">Streaks</a> ·
-<a href="#-guess-the-score">Matches</a> ·
+<a href="#-guess-the-winner">Matches</a> ·
 <a href="#-invite-friends-and-share">Invite & share</a> ·
 <a href="#-stars-market-and-trading">Stars & trading</a> ·
 <a href="#-the-bot">Bot</a> ·
@@ -46,7 +46,7 @@ Every copy has its own serial number. Finish sets, keep your daily streak, guess
 
 <br><br>
 
-<img src="assets/readme/screens.webp" width="820" alt="Four screens of the app: the jersey market, the trade box in the inventory, the Matches tab with a score guess, and the profile with the streak card and the invite panel">
+<img src="assets/readme/screens.webp" width="820" alt="Four screens of the app: the jersey market, the trade box in the inventory, the Matches tab with a guess, and the profile with the streak card and the invite panel">
 
 <sub>Market, Inventory, Matches and Profile, with example data.</sub>
 
@@ -63,7 +63,7 @@ FV Gifts is a football collecting game that lives inside Telegram. Open the bot,
 - 🧩 **Built for completing.** 72 sets give you profile badges when you finish them.
 - 🤝 **Made for trading.** Swap with other players, all or nothing, so nobody gets cheated.
 - 🔥 **Worth coming back.** Daily streaks, medals you can only earn, and a weekly leaderboard.
-- 🎯 **Tied to real football.** Guess the score of a real match, for free, and earn points.
+- 🎯 **Tied to real football.** Guess who wins a real match, for free, and earn points. Get the exact score too for a bonus.
 - ❄️ **Better with friends.** Invite someone new and you both get a streak freeze.
 
 > [!NOTE]
@@ -106,7 +106,7 @@ Matte dark cards on a pitch-green background, with gold for the things you tap. 
 3. **Claim what you love.** Collectibles are free. Your copy gets its own serial, and the earlier you are, the lower the number.
 4. **Finish sets and show off.** Complete a set (all clubs of a country, World Cup balls, Ballon d'Or winners, the Full Trophy Cabinet...) to earn a badge, and pin up to 6 favourites to your profile showcase.
 5. **Trade and come back daily.** Send swap offers, keep your 🔥 streak alive, earn medals and climb the leaderboard.
-6. **Guess and invite.** Guess the score in the **Matches** tab, share your best items, and bring a friend from **Profile**.
+6. **Guess and invite.** Pick the winner in the **Matches** tab, share your best items, and bring a friend from **Profile**.
 
 ## 🔥 Daily streaks, medals and the leaderboard
 
@@ -137,20 +137,21 @@ Open the **🏆 Ranks** tab to see the top 50 players and your own place, on two
 | **Counts** | Items claimed this week that you still own + **10 per set** you finished this week + points from match guesses settled this week. Swaps don't make an item "new", so trading back and forth can't farm points | Your whole collection + **10 per finished set** + all your match points |
 | **Resets** | Every **Monday 00:00 UTC** | Never |
 
-Points per item: **Common 1 · Rare 3 · Epic 10 · Legendary 40**. Points per guess: **exact score 10 · right result 3**.
+Points per item: **Common 1 · Rare 3 · Epic 10 · Legendary 40**. Points per match: **right pick 3 · exact score +7**.
 
 Other players only see your first name, score and streak, never your Telegram account details. Want to stay private? Tap **Hide me from the leaderboard**.
 
-## 🎯 Guess the score
+## 🎯 Guess the winner
 
 Open the **Matches** tab. The app picks **one real match at a time** at random from the Premier League, Bundesliga, Champions League and Europa League. Bigger clubs come up more often.
 
 | Your guess | Points |
 |---|:-:|
-| 🎯 Exact score | **10** |
-| ✅ Right winner, or a draw | **3** |
+| ✅ Right pick: a winner, or a draw | **3** |
+| 🎯 Bonus for the exact score, if you added one | **+7** |
 | Wrong | 0 |
 
+- **The score is optional.** Tap the team you think will win, or Draw, and you're done. A wrong score never costs you the 3 points for the right pick.
 - **Free, always.** A guess never costs Stars, so there's nothing to lose.
 - **Change it until kickoff.** The server closes the match at kickoff, not your phone.
 - **What counts** is the score after 90 minutes plus stoppage time. Extra time and penalties don't.
