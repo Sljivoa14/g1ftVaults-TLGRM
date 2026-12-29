@@ -23,7 +23,7 @@ Every copy has its own serial number. Finish sets, keep your daily streak, guess
   <img src="https://img.shields.io/badge/scarves-1834-F2C14E?style=flat-square&labelColor=0B2E1A" alt="1834 scarves">
   <img src="https://img.shields.io/badge/national_emblems-211-F2C14E?style=flat-square&labelColor=0B2E1A" alt="211 national emblems">
   <img src="https://img.shields.io/badge/trophies-27-F2C14E?style=flat-square&labelColor=0B2E1A" alt="27 trophies">
-  <img src="https://img.shields.io/badge/match_balls-61-F2C14E?style=flat-square&labelColor=0B2E1A" alt="61 match balls">
+  <img src="https://img.shields.io/badge/match_balls-47-F2C14E?style=flat-square&labelColor=0B2E1A" alt="47 match balls">
   <img src="https://img.shields.io/badge/legend_jerseys-150-F2C14E?style=flat-square&labelColor=0B2E1A" alt="150 legend jerseys">
   <img src="https://img.shields.io/badge/sets-72-F2C14E?style=flat-square&labelColor=0B2E1A" alt="72 sets">
 </p>
@@ -76,7 +76,7 @@ FV Gifts is a football collecting game that lives inside Telegram. Open the bot,
 | 🧣 | **Scarves** | 1834 scarves from 41 countries: each country's top clubs plus cult, historic and lower-league favourites. Knitted in home colours with the club crest, grouped by country |
 | 🛡️ | **National emblems** | Every FIFA nation (211) by its football emblem, grouped by confederation. World Cup winners are Legendary. Plus one special edition for Bosnia's Independence Day |
 | 🏆 | **Trophies** | 26 trophies, from the World Cup and Champions League to the FA Cup, plus the Ballon d'Or and Golden Shoe. A limited Champions League Final 2027 trophy is on the way |
-| ⚽ | **Match balls** | 61 balls: every World Cup ball from 1930 to 2026, Euro balls from 2000 to 2020, every Champions League final ball from 2001 to 2026 and four Women's Champions League final balls. Legendary balls slowly spin |
+| ⚽ | **Match balls** | 47 balls: every World Cup ball from 1930 to 2026, Euro balls from 2000 to 2020, 12 Champions League final balls from 2008 to 2023, the 2019/20 Champions League ball and four Women's Champions League final balls. Legendary balls slowly spin |
 | 👕 | **Legend jerseys** | 150 players in their prime, from Puskás and Pelé to cult heroes like Yeboah, Kinkladze and Campos. Each shirt has its team's traditional pattern (stripes, hoops, sash, checks...) and the fabric and collar of its decade, with no crests or sponsors. The shirts hang on hangers and swing gently while the fabric flows |
 | 🏷️ | **Clothing badges** | Terrace classics: Stone Island, C.P. Company and Lacoste (Special tab) |
 | 🎨 | **Community gifts** | Football artwork made by players, checked by a reviewer before it goes live, bought with Stars |
@@ -287,7 +287,7 @@ Nobody types a tier by hand for scarves, trophies, balls or jerseys. `tools/sync
 |---|---|:-:|:-:|:-:|
 | Scarves | `success` (trophies won) + `cult` (fan culture, fan ownership, strict signing policies, cult eras) | 16+ | 12+ | 8+ |
 | Trophies | `prestige`, from World Cup and Champions League down to domestic cups | 9+ | 7+ | 6+ |
-| Balls | The tournament's total `goals` (scaled within its competition) and its age (`year`), averaged | 5.9+ | 4.7+ | 3.6+ |
+| Balls | The tournament's total `goals` (scaled within its competition, or to `top_goals` in `data/rarity.json`) and its age (`year`), averaged | 5.9+ | 4.7+ | 3.6+ |
 | Jerseys | The player's `greatness` + how `iconic` that season was | 18+ | 15+ | 11+ |
 
 National emblems and clothing badges keep a hand-picked tier. Copies per tier: Legendary 50, Epic 250, Rare 1000, Common 5000.

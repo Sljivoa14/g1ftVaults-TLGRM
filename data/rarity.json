@@ -12,8 +12,9 @@
   "cutoffs": {"Legendary": 9, "Epic": 7, "Rare": 6}
  },
  "ball": {
-  "_about": "score from goals (total goals in that tournament) and year (older = rarer), both in data/balls.json. Goals are scaled 0-10 within the ball's own competition (a Champions League season has far more matches than a World Cup), age is scaled 0-10 from the newest ball (0) to the oldest (10). score = (goals weight x goals + age weight x age) / (sum of weights), so 0-10.",
+  "_about": "score from goals (total goals in that tournament) and year (older = rarer), both in data/balls.json. Goals are scaled 0-10 within the ball's own competition (a Champions League season has far more matches than a World Cup), top_goals sets the 10 for a competition when its highest-scoring season has no ball in the list (Champions League: 655 goals in 2025-26), age is scaled 0-10 from the newest ball (0) to the oldest (10). score = (goals weight x goals + age weight x age) / (sum of weights), so 0-10.",
   "weights": {"goals": 1, "age": 1},
+  "top_goals": {"Champions League": 655},
   "cutoffs": {"Legendary": 5.9, "Epic": 4.7, "Rare": 3.6}
  },
  "jersey": {

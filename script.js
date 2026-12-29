@@ -10,19 +10,20 @@ try {
 const user = tg.initDataUnsafe && tg.initDataUnsafe.user; // undefined in a normal browser
 
 // ---------- SETTINGS ----------
-const STAR_PACKS = [50, 100, 250, 500, 1000, 2500];   // same list in the Edge Functions
+const STAR_PACKS = [50, 100, 250, 500, 1000, 2500]; // same list in the Edge Functions
 
-const RARITY = {   // the colours themselves are in styles.css, :root
-  Common:    { color: "var(--common)" },
-  Rare:      { color: "var(--rare)" },
-  Epic:      { color: "var(--epic)" },
+const RARITY = {
+  // the colours themselves are in styles.css, :root
+  Common: { color: "var(--common)" },
+  Rare: { color: "var(--rare)" },
+  Epic: { color: "var(--epic)" },
   Legendary: { color: "var(--legendary)" }
 };
 
 // ---------- SERVER ----------
 const API = "https://mnzlraaesdhisrbmplbd.supabase.co/functions/v1/smart-action";
 const STORAGE = "https://mnzlraaesdhisrbmplbd.supabase.co/storage/v1/object/public/gift-art/";
-const ONLINE = !!tg.initData;   // true inside Telegram; a normal browser only gets a link to the bot
+const ONLINE = !!tg.initData; // true inside Telegram; a normal browser only gets a link to the bot
 
 async function call(action, giftId, extra = {}) {
   const r = await fetch(API, {
@@ -31,9 +32,15 @@ async function call(action, giftId, extra = {}) {
     body: JSON.stringify({ initData: tg.initData, action, giftId, ...extra })
   });
   let d = null;
-  try { d = await r.json(); } catch (e) {}   // an error page may not be JSON
-  if (!r.ok || !d) throw new Error((d && d.error) || "Server error (" + r.status + "), try again");
-  if (d.streak) setTimeout(() => streakNews(d.streak), 450);   // after the caller has drawn the new state
+  try {
+    d = await r.json();
+  } catch (e) {} // an error page may not be JSON
+  if (!r.ok || !d) {
+    throw new Error((d && d.error) || "Server error (" + r.status + "), try again");
+  }
+  if (d.streak) {
+    setTimeout(() => streakNews(d.streak), 450); // after the caller has drawn the new state
+  }
   return d;
 }
 
@@ -44,16 +51,20 @@ function applyState(s) {
   state.market = s.market.map(norm);
   state.inventory = s.inventory.map(norm);
   state.mine = s.mine || [];
-  state.col = s.col || null;   // scarves and flags (collectibles.js)
+  state.col = s.col || null; // scarves and flags (collectibles.js)
   renderAll();
 }
 
 // one server action at a time, so a double tap can't buy twice
 let busy = false;
 function run(action, giftId, extra) {
-  if (busy) return Promise.reject(new Error("Hold on, still working on the last tap"));
+  if (busy) {
+    return Promise.reject(new Error("Hold on, still working on the last tap"));
+  }
   busy = true;
-  return call(action, giftId, extra).finally(() => { busy = false; });
+  return call(action, giftId, extra).finally(() => {
+    busy = false;
+  });
 }
 
 const fail = e => {
@@ -64,29 +75,33 @@ const fail = e => {
 // ---------- ICONS (simple line icons, 24x24) ----------
 const ICON = {
   trade: '<path d="M4 8h14l-3.5-3.5"/><path d="M20 16H6l3.5 3.5"/>',
-  snow:  '<path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/>',
-  bell:  '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/>',
-  bellOff: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/><path d="M4 4l16 16"/>',
-  pin:   '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z"/><path d="M12 13v7"/>',
-  market:    '<path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  snow: '<path d="M12 3v18"/><path d="M4.2 7.5l15.6 9"/><path d="M19.8 7.5l-15.6 9"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/>',
+  bellOff:
+    '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 21h4"/><path d="M4 4l16 16"/>',
+  pin: '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z"/><path d="M12 13v7"/>',
+  market: '<path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   inventory: '<path d="M4 8l8-4 8 4v8l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4"/><path d="M12 12v8"/>',
   bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7Z"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
   gem: '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   filter: '<path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/>',
-  reset:  '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
+  reset: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
-  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4Z"/>',
+  trophy:
+    '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6l-1-3h-4Z"/>',
   scarf: '<path d="M7 3h10v7l-3 3v8l-2-1.5L10 21v-8L7 10Z"/><path d="M7 7h10"/>',
-  plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
   share: '<path d="M12 15V4"/><path d="M8 7.5L12 3.5l4 4"/><path d="M6 11H5v9h14v-9h-1"/>',
   ball: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4Z"/><path d="M12 8V3.2M15.8 10.8l4.6-1.5M14.3 15.2l2.8 3.9M9.7 15.2l-2.8 3.9M8.2 10.8L3.6 9.3"/>',
-  shirt: '<path d="M9 3L4 5.5 2 10l3 1.5V21h14v-9.5l3-1.5-2-4.5L15 3c-.5 1.5-1.7 2.5-3 2.5S9.5 4.5 9 3Z"/>',
-  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
+  shirt:
+    '<path d="M9 3L4 5.5 2 10l3 1.5V21h14v-9.5l3-1.5-2-4.5L15 3c-.5 1.5-1.7 2.5-3 2.5S9.5 4.5 9 3Z"/>',
+  users:
+    '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.7 0 4.5 1.5 4.5 4"/>'
 };
-const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + '</svg>';
+const ico = name => '<svg class="ico" viewBox="0 0 24 24">' + ICON[name] + "</svg>";
 
 // ---------- GIFT ART ----------
 // Each gift loads its picture from  gifts/<img>.webp  (transparent cutout).
@@ -101,19 +116,29 @@ const ART_GENERIC = `
   <path d="M50 32 Q70 6 70 22 Q70 32 50 32 Z" fill="#ffd23f" ${OUT}/>`;
 
 function fallbackArt() {
-  return '<svg class="gift-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + ART_GENERIC + '</svg>';
+  return (
+    '<svg class="gift-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+    ART_GENERIC +
+    "</svg>"
+  );
 }
 
 const art = g =>
   `<img class="gift-img" src="${esc(g.img_url || STORAGE + g.img + ".webp")}" alt="" draggable="false" onerror="this.outerHTML=fallbackArt()">`;
 
 // ---------- HELPERS ----------
-const esc = s => String(s).replace(/[&<>"']/g, c => (
-  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
-));
+const esc = s =>
+  String(s).replace(
+    /[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
 // a rarity name we know, so an unexpected value can't break the whole grid
 const rar = t => (RARITY[t] ? t : "Common");
-const tierOf = g => rar(g.tier || (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common"));
+const tierOf = g =>
+  rar(
+    g.tier ||
+      (g.price >= 250 ? "Legendary" : g.price >= 140 ? "Epic" : g.price >= 80 ? "Rare" : "Common")
+  );
 // only plain hex colors go into style attributes
 const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#1f9d55");
 // Two ways to sell:
@@ -121,14 +146,17 @@ const safeColor = c => (/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#1f9d55");
 //  - Quick sell: FV Gifts buys it at its value minus 5%. Official gifts only.
 const quickSellable = g => g.category !== "community";
 const isListed = g => g.listed_price != null;
-const afterFee = p => Math.floor(p * 95 / 100);   // whole Stars, same as the server
-
+const afterFee = p => Math.floor((p * 95) / 100); // whole Stars, same as the server
 
 function haptic(kind) {
   try {
-    if (kind === "light" || kind === "medium" || kind === "heavy") tg.HapticFeedback.impactOccurred(kind);
-    else if (kind === "select") tg.HapticFeedback.selectionChanged();
-    else tg.HapticFeedback.notificationOccurred(kind); // success / error / warning
+    if (kind === "light" || kind === "medium" || kind === "heavy") {
+      tg.HapticFeedback.impactOccurred(kind);
+    } else if (kind === "select") {
+      tg.HapticFeedback.selectionChanged();
+    } else {
+      tg.HapticFeedback.notificationOccurred(kind); // success / error / warning
+    }
   } catch (e) {}
 }
 
@@ -139,7 +167,9 @@ function ask(title, message, buttons, cb) {
   } catch (e) {
     if (buttons.length > 1) {
       const ok = confirm(title + "\n\n" + message);
-      if (cb) cb(ok ? buttons[0].id : null);
+      if (cb) {
+        cb(ok ? buttons[0].id : null);
+      }
     } else {
       alert(title + "\n\n" + message);
     }
@@ -153,21 +183,29 @@ const FAV_KEY = "gv_favs";
 function loadFavs() {
   try {
     const f = JSON.parse(localStorage.getItem(FAV_KEY));
-    if (Array.isArray(f)) return f;
+    if (Array.isArray(f)) {
+      return f;
+    }
     // carry favorites over from the old save formats once
     const old = JSON.parse(localStorage.getItem("gv_state_v5") || "null");
     return (old && old.favorites) || JSON.parse(localStorage.getItem("favs") || "[]");
-  } catch (e) { return []; }
+  } catch (e) {
+    return [];
+  }
 }
 
 function saveFavs() {
-  try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch (e) {}
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites));
+  } catch (e) {}
 }
 
 function load() {
   const favorites = loadFavs();
-  try { ["gv_state", "gv_state_v5", "gv_demo_v7", "favs"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-  return { balance: 0, market: [], inventory: [], mine: [], favorites };   // filled by the server
+  try {
+    ["gv_state", "gv_state_v5", "gv_demo_v7", "favs"].forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  return { balance: 0, market: [], inventory: [], mine: [], favorites }; // filled by the server
 }
 
 let state = load();
@@ -175,7 +213,7 @@ let tab = "scarves";
 let sort = "default";
 let query = "";
 let loading = true;
-let loadError = null;   // set if the first server load fails
+let loadError = null; // set if the first server load fails
 
 // ---------- ELEMENTS ----------
 const grid = document.getElementById("grid");
@@ -183,7 +221,9 @@ const invGrid = document.getElementById("invGrid");
 const sheet = document.getElementById("sheet");
 
 // fill every <span data-ico="..."> with its icon
-document.querySelectorAll("[data-ico]").forEach(el => { el.innerHTML = ico(el.dataset.ico); });
+document.querySelectorAll("[data-ico]").forEach(el => {
+  el.innerHTML = ico(el.dataset.ico);
+});
 
 // ---------- CARD HTML ----------
 // Every value from the server goes through esc(), Number() or safeColor() before it
@@ -207,44 +247,81 @@ function cardHTML(g, actions, i = 0, animate = false) {
 
 // ---------- RENDER: MARKET ----------
 function renderMarket(animate = false) {
-  document.getElementById("openFilter").hidden = !["special", "community", "fav"].includes(tab);   // only these have prices to sort by
-  if (loading) return;
+  document.getElementById("openFilter").hidden = !["special", "community", "fav"].includes(tab); // only these have prices to sort by
+  if (loading) {
+    return;
+  }
   if (loadError) {
     grid.innerHTML = `<div class="empty">Couldn't reach the server.<br>${esc(loadError)}<br><br><button class="ghost-btn" onclick="start()">${ico("reset")}Try again</button></div>`;
     return;
   }
 
   // scarves and flags have their own market (collectibles.js)
-  if (tab === "scarves") return renderColMarket("scarf");
-  if (tab === "flags") return renderColMarket("flag");
-  if (tab === "trophies") return renderColMarket("trophy");
-  if (tab === "jerseys") return renderColMarket("jersey");
+  if (tab === "scarves") {
+    return renderColMarket("scarf");
+  }
+  if (tab === "flags") {
+    return renderColMarket("flag");
+  }
+  if (tab === "trophies") {
+    return renderColMarket("trophy");
+  }
+  if (tab === "jerseys") {
+    return renderColMarket("jersey");
+  }
 
   let list = state.market.filter(g => g.name.toLowerCase().includes(query.toLowerCase()));
 
-  if (tab === "fav") list = list.filter(g => state.favorites.includes(g.id));
-  if (sort === "low")  list.sort((a, b) => a.price - b.price);
-  if (sort === "high") list.sort((a, b) => b.price - a.price);
-  if (tab === "special") list = list.filter(g => g.category === "special");
-  if (tab === "community") list = list.filter(g => g.category === "community");
+  if (tab === "fav") {
+    list = list.filter(g => state.favorites.includes(g.id));
+  }
+  if (sort === "low") {
+    list.sort((a, b) => a.price - b.price);
+  }
+  if (sort === "high") {
+    list.sort((a, b) => b.price - a.price);
+  }
+  if (tab === "special") {
+    list = list.filter(g => g.category === "special");
+  }
+  if (tab === "community") {
+    list = list.filter(g => g.category === "community");
+  }
 
   // World Cup balls and badges share the Special tab; colMarketHTML repeats its loading/error message, so show it once
-  const balls = tab !== "special" ? "" : COL.loaded ? colMarketHTML("ball") + colMarketHTML("patch") : colMarketHTML("ball");
+  const balls =
+    tab !== "special"
+      ? ""
+      : COL.loaded
+        ? colMarketHTML("ball") + colMarketHTML("patch")
+        : colMarketHTML("ball");
   if (list.length === 0 && !balls) {
     grid.innerHTML = `<div class="empty">Nothing here yet</div>`;
     return;
   }
 
-  grid.innerHTML = balls + (balls && list.length ? colHead("Special gifts") : "") + list.map((g, i) => cardHTML(g, `
+  grid.innerHTML =
+    balls +
+    (balls && list.length ? colHead("Special gifts") : "") +
+    list
+      .map((g, i) =>
+        cardHTML(
+          g,
+          `
     <button class="price" onclick="buy(${Number(g.id)})">${ico("gem")}${g.price}</button>
     <button class="heart ${state.favorites.includes(g.id) ? "on" : ""}" onclick="toggleFav(${Number(g.id)})" aria-label="Favorite" aria-pressed="${state.favorites.includes(g.id)}">${ico("heart")}</button>
-  `, i, animate)).join("");
+  `,
+          i,
+          animate
+        )
+      )
+      .join("");
 }
 
 // ---------- RENDER: INVENTORY ----------
 function renderInventory(animate = false) {
   const tradeBox = document.getElementById("tradeBox");
-  tradeBox.innerHTML = loading || loadError ? "" : tradesPanelHTML();   // first thing on the page, also when you own nothing yet
+  tradeBox.innerHTML = loading || loadError ? "" : tradesPanelHTML(); // first thing on the page, also when you own nothing yet
   if (loading || loadError) {
     document.getElementById("invStats").innerHTML = "";
     invGrid.innerHTML = `<div class="empty">${loading ? "Loading..." : "Couldn't load your inventory."}</div>`;
@@ -255,24 +332,35 @@ function renderInventory(animate = false) {
   document.getElementById("invStats").innerHTML =
     `<span>${ico("inventory")}${state.inventory.length} gift${state.inventory.length === 1 ? "" : "s"}${listedCount ? " · " + listedCount + " listed" : ""}</span><span>Value ${ico("gem")}${total}</span>`;
 
-  const collection = colInventoryHTML();   // scarves and flags you own
+  const collection = colInventoryHTML(); // scarves and flags you own
   if (state.inventory.length === 0 && !collection) {
     invGrid.innerHTML = `<div class="empty">Your collection is empty.<br>Claim a scarf, flag, trophy, jersey or ball on the Market.</div>`;
     return;
   }
 
-  invGrid.innerHTML = state.inventory.map((g, i) => cardHTML(g, `
+  invGrid.innerHTML =
+    state.inventory
+      .map((g, i) =>
+        cardHTML(
+          g,
+          `
     <button class="price sell" onclick="openDetail(${Number(g.id)})">${isListed(g) ? "Edit listing" : "Sell"}</button>
-  `, i, animate)).join("") + collection;
+  `,
+          i,
+          animate
+        )
+      )
+      .join("") + collection;
 }
 
 // ---------- RENDER: PROFILE ----------
 function renderProfile() {
   const rawName = user ? user.first_name : "Guest";
   const handle = user && user.username ? "@" + esc(user.username) : "";
-  const avatar = user && user.photo_url
-    ? `<img class="avatar" src="${esc(user.photo_url)}" alt="">`
-    : `<div class="avatar avatar-fallback">${esc(rawName.charAt(0).toUpperCase())}</div>`;
+  const avatar =
+    user && user.photo_url
+      ? `<img class="avatar" src="${esc(user.photo_url)}" alt="">`
+      : `<div class="avatar avatar-fallback">${esc(rawName.charAt(0).toUpperCase())}</div>`;
 
   const total = state.inventory.reduce((sum, g) => sum + g.price, 0);
   const ready = !loading && !loadError;
@@ -303,7 +391,10 @@ function renderProfile() {
 function renderFeatured() {
   const el = document.getElementById("featured");
   const pool = state.market;
-  if (!pool.length) { el.innerHTML = ""; return; }
+  if (!pool.length) {
+    el.innerHTML = "";
+    return;
+  }
   const g = pool[Math.floor(Date.now() / 86400000) % pool.length];
   el.innerHTML = `
     <div class="feat-card" style="--c:${safeColor(g.color)}" onclick="openDetail(${Number(g.id)})">
@@ -319,7 +410,7 @@ function renderFeatured() {
 
 function updateBalance() {
   const el = document.getElementById("balanceVal");
-  const next = loading || loadError ? "..." : String(state.balance);   // textContent is text: a number never matched, so it bounced every redraw
+  const next = loading || loadError ? "..." : String(state.balance); // textContent is text: a number never matched, so it bounced every redraw
   if (el.textContent !== next) {
     el.textContent = next;
     const pill = document.querySelector(".balance");
@@ -348,87 +439,152 @@ function showView(name) {
   if (name === "market") {
     renderFeatured();
   }
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  document
+    .querySelectorAll(".view")
+    .forEach(v => v.classList.toggle("active", v.id === "view-" + name));
   document.querySelectorAll("nav .tab").forEach(t => {
     const on = t.dataset.view === name;
     t.classList.toggle("active", on);
-    if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+    if (on) {
+      t.setAttribute("aria-current", "page");
+    } else {
+      t.removeAttribute("aria-current");
+    }
   });
   sheet.classList.remove("open");
   window.scrollTo(0, 0);
   haptic("select");
 
   // cards pop in each time you open a tab
-  if (name === "market") renderMarket(true);
-  if (name === "inventory") renderInventory(true);
-  if (name === "matches") renderMatches();
-  if (name === "ranks") openBoard();
-  if (name === "profile") renderProfile();
-  if (name === "create") renderCreate();
+  if (name === "market") {
+    renderMarket(true);
+  }
+  if (name === "inventory") {
+    renderInventory(true);
+  }
+  if (name === "matches") {
+    renderMatches();
+  }
+  if (name === "ranks") {
+    openBoard();
+  }
+  if (name === "profile") {
+    renderProfile();
+  }
+  if (name === "create") {
+    renderCreate();
+  }
 }
 
 // ---------- ACTIONS ----------
 function toggleFav(id) {
   const i = state.favorites.indexOf(id);
-  if (i >= 0) state.favorites.splice(i, 1);
-  else state.favorites.push(id);
+  if (i >= 0) {
+    state.favorites.splice(i, 1);
+  } else {
+    state.favorites.push(id);
+  }
   saveFavs();
   haptic("light");
-  renderMarket();   // no animation here, so the grid doesn't replay on every heart
+  renderMarket(); // no animation here, so the grid doesn't replay on every heart
   renderProfile();
 }
 
 function buy(id) {
   const g = state.market.find(x => x.id === id);
-  if (!g) return;
+  if (!g) {
+    return;
+  }
 
   if (state.balance < g.price) {
     return needStars(g.price);
   }
 
   const from = g.listed ? "\nSold by " + g.seller_name : "";
-  ask("Buy " + g.name, "Price: " + g.price + " Stars" + from,
+  ask(
+    "Buy " + g.name,
+    "Price: " + g.price + " Stars" + from,
     [{ id: "buy", type: "default", text: "Buy" }, { type: "cancel" }],
     btn => {
-      if (btn !== "buy") return;
+      if (btn !== "buy") {
+        return;
+      }
 
       // send the price we showed: if the seller changed it meanwhile, the server refuses
-      run("buy", id, { price: g.price }).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
-    });
+      run("buy", id, { price: g.price })
+        .then(d => {
+          applyState(d.state);
+          haptic("success");
+          confetti();
+        })
+        .catch(fail);
+    }
+  );
 }
 
 // quick sell: FV Gifts buys it right away at its value minus 5%
 function sell(id) {
   const g = state.inventory.find(x => x.id === id);
-  if (!g) return;
+  if (!g) {
+    return;
+  }
   if (!quickSellable(g)) {
-    ask("List it instead", "Community gifts can only be sold to other players. Set a price and list it on the market.", [{ type: "close" }]);
+    ask(
+      "List it instead",
+      "Community gifts can only be sold to other players. Set a price and list it on the market.",
+      [{ type: "close" }]
+    );
     return;
   }
 
   const get = afterFee(g.price);
   const fee = g.price - get;
 
-  ask("Quick sell " + g.name,
-    "FV Gifts buys it now.\nValue: " + g.price + " Stars\nFee (5%): " + fee + " Stars\nYou get: " + get + " Stars\n\nListing it can get you more.",
+  ask(
+    "Quick sell " + g.name,
+    "FV Gifts buys it now.\nValue: " +
+      g.price +
+      " Stars\nFee (5%): " +
+      fee +
+      " Stars\nYou get: " +
+      get +
+      " Stars\n\nListing it can get you more.",
     [{ id: "sell", type: "default", text: "Sell now" }, { type: "cancel" }],
     btn => {
-      if (btn !== "sell") return;
+      if (btn !== "sell") {
+        return;
+      }
 
-      run("sell", id).then(d => { applyState(d.state); haptic("success"); confetti(); }).catch(fail);
-    });
+      run("sell", id)
+        .then(d => {
+          applyState(d.state);
+          haptic("success");
+          confetti();
+        })
+        .catch(fail);
+    }
+  );
 }
 
 // ---------- ADD STARS (real payments) ----------
 function needStars(price) {
   haptic("error");
-  ask("Not enough Stars", "You need " + price + " Stars but have " + state.balance + ".",
+  ask(
+    "Not enough Stars",
+    "You need " + price + " Stars but have " + state.balance + ".",
     [{ id: "add", type: "default", text: "Add Stars" }, { type: "cancel" }],
-    btn => { if (btn === "add") openTopUp(); });
+    btn => {
+      if (btn === "add") {
+        openTopUp();
+      }
+    }
+  );
 }
 
 function openTopUp() {
-  if (loading || loadError) return;
+  if (loading || loadError) {
+    return;
+  }
   document.getElementById("detailBody").innerHTML = `
     <h2>Add Stars</h2>
     <p class="muted">Pay with Telegram Stars. 1 Star = 1 in your FV Gifts balance. It's for items in the app and can't be cashed out.</p>
@@ -439,10 +595,16 @@ function openTopUp() {
 
 function topUp(amount) {
   run("topup", null, { amount })
-    .then(d => tg.openInvoice(d.link, status => {
-      if (status === "paid") { closeDetail(); waitForStars(state.balance, amount); }
-      else if (status === "failed") fail(new Error("The payment didn't go through. You weren't charged."));
-    }))
+    .then(d =>
+      tg.openInvoice(d.link, status => {
+        if (status === "paid") {
+          closeDetail();
+          waitForStars(state.balance, amount);
+        } else if (status === "failed") {
+          fail(new Error("The payment didn't go through. You weren't charged."));
+        }
+      })
+    )
     .catch(fail);
 }
 
@@ -458,9 +620,15 @@ async function waitForStars(before, amount) {
         confetti();
         return;
       }
-    } catch (e) {}   // try again
+    } catch (e) {} // try again
   }
-  ask("Payment received", "Your " + amount + " Stars are on their way. If your balance hasn't changed in a few minutes, send /paysupport to the bot.", [{ type: "close" }]);
+  ask(
+    "Payment received",
+    "Your " +
+      amount +
+      " Stars are on their way. If your balance hasn't changed in a few minutes, send /paysupport to the bot.",
+    [{ type: "close" }]
+  );
 }
 
 // ---------- LISTINGS (sell to other players) ----------
@@ -472,47 +640,72 @@ function readListPrice() {
 // live "you get X" under the price box
 function updateListGet() {
   const p = readListPrice();
-  document.getElementById("lGet").textContent = p >= 2
-    ? "You get " + afterFee(p) + " Stars when it sells (5% fee)"
-    : "Enter a whole number from 2 to 10000";
+  document.getElementById("lGet").textContent =
+    p >= 2
+      ? "You get " + afterFee(p) + " Stars when it sells (5% fee)"
+      : "Enter a whole number from 2 to 10000";
 }
 
 function listGift(id) {
   const g = state.inventory.find(x => x.id === id);
-  if (!g) return;
+  if (!g) {
+    return;
+  }
   const price = readListPrice();
-  if (!(price >= 2 && price <= 10000)) return fail(new Error("Price must be a whole number from 2 to 10000"));
+  if (!(price >= 2 && price <= 10000)) {
+    return fail(new Error("Price must be a whole number from 2 to 10000"));
+  }
 
   run("list", id, { price })
     .then(d => {
       closeDetail();
       applyState(d.state);
       haptic("success");
-      ask("Listed", g.name + " is on the market for " + price + " Stars.\nYou get " + afterFee(price) + " Stars when someone buys it.", [{ type: "close" }]);
+      ask(
+        "Listed",
+        g.name +
+          " is on the market for " +
+          price +
+          " Stars.\nYou get " +
+          afterFee(price) +
+          " Stars when someone buys it.",
+        [{ type: "close" }]
+      );
     })
     .catch(fail);
 }
 
 function unlistGift(id) {
   run("unlist", id)
-    .then(d => { closeDetail(); applyState(d.state); haptic("success"); })
+    .then(d => {
+      closeDetail();
+      applyState(d.state);
+      haptic("success");
+    })
     .catch(fail);
 }
 
-//  CARD DETAILL POPUP 
+//  CARD DETAILL POPUP
 function openDetail(id) {
   const g = state.market.find(x => x.id === id) || state.inventory.find(x => x.id === id);
-  if (!g) return;
+  if (!g) {
+    return;
+  }
   const owned = state.inventory.some(x => x.id === id);
   const gid = Number(g.id);
   const listed = owned && isListed(g);
   const status = owned
-    ? (listed ? "Listed for " + Number(g.listed_price) + " Stars" : "In your inventory")
-    : (g.listed ? "Resale by " + esc(g.seller_name) : "New, first owner");
+    ? listed
+      ? "Listed for " + Number(g.listed_price) + " Stars"
+      : "In your inventory"
+    : g.listed
+      ? "Resale by " + esc(g.seller_name)
+      : "New, first owner";
 
   // owned: sell panel (list / change price / cancel) and quick sell
   // not owned: buy button
-  const action = owned ? `
+  const action = owned
+    ? `
     <div class="panel">
       <h4>${listed ? "Your listing" : "Sell to other players"}</h4>
       <input class="search list-price" id="lPrice" aria-label="Price in Stars" type="number" inputmode="numeric" min="2" max="10000" step="1"
@@ -521,9 +714,11 @@ function openDetail(id) {
       <button class="big-btn" onclick="listGift(${gid})">${ico("gem")}${listed ? "Update price" : "List for sale"}</button>
       ${listed ? `<button class="ghost-btn" onclick="unlistGift(${gid})">Cancel listing</button>` : ""}
     </div>
-    ${!listed && quickSellable(g)
-      ? `<button class="ghost-btn" onclick="detailAction(${gid}, true)">Quick sell to FV Gifts for ${afterFee(g.price)}</button>`
-      : ""}`
+    ${
+      !listed && quickSellable(g)
+        ? `<button class="ghost-btn" onclick="detailAction(${gid}, true)">Quick sell to FV Gifts for ${afterFee(g.price)}</button>`
+        : ""
+    }`
     : `<button class="big-btn" onclick="detailAction(${gid}, false)">Buy for ${g.price}</button>`;
 
   document.getElementById("detailBody").innerHTML = `
@@ -541,7 +736,9 @@ function openDetail(id) {
     ${action}
     <button class="ghost-btn" onclick="closeDetail()">Close</button>
   `;
-  if (owned) updateListGet();
+  if (owned) {
+    updateListGet();
+  }
   document.getElementById("detail").classList.add("show");
   haptic("light");
 }
@@ -552,7 +749,11 @@ function closeDetail() {
 
 function detailAction(id, owned) {
   closeDetail();
-  if (owned) sell(id); else buy(id);
+  if (owned) {
+    sell(id);
+  } else {
+    buy(id);
+  }
 }
 
 // ---------- CREATOR PAGE ----------
@@ -570,22 +771,32 @@ function openCreator(id) {
   haptic("light");
   call("creator", null, { creatorId: id })
     .then(d => renderCreator(d.creator))
-    .catch(e => { closeCreator(); fail(e); });
+    .catch(e => {
+      closeCreator();
+      fail(e);
+    });
 }
 
 function renderCreator(c) {
   const ov = document.getElementById("creator");
-  if (!ov) return;
+  if (!ov) {
+    return;
+  }
   if (!c) {
     ov.innerHTML = `<div class="cr-inner"><button class="ghost-btn" onclick="closeCreator()">‹ Back</button><div class="empty">Creator not found</div></div>`;
     return;
   }
   const sold = c.items.filter(x => x.sold).length;
-  const cards = c.items.map((g, i) => cardHTML(
-    norm(g),
-    `<span class="price${g.sold ? " sold" : ""}">${g.sold ? "Sold" : ico("gem") + g.price}</span>`,
-    i, true
-  )).join("");
+  const cards = c.items
+    .map((g, i) =>
+      cardHTML(
+        norm(g),
+        `<span class="price${g.sold ? " sold" : ""}">${g.sold ? "Sold" : ico("gem") + g.price}</span>`,
+        i,
+        true
+      )
+    )
+    .join("");
   ov.innerHTML = `
     <div class="cr-inner">
       <button class="ghost-btn" onclick="closeCreator()">‹ Back</button>
@@ -604,32 +815,33 @@ function renderCreator(c) {
 
 function closeCreator() {
   const ov = document.getElementById("creator");
-  if (ov) ov.classList.remove("show");
+  if (ov) {
+    ov.classList.remove("show");
+  }
 }
 
-//CONFETTI 
+//CONFETTI
 function confetti() {
   const wrap = document.createElement("div");
   wrap.className = "confetti";
   const colors = ["#f2c14e", "#8ff0b4", "#1f9d55", "#ffd23f", "#5dffb8", "#ffffff"];
   for (let i = 0; i < 40; i++) {
     const p = document.createElement("i");
-    const angle = Math.random() * Math.PI - Math.PI;   // upward fan
+    const angle = Math.random() * Math.PI - Math.PI; // upward fan
     const dist = 120 + Math.random() * 200;
     p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
     p.style.setProperty("--dy", Math.sin(angle) * dist + 60 + "px");
-    p.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    p.style.setProperty("--rot", Math.random() * 720 - 360 + "deg");
     p.style.setProperty("--k", colors[i % colors.length]);
-    p.style.animationDelay = (Math.random() * 0.1) + "s";
+    p.style.animationDelay = Math.random() * 0.1 + "s";
     wrap.appendChild(p);
   }
   document.body.appendChild(wrap);
   setTimeout(() => wrap.remove(), 1500);
 }
 
-
 // ---------- CREATE (submit your own gift) ----------
-let createImage = null;   // base64 image, ready to send
+let createImage = null; // base64 image, ready to send
 
 function renderCreate() {
   const box = document.getElementById("createBox");
@@ -661,50 +873,72 @@ function renderCreate() {
   const labels = { approved: "Live", pending: "In review", rejected: "Not approved" };
   const mine = state.mine || [];
   document.getElementById("myList").innerHTML = mine.length
-    ? mine.map(m => `
+    ? mine
+        .map(
+          m => `
         <div class="odd">
           <span>${esc(m.name)}</span>
           <span>${Number(m.price)} Stars</span>
           <span style="color:${colors[m.status] || "#fff"}">${esc(labels[m.status] || m.status)}</span>
-        </div>`).join("")
+        </div>`
+        )
+        .join("")
     : `<p class="muted">Nothing yet.</p>`;
 }
 
 function onPickFile(e) {
   const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 8 * 1024 * 1024) { fail(new Error("Pick an image under 8 MB")); return; }
+  if (!file) {
+    return;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    fail(new Error("Pick an image under 8 MB"));
+    return;
+  }
 
   const url = URL.createObjectURL(file);
   const im = new Image();
-  im.onerror = () => { URL.revokeObjectURL(url); fail(new Error("That file isn't a usable image")); };
+  im.onerror = () => {
+    URL.revokeObjectURL(url);
+    fail(new Error("That file isn't a usable image"));
+  };
   im.onload = () => {
     URL.revokeObjectURL(url);
-    let size = 512;   // shrink step by step until it's small enough
+    let size = 512; // shrink step by step until it's small enough
     const encode = () => {
       const s = Math.min(1, size / Math.max(im.width, im.height));
       const c = document.createElement("canvas");
       c.width = Math.max(1, Math.round(im.width * s));
       c.height = Math.max(1, Math.round(im.height * s));
       c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      c.toBlob(blob => {
-        if (!blob) { fail(new Error("Couldn't read that image")); return; }
-        if (blob.size > 480 * 1024) {
-          if (size <= 160) { fail(new Error("Image is too detailed, try a simpler one")); return; }
-          size = Math.round(size * 0.75);
-          encode();
-          return;
-        }
-        const r = new FileReader();
-        r.onload = () => {
-          createImage = String(r.result).split(",")[1];
-          const pv = document.getElementById("cPreview");
-          pv.src = r.result;
-          pv.hidden = false;
-          document.getElementById("cHint").hidden = true;
-        };
-        r.readAsDataURL(blob);
-      }, "image/webp", 0.9);   // iPhones fall back to PNG, the server accepts both
+      c.toBlob(
+        blob => {
+          if (!blob) {
+            fail(new Error("Couldn't read that image"));
+            return;
+          }
+          if (blob.size > 480 * 1024) {
+            if (size <= 160) {
+              fail(new Error("Image is too detailed, try a simpler one"));
+              return;
+            }
+            size = Math.round(size * 0.75);
+            encode();
+            return;
+          }
+          const r = new FileReader();
+          r.onload = () => {
+            createImage = String(r.result).split(",")[1];
+            const pv = document.getElementById("cPreview");
+            pv.src = r.result;
+            pv.hidden = false;
+            document.getElementById("cHint").hidden = true;
+          };
+          r.readAsDataURL(blob);
+        },
+        "image/webp",
+        0.9
+      ); // iPhones fall back to PNG, the server accepts both
     };
     encode();
   };
@@ -714,10 +948,18 @@ function onPickFile(e) {
 function submitCreation() {
   const name = document.getElementById("cName").value.trim();
   const price = Number(document.getElementById("cPrice").value);
-  if (!createImage) return fail(new Error("Choose an image first"));
-  if (name.length < 2) return fail(new Error("Give it a name (2-24 characters)"));
-  if (!(Number.isInteger(price) && price >= 2 && price <= 1000)) return fail(new Error("Price must be a whole number from 2 to 1000"));
-  if (!document.getElementById("cRules").checked) return fail(new Error("Please confirm the rules"));
+  if (!createImage) {
+    return fail(new Error("Choose an image first"));
+  }
+  if (name.length < 2) {
+    return fail(new Error("Give it a name (2-24 characters)"));
+  }
+  if (!(Number.isInteger(price) && price >= 2 && price <= 1000)) {
+    return fail(new Error("Price must be a whole number from 2 to 1000"));
+  }
+  if (!document.getElementById("cRules").checked) {
+    return fail(new Error("Please confirm the rules"));
+  }
 
   const btn = document.getElementById("cSubmit");
   btn.disabled = true;
@@ -731,12 +973,15 @@ function submitCreation() {
       document.getElementById("cPreview").hidden = true;
       document.getElementById("cHint").hidden = false;
       haptic("success");
-      ask("Submitted", "Your gift is waiting for review. You can follow it in My creations.", [{ type: "close" }]);
+      ask("Submitted", "Your gift is waiting for review. You can follow it in My creations.", [
+        { type: "close" }
+      ]);
     })
     .catch(fail)
-    .finally(() => { btn.disabled = false; });
+    .finally(() => {
+      btn.disabled = false;
+    });
 }
-
 
 // ---------- EVENTS ----------
 document.querySelector(".balance").addEventListener("click", openTopUp);
@@ -745,7 +990,10 @@ document.querySelector(".balance").addEventListener("click", openTopUp);
 let searchTimer = 0;
 document.getElementById("search").addEventListener("input", e => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { query = e.target.value; renderMarket(); }, 180);
+  searchTimer = setTimeout(() => {
+    query = e.target.value;
+    renderMarket();
+  }, 180);
 });
 
 document.querySelectorAll(".chip").forEach(btn => {
@@ -786,46 +1034,59 @@ document.addEventListener("click", e => {
     return;
   }
   const card = e.target.closest(".card");
-  if (!card || e.target.closest("button")) return;
-  if (card.dataset.col) {           // a scarf or flag
+  if (!card || e.target.closest("button")) {
+    return;
+  }
+  if (card.dataset.col) {
+    // a scarf or flag
     const c = card.dataset.copy || card.dataset.listing;
     openColDetail(card.dataset.col, c ? Number(c) : null);
     return;
   }
   const id = Number(card.dataset.id);
   const found = state.market.some(x => x.id === id) || state.inventory.some(x => x.id === id);
-  if (!found) return;               // sold items on a creator page have no popup
-  if (card.closest("#creator")) closeCreator();
+  if (!found) {
+    return; // sold items on a creator page have no popup
+  }
+  if (card.closest("#creator")) {
+    closeCreator();
+  }
   openDetail(id);
 });
 
 document.getElementById("detail").addEventListener("click", e => {
-  if (e.target.id === "detail") closeDetail();
+  if (e.target.id === "detail") {
+    closeDetail();
+  }
 });
-
-
-
 
 // ---------- START ----------
 function start() {
   if (!ONLINE) {
-    document.getElementById("view-market").innerHTML = `<div class="empty">FV Gifts runs inside Telegram.<br><br><a class="big-btn" href="https://t.me/giftVaultTG_bot">Open in Telegram</a></div>`;
+    document.getElementById("view-market").innerHTML =
+      `<div class="empty">FV Gifts runs inside Telegram.<br><br><a class="big-btn" href="https://t.me/giftVaultTG_bot">Open in Telegram</a></div>`;
     document.querySelector("nav").remove();
     return;
   }
-  if (!COL.loaded) loadCatalogFiles();   // scarves, flags and sets from data/*.json
+  if (!COL.loaded) {
+    loadCatalogFiles(); // scarves, flags and sets from data/*.json
+  }
   loading = true;
   loadError = null;
-  renderAll();     // other tabs show "Loading..."
+  renderAll(); // other tabs show "Loading..."
   grid.innerHTML = `<div class="empty">Loading...</div>`;
 
   call("load")
-    .then(d => { loading = false; applyState(d.state); renderMarket(true); })
+    .then(d => {
+      loading = false;
+      applyState(d.state);
+      renderMarket(true);
+    })
     .catch(e => {
       loading = false;
       loadError = String(e.message || e);
       haptic("error");
-      renderAll();   // every tab shows the error, never stale numbers
+      renderAll(); // every tab shows the error, never stale numbers
     });
 }
 
@@ -833,4 +1094,6 @@ start();
 
 // open a tab straight away when the bot links to one, e.g. ?view=create
 const startView = new URLSearchParams(location.search).get("view");
-if (["market", "inventory", "matches", "ranks", "create", "profile"].includes(startView)) showView(startView);
+if (["market", "inventory", "matches", "ranks", "create", "profile"].includes(startView)) {
+  showView(startView);
+}

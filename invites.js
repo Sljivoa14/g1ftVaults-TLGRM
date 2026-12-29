@@ -14,31 +14,54 @@ function share(kind, id = "") {
     .then(d => {
       const s = d.share;
       haptic("light");
-      if (s.id && tg.shareMessage && tg.isVersionAtLeast("8.0")) tg.shareMessage(s.id);
+      if (s.id && tg.shareMessage && tg.isVersionAtLeast("8.0")) {
+        tg.shareMessage(s.id);
+      }
       // older Telegram apps: the plain share page, with the same text and link
-      else tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(s.link) + "&text=" + encodeURIComponent(s.text));
+      else {
+        tg.openTelegramLink(
+          "https://t.me/share/url?url=" +
+            encodeURIComponent(s.link) +
+            "&text=" +
+            encodeURIComponent(s.text)
+        );
+      }
     })
     .catch(fail);
 }
 
 function copyInvite() {
   const link = myInvite().link;
-  if (!link) return;
-  const done = () => { haptic("success"); ask("Link copied", "Send it to a friend who doesn't play FV Gifts yet.", [{ type: "close" }]); };
+  if (!link) {
+    return;
+  }
+  const done = () => {
+    haptic("success");
+    ask("Link copied", "Send it to a friend who doesn't play FV Gifts yet.", [{ type: "close" }]);
+  };
   // some phones block the clipboard inside an app: show the link instead
   const manual = () => ask("Your invite link", link, [{ type: "close" }]);
-  if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, manual); else manual();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(done, manual);
+  } else {
+    manual();
+  }
 }
 
 // Profile
 function invitePanelHTML() {
   const v = myInvite();
-  if (!v.link) return "";
-  const got = Number(v.rewarded) || 0, waiting = Math.max(0, (Number(v.joined) || 0) - got);
+  if (!v.link) {
+    return "";
+  }
+  const got = Number(v.rewarded) || 0;
+  const waiting = Math.max(0, (Number(v.joined) || 0) - got);
   const count = [
     got ? `${got} friend${got === 1 ? "" : "s"} joined` : "",
     waiting ? `${waiting} still ${waiting === 1 ? "has" : "have"} to claim a first item` : ""
-  ].filter(Boolean).join(" · ");
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return `
     <div class="panel">
       <h4>Invite a friend</h4>
@@ -53,6 +76,8 @@ function invitePanelHTML() {
 
 // Market: a new player who came through a friend's link sees what the first claim brings
 function renderInviteNote() {
-  document.getElementById("inviteNote").innerHTML = !loading && !loadError && myInvite().pending
-    ? `<div class="panel inv-note">${ico("snow")}<p><b>A friend invited you.</b> Claim your first item and you both get a streak freeze.</p></div>` : "";
+  document.getElementById("inviteNote").innerHTML =
+    !loading && !loadError && myInvite().pending
+      ? `<div class="panel inv-note">${ico("snow")}<p><b>A friend invited you.</b> Claim your first item and you both get a streak freeze.</p></div>`
+      : "";
 }

@@ -397,3 +397,21 @@ ball-2022-ucl-saint-denis: File:Adidas UEFA final footballs, June 2024 11.jpg
 ball-2019-ucl-madrid: File:Adidas Finale 19 UEFA Champions League Final match ball at Adidas, 425 Oxford Street, June 2024.jpg
   by No Swan So Fine, CC BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Adidas_Finale_19_UEFA_Champions_League_Final_match_ball_at_Adidas,_425_Oxford_Street,_June_2024.jpg
+
+ball-2008-ucl-moscow
+  "2008 UEFA Champions League Final ball (UEFA Champions Festival).JPG" by PeeJay2K3
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:2008_UEFA_Champions_League_Final_ball_(UEFA_Champions_Festival).JPG
+
+ball-2010-ucl-madrid
+  "2010 UEFA Champions League Final ball.JPG" by PeeJay2K3
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:2010_UEFA_Champions_League_Final_ball.JPG
+
+ball-2011-ucl-london
+  "2011 UEFA Champions League Final ball.JPG" by PeeJay2K3
+  Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
+  Changes: background removed, resized
+  https://commons.wikimedia.org/wiki/File:2011_UEFA_Champions_League_Final_ball.JPG

@@ -114,7 +114,7 @@ for b in balls:
     if not isinstance(b.get("goals"), int) or b["goals"] < 1:
         errors.append(f"{b.get('id')}: a ball needs goals (total goals of that tournament, a whole number)")
 if balls and not errors:
-    top = {}
+    top = dict(RARITY["ball"].get("top_goals", {}))   # keeps the scale steady when a ball is removed
     for b in balls:
         top[b["group"]] = max(top.get(b["group"], 0), b["goals"])
     new, old = max(b["year"] for b in balls), min(b["year"] for b in balls)
