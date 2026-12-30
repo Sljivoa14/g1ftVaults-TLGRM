@@ -69,7 +69,7 @@ function run(action, giftId, extra) {
 
 const fail = e => {
   haptic("error");
-  ask("Oops", String(e.message || e), [{ type: "close" }]);
+  ask("That didn't work", String(e.message || e), [{ type: "close" }]);
 };
 
 // ---------- ICONS (simple line icons, 24x24) ----------
@@ -245,6 +245,21 @@ function cardHTML(g, actions, i = 0, animate = false) {
     </div>`;
 }
 
+// why the grid is empty, and what to do about it
+function emptyHTML() {
+  const q = query.trim();
+  if (q) {
+    return `<div class="empty">No matches for "${esc(q)}".<br>Check the spelling or try another tab.</div>`;
+  }
+  if (tab === "fav") {
+    return `<div class="empty">No favorites yet.<br>Tap the heart on a gift in Special or Community to keep it here.</div>`;
+  }
+  if (tab === "community") {
+    return `<div class="empty">No community gifts for sale right now.<br>You can make one in the Create tab.</div>`;
+  }
+  return `<div class="empty">Nothing here right now.</div>`;
+}
+
 // ---------- RENDER: MARKET ----------
 function renderMarket(animate = false) {
   document.getElementById("openFilter").hidden = !["special", "community", "fav"].includes(tab); // only these have prices to sort by
@@ -296,7 +311,7 @@ function renderMarket(animate = false) {
         ? colMarketHTML("ball") + colMarketHTML("patch")
         : colMarketHTML("ball");
   if (list.length === 0 && !balls) {
-    grid.innerHTML = `<div class="empty">Nothing here yet</div>`;
+    grid.innerHTML = emptyHTML();
     return;
   }
 
@@ -397,7 +412,7 @@ function renderFeatured() {
   }
   const g = pool[Math.floor(Date.now() / 86400000) % pool.length];
   el.innerHTML = `
-    <div class="feat-card" style="--c:${safeColor(g.color)}" onclick="openDetail(${Number(g.id)})">
+    <div class="feat-card" role="button" tabindex="0" style="--c:${safeColor(g.color)}" onclick="openDetail(${Number(g.id)})">
       <div class="feat-text">
         <span class="feat-tag">${ico("bolt")}Featured drop</span>
         <h3>${esc(g.name)}</h3>
@@ -729,8 +744,8 @@ function openDetail(id) {
     <p class="muted">${esc(g.serial)} · ${g.category === "community" ? "Community gift" : "Special gift"}</p>
     ${g.creator_id ? `<div class="odd"><span>Added by</span><span class="by-link" data-creator="${Number(g.creator_id)}">${esc(g.creator_name)} ›</span></div>` : ""}
     <div class="panel">
-      <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:#fff">${ico("gem")} ${g.price} Stars</span></div>
-      <div class="odd"><span>Status</span><span style="color:#fff">${status}</span></div>
+      <div class="odd"><span>${owned ? "Value" : "Price"}</span><span style="color:var(--text)">${ico("gem")} ${g.price} Stars</span></div>
+      <div class="odd"><span>Status</span><span style="color:var(--text)">${status}</span></div>
       <div class="odd"><span>Rarity</span><span style="color:${RARITY[tierOf(g)].color}">● ${tierOf(g)}</span></div>
     </div>
     ${action}
@@ -809,7 +824,7 @@ function renderCreator(c) {
         <div class="panel stat"><b>${c.items.length}</b><span>Items</span></div>
         <div class="panel stat"><b>${sold}</b><span>Sold</span></div>
       </div>
-      ${c.items.length ? `<div class="cr-grid">${cards}</div>` : `<div class="empty">Nothing here yet</div>`}
+      ${c.items.length ? `<div class="cr-grid">${cards}</div>` : `<div class="empty">No gifts from this creator yet</div>`}
     </div>`;
 }
 
@@ -869,7 +884,7 @@ function renderCreate() {
     document.getElementById("cSubmit").addEventListener("click", submitCreation);
   }
 
-  const colors = { approved: "#5dffb8", pending: "var(--legendary)", rejected: "#ff8aa0" };
+  const colors = { approved: "var(--mint)", pending: "var(--legendary)", rejected: "#ff8aa0" };
   const labels = { approved: "Live", pending: "In review", rejected: "Not approved" };
   const mine = state.mine || [];
   document.getElementById("myList").innerHTML = mine.length
@@ -998,8 +1013,12 @@ document.getElementById("search").addEventListener("input", e => {
 
 document.querySelectorAll(".chip").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".chip").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-pressed", "false");
+    });
     btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
     tab = btn.dataset.tab;
     sheet.classList.remove("open");
     haptic("select");
@@ -1057,6 +1076,19 @@ document.addEventListener("click", e => {
 document.getElementById("detail").addEventListener("click", e => {
   if (e.target.id === "detail") {
     closeDetail();
+  }
+});
+
+// keyboard: Escape closes the popup, Enter or Space taps a tile
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeDetail();
+    sheet.classList.remove("open");
+    return;
+  }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"]')) {
+    e.preventDefault();
+    e.target.click();
   }
 });
 

@@ -159,7 +159,7 @@ function renderBuilder() {
     tradeTile(
       c.item,
       c.serial,
-      `onclick="toggleTradePick('${side}', ${Number(c.id)})" data-on="${builder[side].has(c.id) ? 1 : 0}"`
+      `role="button" tabindex="0" aria-pressed="${builder[side].has(c.id)}" onclick="toggleTradePick('${side}', ${Number(c.id)})" data-on="${builder[side].has(c.id) ? 1 : 0}"`
     );
   const n = builder.give.size + builder.get.size;
   document.getElementById("detailBody").innerHTML = `

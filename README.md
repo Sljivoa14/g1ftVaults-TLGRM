@@ -97,7 +97,7 @@ Rarity isn't random. It comes from football facts: a club's trophies **plus** it
 
 ### 🎨 Look and feel
 
-Matte dark cards on a pitch-green background, with gold for the things you tap. The header logo is a spinning ball with an **ultras-style hand holding a burning flare** behind it. Scarves look knitted, jerseys sway on their hangers, and buying or selling throws confetti (with phone vibration inside Telegram). If your phone is set to reduce motion, everything stays still.
+Matte dark cards and controls on a pitch-green background, with gold for the things you tap. Items stand still in the grid and float once you open them. The header logo is a spinning ball with an **ultras-style hand holding a burning flare** behind it. Scarves look knitted, jerseys sway on their hangers, and buying or selling throws confetti (with phone vibration inside Telegram). If your phone is set to reduce motion, everything stays still.
 
 ## 🎮 How to play
 

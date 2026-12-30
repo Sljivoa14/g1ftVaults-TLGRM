@@ -513,7 +513,7 @@ function streakCardHTML() {
     const it = st.medal ? colItem(st.medal) : null;
     const own = st.medal ? myCopyOf(st.medal) : null;
     return `
-      <div class="st-step${best >= st.days ? " got" : ""}"${it ? ` onclick="openColDetail('${st.medal}', ${own ? Number(own.id) : "null"})"` : ""}>
+      <div class="st-step${best >= st.days ? " got" : ""}"${it ? ` role="button" tabindex="0" onclick="openColDetail('${st.medal}', ${own ? Number(own.id) : "null"})"` : ""}>
         <div class="st-art${best >= st.days ? "" : " locked"}">${it ? medalArt(it) : `<span class="st-icon">${st.icon}</span>`}</div>
         <b>${st.days}</b><small>${esc(st.name)}</small>
       </div>`;
@@ -584,7 +584,7 @@ function boardPanelHTML() {
   return `
     <div class="panel board-panel">
       <div class="bp-row">
-        <div><h4>Leaderboard</h4><p class="muted">A weekly race that resets every Monday, and an all-time board. Common 1 · Rare 3 · Epic 10 · Legendary 40 · +10 per finished set · right match guess 3, +7 with the exact score</p></div>
+        <div><h4>Leaderboard</h4><p class="muted">Rarer items score more: Common 1, Rare 3, Epic 10, Legendary 40. A finished set adds 10. A right match guess adds 3, or 10 with the exact score. The weekly race restarts every Monday.</p></div>
         <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
       </div>
       <button class="ghost-btn" onclick="showView('ranks')">${ico("trophy")}See the leaderboard</button>
@@ -833,7 +833,7 @@ const colHead = text => `<div class="col-head">${esc(text)}</div>`;
 
 // ---------- MARKET TAB ----------
 function renderColMarket(kind) {
-  grid.innerHTML = colMarketHTML(kind) || `<div class="empty">Nothing here yet</div>`;
+  grid.innerHTML = colMarketHTML(kind) || emptyHTML();
 }
 
 // the cards for one kind, with section headers; "" when nothing matches
@@ -973,12 +973,12 @@ function colProfileHTML() {
     pins
       .map(
         x => `
-      <div class="pin r-${x.it.tier.toLowerCase()}" onclick="openColDetail('${x.it.id}', ${Number(x.c.id)})">
+      <div class="pin r-${x.it.tier.toLowerCase()}" role="button" tabindex="0" onclick="openColDetail('${x.it.id}', ${Number(x.c.id)})">
         <div class="pin-art">${colArt(x.it)}</div><span>#${Number(x.c.serial)}</span>
       </div>`
       )
       .join("") +
-    Array.from({ length: 6 - pins.length }, () => `<div class="pin empty-pin">+</div>`).join("");
+    Array.from({ length: 6 - pins.length }, () => `<button class="pin empty-pin" onclick="showView('inventory')" aria-label="Pin an item from your Inventory">+</button>`).join("");
 
   // earned and started sets first; the rest only after "Show all" (there are 50+)
   const progress = colSets()
@@ -1109,18 +1109,18 @@ function openColDetail(id, copyId = null) {
     <p class="muted">${where}</p>
     <div class="rarity-big" style="--r:${RARITY[it.tier].color}">${it.tier}</div>
     <div class="panel">
-      ${copy ? `<div class="odd"><span>Your copy</span><span style="color:#fff">#${Number(copy.serial)}${it.kind === "streak" ? "" : " / " + Number(it.max)}</span></div>` : ""}
-      ${listing ? `<div class="odd"><span>Copy</span><span style="color:#fff">#${Number(listing.serial)} / ${Number(it.max)} · by ${esc(listing.seller_name)}</span></div>` : ""}
+      ${copy ? `<div class="odd"><span>Your copy</span><span style="color:var(--text)">#${Number(copy.serial)}${it.kind === "streak" ? "" : " / " + Number(it.max)}</span></div>` : ""}
+      ${listing ? `<div class="odd"><span>Copy</span><span style="color:var(--text)">#${Number(listing.serial)} / ${Number(it.max)} · by ${esc(listing.seller_name)}</span></div>` : ""}
       ${
         it.kind === "streak"
           ? `
-      <div class="odd"><span>How to get it</span><span style="color:#fff">${Number(it.days)}-day streak</span></div>
-      <div class="odd"><span>Earned by</span><span style="color:#fff">${Number(it.minted)} player${Number(it.minted) === 1 ? "" : "s"}</span></div>`
+      <div class="odd"><span>How to get it</span><span style="color:var(--text)">${Number(it.days)}-day streak</span></div>
+      <div class="odd"><span>Earned by</span><span style="color:var(--text)">${Number(it.minted)} player${Number(it.minted) === 1 ? "" : "s"}</span></div>`
           : `
-      <div class="odd"><span>Claim price</span><span style="color:#fff">${it.price ? ico("gem") + " " + it.price + " Stars" : "Free"}</span></div>
-      <div class="odd"><span>Supply</span><span style="color:#fff">${left == null ? it.max + " copies" : it.minted + " claimed · " + left + " left"}</span></div>`
+      <div class="odd"><span>Claim price</span><span style="color:var(--text)">${it.price ? ico("gem") + " " + it.price + " Stars" : "Free"}</span></div>
+      <div class="odd"><span>Supply</span><span style="color:var(--text)">${left == null ? it.max + " copies" : it.minted + " claimed · " + left + " left"}</span></div>`
       }
-      ${it.until ? `<div class="odd"><span>Limited drop</span><span style="color:#ffd23f">${esc(ds.text)}</span></div>` : ""}
+      ${it.until ? `<div class="odd"><span>Limited drop</span><span style="color:var(--gold)">${esc(ds.text)}</span></div>` : ""}
     </div>
     ${actions}
     <button class="ghost-btn" onclick="closeDetail()">Close</button>`;

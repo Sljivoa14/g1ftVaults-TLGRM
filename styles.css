@@ -17,15 +17,14 @@
   --muted: rgba(255, 255, 255, 0.78);
   --ink: #0b2e1a; /* dark text on gold and mint */
   --btn: #17803f; /* green buttons: white text on it is 5:1 */
-
-  --glass: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
-  --glass-border: 1px solid rgba(255, 255, 255, 0.22);
+  --streak: #ff8a3d; /* streak and "you" orange */
 
   /* matte cards, panels and buttons */
   --surface: #15171d;
   --surface-2: #1b1d24;
   --control: #2a2e38;
   --edge: 1px solid rgba(255, 255, 255, 0.07);
+  --field: 1px solid rgba(255, 255, 255, 0.22); /* boxes you type in: easier to see than --edge */
   --lift: 0 8px 18px rgba(0, 0, 0, 0.45);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 
@@ -69,21 +68,16 @@ header {
 header h1 {
   font-size: 28px;
   font-weight: 700;
-  color: #fff;
+  color: var(--text);
 }
 
 .balance {
-  background: var(--glass);
-  border: var(--glass-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface-2);
+  border: var(--edge);
   padding: 8px 14px;
   border-radius: 20px;
   font-size: 14px;
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.4),
-    0 4px 14px rgba(0, 0, 0, 0.3);
   min-height: 44px;
 }
 
@@ -92,15 +86,12 @@ header h1 {
   width: calc(100% - 28px);
   margin: 8px 14px;
   padding: 13px 18px;
-  background: var(--glass);
-  border: var(--glass-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface-2);
+  border: var(--field);
   border-radius: 20px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 .search::placeholder {
   color: var(--muted);
@@ -116,8 +107,8 @@ header h1 {
   padding: 6px 14px 14px;
 }
 .chip {
-  background: var(--glass);
-  border: var(--glass-border);
+  background: var(--surface-2);
+  border: var(--edge);
   color: var(--muted);
   padding: 8px 18px;
   border-radius: 20px;
@@ -131,10 +122,9 @@ header h1 {
   transform: scale(0.96);
 }
 .chip.active {
-  background: linear-gradient(135deg, #ffd773, #e0a92e);
+  background: var(--gold);
   border-color: transparent;
-  color: #0b2e1a;
-  box-shadow: 0 4px 16px rgba(242, 193, 78, 0.45);
+  color: var(--ink);
 }
 
 #grid {
@@ -286,6 +276,11 @@ header h1 {
   padding: 40px 0;
 }
 
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
 /* ---------- FLOATING FILTER BUTTON ---------- */
 .filter-btn {
   position: fixed;
@@ -293,18 +288,14 @@ header h1 {
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  background: var(--glass);
-  border: var(--glass-border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: var(--surface-2);
+  border: var(--edge);
   color: white;
   padding: 12px 24px;
   border-radius: 26px;
   font-size: 15px;
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.45),
-    0 8px 26px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--lift);
   cursor: pointer;
   transition: transform 0.12s ease;
 }
@@ -323,11 +314,9 @@ header h1 {
   bottom: 0;
   max-width: 480px;
   margin: 0 auto;
-  background: linear-gradient(160deg, rgba(14, 52, 32, 0.94), rgba(6, 22, 13, 0.97));
-  border: var(--glass-border);
+  background: var(--surface);
+  border: var(--edge);
   border-bottom: none;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border-radius: 28px 28px 0 0;
   padding: 22px 16px 32px;
   transform: translateY(100%);
@@ -345,8 +334,8 @@ header h1 {
 .opt {
   display: block;
   width: 100%;
-  background: var(--glass);
-  border: var(--glass-border);
+  background: var(--surface-2);
+  border: var(--edge);
   color: white;
   padding: 14px 16px;
   border-radius: 16px;
@@ -396,7 +385,6 @@ nav .tab > span[data-ico] {
 } /* icon above its name */
 nav .tab.active {
   color: var(--mint);
-  text-shadow: 0 0 10px rgba(143, 240, 180, 0.7);
 }
 
 .view {
@@ -528,9 +516,7 @@ nav .tab.active {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #000;
-  box-shadow:
-    0 0 0 3px var(--gold),
-    0 10px 26px rgba(242, 193, 78, 0.5);
+  box-shadow: 0 0 0 3px var(--gold);
 }
 .avatar-fallback {
   display: inline-flex;
@@ -691,7 +677,6 @@ nav .ico {
   margin: 0 auto 2px;
 }
 .tab.active .ico {
-  filter: drop-shadow(0 0 6px rgba(143, 240, 180, 0.8));
   animation: tabBounce 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 @keyframes tabBounce {
@@ -837,8 +822,8 @@ nav .ico {
   overflow-y: auto;
   padding: 18px 16px 28px;
   text-align: center;
-  background: linear-gradient(160deg, rgba(14, 52, 32, 0.97), rgba(6, 22, 13, 0.99));
-  border: var(--glass-border);
+  background: var(--surface);
+  border: var(--edge);
   border-bottom: none;
   border-radius: 30px 30px 0 0;
   animation: sheetUp 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1);
@@ -861,6 +846,10 @@ nav .ico {
 .detail-inner .panel {
   margin-top: 14px;
   text-align: left;
+  background: var(--surface-2);
+}
+.detail-inner .panel .search {
+  background: var(--surface);
 }
 .detail-inner .odd .ico {
   width: 15px;
@@ -947,7 +936,6 @@ nav .ico {
   }
   40% {
     transform: scale(1.18);
-    box-shadow: 0 0 18px rgba(143, 240, 180, 0.7);
   }
   100% {
     transform: scale(1);
@@ -1002,7 +990,7 @@ nav .ico {
   padding: 4px 10px;
   border-radius: 12px;
   color: var(--ink);
-  background: linear-gradient(135deg, var(--mint), #5dffb8);
+  background: var(--mint);
 }
 .feat-tag .ico {
   width: 13px;
@@ -1067,12 +1055,6 @@ body::after {
   opacity: 0.55;
 }
 
-/* ===== SPECIAL GIFTS (gold) ===== */
-.chip[data-tab="special"].active {
-  background: linear-gradient(135deg, #ffd23f, #ff9f1c);
-  color: #2a1700;
-  box-shadow: 0 4px 16px rgba(255, 190, 40, 0.5);
-}
 
 /* ===== CREATE TAB ===== */
 #createBox {
@@ -1139,7 +1121,7 @@ body::after {
   text-align: center;
   margin: 0;
   cursor: pointer;
-  padding: 6px 0;
+  padding: 15px 0;
 }
 .by-link {
   color: var(--mint) !important;
@@ -1178,7 +1160,7 @@ body::after {
 .card .sale-tag {
   font-size: 11px;
   font-weight: 700;
-  color: #ffd23f;
+  color: var(--gold);
   text-align: center;
   margin: -2px 0 6px;
   white-space: nowrap;
@@ -1213,7 +1195,7 @@ body::after {
   width: 100%;
   margin: 0;
   padding: 13px 14px;
-  border: var(--glass-border);
+  border: var(--edge);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
@@ -1247,7 +1229,7 @@ body::after {
 .col-sub {
   position: relative;
   z-index: 3;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: -2px;
   white-space: nowrap;
@@ -1259,7 +1241,7 @@ body::after {
   z-index: 3;
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--text);
   margin: 4px 0 8px;
 }
 .drop-tag {
@@ -1272,8 +1254,7 @@ body::after {
   padding: 3px 8px;
   border-radius: 10px;
   color: #000;
-  background: #ffd23f;
-  box-shadow: 0 0 10px #ffd23f;
+  background: var(--gold);
 }
 
 /* scarf: club-colour stripes and fringe, crest from assets/crests (never drawn by us) */
@@ -1353,7 +1334,7 @@ body::after {
 
 /* detail popup */
 .col-hero {
-  --c: #1f9d55;
+  --c: var(--pitch);
 }
 .col-hero .scarf {
   max-width: 280px;
@@ -1393,7 +1374,7 @@ body::after {
   align-items: center;
   justify-content: center;
   background: var(--surface-2);
-  border: var(--glass-border);
+  border: var(--edge);
   cursor: pointer;
 }
 .pin.r-rare {
@@ -1436,7 +1417,7 @@ body::after {
 .empty-pin {
   color: var(--muted);
   font-size: 24px;
-  cursor: default;
+  cursor: pointer;
   opacity: 0.5;
   border-style: dashed;
 }
@@ -1459,7 +1440,7 @@ body::after {
 .badge small {
   font-size: 11px;
   font-weight: 700;
-  color: #ffd23f;
+  color: var(--gold);
 }
 .set-row {
   display: flex;
@@ -1494,7 +1475,7 @@ body::after {
   white-space: nowrap;
 }
 .set-row.done .set-name span:last-child {
-  color: #ffd23f;
+  color: var(--gold);
 }
 .set-bar {
   height: 6px;
@@ -1507,7 +1488,10 @@ body::after {
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--mint), var(--gold));
+  background: var(--mint);
+}
+.set-row.done .set-bar i {
+  background: var(--gold);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1545,10 +1529,10 @@ header h1.brand {
   font-family: "Titan One", "Fredoka", sans-serif;
   font-size: 28px;
   line-height: 1;
-  color: #fff;
+  color: var(--text);
   letter-spacing: 0.01em;
   text-shadow:
-    0 3px 0 #0b2e1a,
+    0 3px 0 var(--ink),
     0 6px 14px rgba(0, 0, 0, 0.45);
 }
 .brand-fv {
@@ -1821,13 +1805,10 @@ header h1.brand {
   height: 100%;
   object-fit: contain;
 }
-.trophy-wrap.legendary {
-  filter: drop-shadow(0 0 14px rgba(242, 193, 78, 0.7)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
-}
 .ph-trophy {
   width: 84%;
   height: 84%;
-  color: #f2c14e;
+  color: var(--gold);
 }
 .ph-ball {
   width: 82%;
@@ -1842,7 +1823,7 @@ header h1.brand {
 .ph-ball span {
   font-family: "Titan One", "Fredoka", sans-serif;
   font-size: 18px;
-  color: #0b2e1a;
+  color: var(--ink);
   opacity: 0.75;
 }
 .patch-wrap {
@@ -2026,9 +2007,6 @@ header h1.brand {
   content-visibility: auto;
   contain-intrinsic-size: auto 278px;
 }
-.jersey-wrap.legendary {
-  filter: drop-shadow(0 0 14px rgba(242, 193, 78, 0.7)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
-}
 .ph-shirt text {
   font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
   font-weight: 700;
@@ -2080,9 +2058,8 @@ header h1.brand {
   font-weight: 800;
   line-height: 18px;
   text-align: center;
-  color: #fff;
+  color: var(--text);
   background: #d13438;
-  box-shadow: 0 0 8px rgba(229, 72, 77, 0.7);
 }
 .trades h5 {
   font-size: 13px;
@@ -2098,10 +2075,9 @@ header h1.brand {
 #tradeBox .trades {
   margin: 6px 0 14px;
   border: 1px solid var(--gold);
-  box-shadow: 0 0 18px rgba(242, 193, 78, 0.18);
 }
 #tradeBox h4 {
-  font-size: 19px;
+  font-size: 20px;
   margin-bottom: 2px;
 }
 .t-lead {
@@ -2170,7 +2146,7 @@ header h1.brand {
   text-align: center;
   min-width: 0;
   background: var(--surface-2);
-  border: var(--glass-border);
+  border: var(--edge);
 }
 .t-tile b {
   font-size: 11px;
@@ -2270,7 +2246,7 @@ header h1.brand {
 
 /* ===== ADD STARS ===== */
 .balance {
-  color: #fff;
+  color: var(--text);
   font-family: inherit;
   cursor: pointer;
 }
@@ -2305,7 +2281,6 @@ a.big-btn {
   top: 10px;
   left: 10px;
   border-radius: 4px;
-  box-shadow: none;
   font:
     700 11px/1 "Barlow Condensed",
     sans-serif;
@@ -2313,11 +2288,11 @@ a.big-btn {
   text-transform: uppercase;
 }
 .card.r-legendary h3 {
-  color: #f0c862;
+  color: var(--gold);
 }
 .card.col-card .col-sub {
   margin-top: 0;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2357,9 +2332,6 @@ a.big-btn {
   width: 122px;
   height: 122px;
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
-}
-.medal-wrap.legendary {
-  filter: drop-shadow(0 0 14px rgba(242, 193, 78, 0.6)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
 }
 .medal-wrap > svg {
   position: absolute;
@@ -2428,7 +2400,7 @@ a.big-btn {
   min-width: 26px;
   padding: 3px 6px;
   border-radius: 7px;
-  background: #ff8a3d;
+  background: var(--streak);
   color: #1a0d03;
   font:
     800 15px/1 "Barlow Condensed",
@@ -2436,8 +2408,8 @@ a.big-btn {
   text-align: center;
 }
 .streak-card.done .st-flame b {
-  background: #1f9d55;
-  color: #fff;
+  background: var(--btn);
+  color: var(--text);
 }
 .st-text {
   flex: 1;
@@ -2452,7 +2424,7 @@ a.big-btn {
   text-transform: uppercase;
 }
 .st-text p {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--muted);
 }
@@ -2483,7 +2455,7 @@ a.big-btn {
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: linear-gradient(90deg, #ff8a3d, #ffc247);
+  background: var(--streak);
 }
 .st-next {
   margin-top: 6px;
@@ -2524,7 +2496,7 @@ a.big-btn {
   color: var(--muted);
 }
 .st-step.got b {
-  color: #ffc247;
+  color: var(--legendary);
 }
 .st-step.got small {
   color: rgba(255, 255, 255, 0.8);
@@ -2585,7 +2557,7 @@ a.big-btn {
 }
 .st-btn small {
   font:
-    500 11px/1 system-ui,
+    500 11px/1 "Fredoka",
     sans-serif;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -2606,7 +2578,7 @@ a.big-btn {
   }
 }
 .st-btn.on {
-  color: #fff;
+  color: var(--text);
   box-shadow: inset 0 0 0 1px rgba(31, 157, 85, 0.55);
   background: rgba(31, 157, 85, 0.12);
 }
@@ -2648,7 +2620,7 @@ a.big-btn {
   font:
     800 26px/1 "Barlow Condensed",
     sans-serif;
-  color: #ffc247;
+  color: var(--legendary);
 }
 .bp-score span {
   font-size: 11px;
@@ -2703,7 +2675,7 @@ a.big-btn {
 .b-name em {
   font-style: normal;
   font-size: 11px;
-  color: #ff8a3d;
+  color: var(--streak);
   margin-left: 4px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2713,7 +2685,7 @@ a.big-btn {
   font:
     700 13px/1 "Barlow Condensed",
     sans-serif;
-  color: #ff8a3d;
+  color: var(--streak);
 }
 .b-score {
   flex: none;
@@ -2726,7 +2698,6 @@ a.big-btn {
 }
 .b-row.me {
   background: rgba(255, 138, 61, 0.08);
-  box-shadow: inset 3px 0 0 #ff8a3d;
 }
 .b-gap {
   text-align: center;
@@ -2764,8 +2735,8 @@ a.big-btn {
 }
 .b-tabs button.on {
   background: #262a33;
-  color: #fff;
-  box-shadow: inset 0 -2px 0 #ff8a3d;
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--streak);
 }
 
 /* ===== INVITES AND SHARING ===== */
@@ -3102,10 +3073,10 @@ a.big-btn {
     sans-serif;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #ffc247;
+  color: var(--legendary);
 }
 .stt-text small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -3117,6 +3088,19 @@ a.big-btn {
     transition: opacity 0.2s ease;
     transform: translate(-50%, 0);
   }
+}
+
+/* items stand still in the grid; they float only in the popup and on the Featured card */
+.card .gift-img,
+.card .gift-svg,
+.card .shadow,
+.card .scarf-svg,
+.card .scarf .crest,
+.card .emblem-wrap,
+.card .trophy-wrap,
+.card .ball-wrap,
+.card .patch-wrap {
+  animation: none;
 }
 
 /* phones set to "reduce motion": nothing loops, everything arrives at once */
