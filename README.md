@@ -63,7 +63,7 @@ FV Gifts is a football collecting game that lives inside Telegram. Open the bot,
 - 🧩 **Built for completing.** 72 sets give you profile badges when you finish them.
 - 🤝 **Made for trading.** Swap with other players, all or nothing, so nobody gets cheated.
 - 🔥 **Worth coming back.** Daily streaks, medals you can only earn, and a weekly leaderboard.
-- 🎯 **Tied to real football.** Guess who wins a real match, for free, and earn points. Get the exact score too for a bonus.
+- 🎯 **Tied to real football.** Guess who wins a real match, for free, and earn points. Get the exact score too for a bonus, and build up your record: **10-1** means 10 right, 1 wrong.
 - ❄️ **Better with friends.** Invite someone new and you both get a streak freeze.
 
 > [!NOTE]
@@ -259,7 +259,7 @@ flowchart LR
 | `script.js` | Rendering, tab logic, create flow, server calls, payments, Telegram SDK |
 | `collectibles.js` | Scarves, flags, trophies, balls and jerseys: market, claim, listings, showcase, sets, badges, streaks and leaderboard |
 | `trades.js` | Swap offers: builder, incoming and outgoing offers, history |
-| `matches.js` | The Matches tab: score guess, last matches, points |
+| `matches.js` | The Matches tab: guess, last matches, points and record |
 | `invites.js` | Invite link, Share buttons, the note for invited players |
 | `data/clubs.json`, `nations.json`, `trophies.json`, `balls.json`, `patches.json`, `jerseys.json`, `sets.json` | The collectible and set lists (edit these, then sync) |
 | `data/streaks.json` | How the three streak medals look (metal, ribbon colours, days) |
@@ -485,6 +485,8 @@ The bot's name ("FV Gifts"), description, commands and menu button ("Open FV Gif
 - [x] Invite links with a streak freeze for both friends
 - [x] Share items, finished sets and your rank to any chat
 - [x] Match predictions with their own tab, settled automatically
+- [x] Guess record (like 10-1) in Matches, Profile and Ranks
+- [x] Fonts stored in the app, so it no longer waits for Google Fonts
 
 </details>
 
