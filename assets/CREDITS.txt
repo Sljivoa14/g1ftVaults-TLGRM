@@ -415,3 +415,6 @@ ball-2011-ucl-london
   Licence: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0)
   Changes: background removed, resized
   https://commons.wikimedia.org/wiki/File:2011_UEFA_Champions_League_Final_ball.JPG
+
+Fonts (assets/fonts): Fredoka, Titan One and Barlow Condensed, SIL Open Font License 1.1.
+  The full licences are next to the font files (OFL-*.txt).

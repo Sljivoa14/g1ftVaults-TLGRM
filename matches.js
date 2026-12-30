@@ -6,6 +6,13 @@
 
 const matchesState = () =>
   (state.col && state.col.matches) || { open: null, recent: [], stats: {} };
+// right and wrong guesses as "10-1"; "" before the first result. Called-off matches don't count
+const recordText = (won, lost) => (Number(won) + Number(lost) > 0 ? `${Number(won)}-${Number(lost)}` : "");
+function myRecord() {
+  const s = matchesState().stats || {};
+  const right = Number(s.right) || 0;
+  return recordText(right, (Number(s.played) || 0) - right);
+}
 // what's on the buttons, not saved yet: { id, pick: "home" | "draw" | "away" | null, score: true if a score is added, home, away }
 let guess = null;
 
@@ -120,6 +127,7 @@ function renderMatches() {
     ${
       s("played")
         ? `<div class="mt-stats">
+      <div class="panel stat"><b>${myRecord()}</b><span>Right-wrong</span></div>
       <div class="panel stat"><b>${s("points")}</b><span>Points</span></div>
       <div class="panel stat"><b>${s("right")}</b><span>Right picks</span></div>
       <div class="panel stat"><b>${s("exact")}</b><span>Exact scores</span></div>

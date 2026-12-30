@@ -585,7 +585,7 @@ function boardPanelHTML() {
     <div class="panel board-panel">
       <div class="bp-row">
         <div><h4>Leaderboard</h4><p class="muted">Rarer items score more: Common 1, Rare 3, Epic 10, Legendary 40. A finished set adds 10. A right match guess adds 3, or 10 with the exact score. The weekly race restarts every Monday.</p></div>
-        <div class="bp-score"><b>${myScore()}</b><span>Points</span></div>
+        <div class="bp-score"><b>${myScore()}</b><span>Points</span>${myRecord() ? `<b>${myRecord()}</b><span>Guesses</span>` : ""}</div>
       </div>
       <button class="ghost-btn" onclick="showView('ranks')">${ico("trophy")}See the leaderboard</button>
     </div>`;
@@ -652,10 +652,14 @@ function boardHTML(b) {
   const top = Array.isArray(v.top) ? v.top : [];
   const me = v.me || null;
   const players = Number(v.players) || 0;
+  const record = x => {
+    const t = recordText(x.won, x.lost);
+    return t ? `<span class="b-record">${t} in guesses</span>` : "";
+  };
   const row = x => `
     <div class="b-row${x.me ? " me" : ""}${Number(x.rank) <= 3 ? " p" + Number(x.rank) : ""}">
       <span class="b-rank">${Number(x.rank)}</span>
-      <span class="b-name">${esc(x.name)}${x.me ? " <em>you</em>" : ""}</span>
+      <span class="b-name">${esc(x.name)}${x.me ? " <em>you</em>" : ""}${record(x)}</span>
       ${Number(x.streak) > 0 ? `<span class="b-streak">🔥${Number(x.streak)}</span>` : ""}
       <span class="b-score">${Number(x.score) || 0}</span>
     </div>`;
@@ -667,6 +671,8 @@ function boardHTML(b) {
           rank: me.rank,
           name: (user && user.first_name) || "You",
           score: me.score,
+          won: me.won,
+          lost: me.lost,
           streak: colStreak().current,
           me: true
         })
@@ -687,7 +693,7 @@ function boardHTML(b) {
     }</p>
     <div class="board">${top.length ? top.map(row).join("") + meRow : `<p class="muted">${empty}</p>`}</div>
     ${me && Number(me.score) > 0 ? `<button class="big-btn" onclick="share('rank', '${week ? "week" : "all"}')">${ico("share")}Share my rank</button>` : ""}
-    <p class="muted b-note">${hidden ? "You're hidden: other players don't see you here." : "Other players see your first name, score and streak. Nothing else."}</p>
+    <p class="muted b-note">${hidden ? "You're hidden: other players don't see you here." : "A record of 10-1 means 10 match guesses right and 1 wrong, all time. Other players see your first name, score, streak and record. Nothing else."}</p>
     <button class="ghost-btn" onclick="toggleRankHide(${hidden ? "false" : "true"})">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button>`;
 }
 

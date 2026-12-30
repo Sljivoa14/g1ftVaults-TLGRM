@@ -139,7 +139,9 @@ Open the **🏆 Ranks** tab to see the top 50 players and your own place, on two
 
 Points per item: **Common 1 · Rare 3 · Epic 10 · Legendary 40**. Points per match: **right pick 3 · exact score +7**.
 
-Other players only see your first name, score and streak, never your Telegram account details. Want to stay private? Tap **Hide me from the leaderboard**.
+Under each name is the player's **guess record**, all time on both tabs: **10-1** means 10 right and 1 wrong. It only counts matches with a result, and it doesn't change the points.
+
+Other players only see your first name, score, streak and guess record, never your Telegram account details. Want to stay private? Tap **Hide me from the leaderboard**.
 
 ## 🎯 Guess the winner
 
@@ -156,6 +158,7 @@ Open the **Matches** tab. The app picks **one real match at a time** at random f
 - **Change it until kickoff.** The server closes the match at kickoff, not your phone.
 - **What counts** is the score after 90 minutes plus stoppage time. Extra time and penalties don't.
 - **After the match** the points land on the leaderboard by themselves, and the bot tells you if you scored. A postponed match gives nobody points.
+- **Your record** (right-wrong, like **10-1**) is on the Matches tab, on your profile and next to your name in Ranks. A called-off match doesn't count.
 
 Match data comes from [OpenLigaDB](https://www.openligadb.de), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
@@ -264,6 +267,7 @@ flowchart LR
 | `tools/sync_collectibles.py` | Checks the data files, works out every tier and writes the SQL that loads them into the database |
 | `assets/flags/` | Flag images (from flag-icons, MIT licence), the stand-in for a missing emblem |
 | `assets/crests/`, `emblems/`, `trophies/`, `balls/`, `patches/`, `jerseys/` | Pictures for each collection (credits in `assets/CREDITS.txt`) |
+| `assets/fonts/` | The app's fonts (Fredoka, Titan One, Barlow Condensed) with their licences. `-ext` files hold the accented letters |
 | `assets/share/` | Ready-made JPEG cards for shared messages (Telegram only takes JPEG): `<item id>.jpg`, `set-<set id>.jpg`, `rank.jpg`, `invite.jpg`. Rare and Common scarves and Common emblems use `scarf.jpg` and `flag.jpg` |
 | `assets/readme/` | The pictures on this page |
 | `logo.svg` | The FV Gifts football mark (also the browser icon) |
@@ -497,7 +501,7 @@ A license hasn't been chosen yet. Until one is added, please ask before reusing 
 
 ## ⚠️ Disclaimer
 
-FV Gifts is a fan project. It is **not affiliated with or endorsed by** FIFA, UEFA, adidas, or any club, league, federation or competition. Club logos, national team emblems, trophy and ball pictures and brand names belong to their owners. Picture credits and licences are in [`assets/CREDITS.txt`](assets/CREDITS.txt). Match data: [OpenLigaDB (www.openligadb.de)](https://www.openligadb.de), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+FV Gifts is a fan project. It is **not affiliated with or endorsed by** FIFA, UEFA, adidas, or any club, league, federation or competition. Club logos, national team emblems, trophy and ball pictures and brand names belong to their owners. Picture and font credits and licences are in [`assets/CREDITS.txt`](assets/CREDITS.txt). Match data: [OpenLigaDB (www.openligadb.de)](https://www.openligadb.de), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ---
 
