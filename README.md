@@ -145,7 +145,7 @@ Other players only see your first name, score, streak and guess record, never yo
 
 ## 🎯 Guess the winner
 
-Open the **Matches** tab. The app picks **one real match at a time** at random from the Premier League, Bundesliga, Champions League and Europa League. Bigger clubs come up more often.
+Open the **Matches** tab. The app picks **one real match at a time** from the Premier League, Bundesliga, Champions League and Europa League. The better both teams are, the bigger the chance, so it's usually the top match of the round.
 
 | Your guess | Points |
 |---|:-:|
@@ -362,7 +362,7 @@ The `img` value must match the file name in storage exactly (case-sensitive). Th
 - `streaks`, `freeze_purchases`: each player's streak and freezes, and freezes bought with Stars
 - `invites`: who invited whom (one inviter per friend) and when the reward was paid
 - `matches`, `predictions`: the picked matches with their result, and every player's guess and points
-- `match_teams`: links OpenLigaDB's team numbers to our clubs, for English names and crests
+- `match_teams`: links OpenLigaDB's team numbers to our clubs, for English names and crests, and holds each team's strength
 - `cron_tickets`, `job_runs`, `rate_limits`: one-time tickets for the timed jobs, when a job last ran, and tap limits per player
 
 Row Level Security is on for every table. Only approved rows of `gifts` are readable from the browser. Everything else goes through the Edge Function using the service role.
@@ -391,11 +391,12 @@ Row Level Security is on for every table. Only approved rows of `gifts` are read
 
 Each job writes a one-time ticket and calls the `bot` function with it, so nobody else can start one. `start_match_job` only calls the function when there's something to do.
 
-- **Picking:** the next days with games, a random league, then a random match weighted by the clubs' rarity. At most one match per day.
+- **Picking:** all matches in the 75 hours from the next kickoff, about one round, in every league together. The draw is random, but the chance follows both teams' `match_teams.strength` multiplied together, so the best match is the clear favourite. At most one match per day.
+- **Team strength:** 1 to 10, half the club's `success` in `data/clubs.json` and half its points per game this season. It doesn't update by itself: refresh it once or twice a season. Example: `update match_teams set strength = 8 where club_id = 'arsenal';`
 - **Results:** first asked for 1 h 45 min after kickoff, then less often the longer it takes. Players never call OpenLigaDB, so its load stays at a few requests a day.
 - **Changes:** a moved kickoff is picked up before the match. A match postponed by more than two weeks, or without a result after 10 days, is called off.
 - **Stars prize:** `matches.star_prize` (0 to 100, off by default) adds Stars for an exact score. Example: `update matches set star_prize = 10 where status = 'open';`. Guessing has to stay free: paying to enter would make it gambling.
-- **New teams:** a club missing from `match_teams` still works, with OpenLigaDB's own name and its initials.
+- **New teams:** a club missing from `match_teams` still works, with OpenLigaDB's own name, its initials and strength 2.
 
 </details>
 
